@@ -223,7 +223,7 @@ export function answerLocally(heard: string, now: Date = new Date(), random: () 
     return "Fui criado para ser o seu assistente de voz, aqui mesmo no seu celular.";
   }
   if (/\b(o que voce (sabe|faz|pode)|ajuda|comandos)\b/.test(text)) {
-    return "Eu faço contas, digo a hora e a data, conto os dias para o Natal, sorteio números, jogo moeda e dado, conto piadas e curiosidades e repito o que você pedir.";
+    return "Eu crio alarmes e lembretes, faço contas, digo a hora e a data, conto os dias para o Natal, sorteio números, jogo moeda e dado, conto piadas e curiosidades e repito o que você pedir.";
   }
   if (/\b(tudo bem|como voce esta|como vai|beleza)\b/.test(text)) {
     return "Tudo funcionando por aqui. E com você, tudo bem?";
@@ -233,5 +233,235 @@ export function answerLocally(heard: string, now: Date = new Date(), random: () 
   if (/\b(ola|oi|bom dia|boa tarde|boa noite|e ai)\b/.test(text)) {
     return `${greeting(hour)}. Ultron online. Como posso ajudar?`;
   }
-  return "Essa eu não sei responder. Posso fazer contas, dizer a hora e a data, sortear números, contar piadas e curiosidades.";
+  return "Essa eu não sei responder. Posso criar alarmes e lembretes, fazer contas, dizer a hora e a data, sortear números, contar piadas e curiosidades.";
+}
+
+// MARK: - Alarms and reminders
+
+export type ReminderKind = "alarm" | "reminder";
+
+export interface Reminder {
+  id: string;
+  kind: ReminderKind;
+  /** What to remember, or "" when the person gave only a time. */
+  label: string;
+  /** Epoch milliseconds. */
+  at: number;
+}
+
+export type VoiceCommand =
+  | { type: "create"; kind: ReminderKind; label: string; at: Date; reply: string }
+  | { type: "list" }
+  | { type: "clear" }
+  | { type: "unclear"; reply: string };
+
+const UNIT_WORDS = "um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove";
+const ALL_WORDS = Object.keys(NUMBER_WORDS)
+  .sort((a, b) => b.length - a.length)
+  .join("|");
+// A number as digits or words, up to "cinquenta e nove".
+const N = `(?:\\d{1,3}|(?:vinte|trinta|quarenta|cinquenta)(?: e (?:${UNIT_WORDS}))?|${ALL_WORDS})\\b`;
+const MINUTES = `(?: e (${N}|meia)(?: minutos?)?)?`;
+const TO = "\\b(?:(?:para|pra) )?(?:as |a |ao |pras )?";
+
+const ALARM_WORDS = /\b(?:alarme|despertador|me acord[ae]|acord[ae] me|me despert[ae])\b/;
+const REMINDER_WORDS = /\b(?:lembrete|me lembr[ae]r?|lembr[ae] me|me avis[ae]r?|avis[ae] me|lembr[ae]r)\b/;
+const COMMAND_WORDS = new Set(
+  "cria criar crie coloca colocar coloque programa programar programe define defina definir ajusta ajuste ajustar adiciona adicione adicionar marca marque marcar faz faca fazer bota bote botar poe ponha um uma novo nova quero queria por favor ultron pode voce me o a para pra de que eu".split(
+    " ",
+  ),
+);
+const LEADING = new Set(["de", "para", "pra", "que", "eu", "e"]);
+const TRAILING = new Set(["de", "do", "da", "para", "pra", "as", "a", "e", "no", "na", "em"]);
+
+function toNumber(words: string): number {
+  if (/^\d+$/.test(words)) return Number(words);
+  return words.split(" e ").reduce((sum, word) => sum + (NUMBER_WORDS[word] ?? Number.NaN), 0);
+}
+
+function toMinutes(words: string | undefined): number {
+  if (!words) return 0;
+  return words === "meia" ? 30 : toNumber(words);
+}
+
+/**
+ * The sentence twice, same length: `folded` without accents for matching, `text` with them for showing.
+ * A cut blanks the same span in both, so what is left over is the reminder's own words.
+ */
+function cutter(heard: string) {
+  let text = heard
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}: ]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  let folded = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (folded.length !== text.length) text = folded;
+  return {
+    get text() {
+      return text;
+    },
+    get folded() {
+      return folded;
+    },
+    cut(pattern: RegExp): RegExpExecArray | null {
+      const m = pattern.exec(folded);
+      if (!m) return null;
+      const blank = " ".repeat(m[0].length);
+      const end = m.index + m[0].length;
+      folded = folded.slice(0, m.index) + blank + folded.slice(end);
+      text = text.slice(0, m.index) + blank + text.slice(end);
+      return m;
+    },
+  };
+}
+
+type Cutter = ReturnType<typeof cutter>;
+
+/** Takes the time out of the sentence: a date, a problem to say back, or null when no time was said. */
+function takeTime(c: Cutter, kind: ReminderKind, now: Date): Date | string | null {
+  const dayShift = c.cut(/\bdepois de amanha\b/) ? 2 : c.cut(/\bamanha\b/) ? 1 : null;
+  const saidToday = dayShift === null && !!c.cut(/\bhoje\b/);
+
+  const from = "\\b(?:daqui a|daqui|em|dentro de) ";
+  const inHours = c.cut(new RegExp(`${from}(${N}|meia) horas?${MINUTES}`));
+  const inMinutes = inHours ? null : c.cut(new RegExp(`${from}(${N}) minutos?`));
+  if (inHours || inMinutes) {
+    const minutes = inHours
+      ? (inHours[1] === "meia" ? 30 : toNumber(inHours[1] as string) * 60) + toMinutes(inHours[2])
+      : toNumber((inMinutes as RegExpExecArray)[1] as string);
+    if (!(minutes > 0)) return "Não entendi em quanto tempo. Diga, por exemplo: daqui a 20 minutos.";
+    return new Date(now.getTime() + minutes * 60000);
+  }
+
+  let hour: number;
+  let minute: number;
+  let m = c.cut(new RegExp(`${TO}(\\d{1,2}) ?(?::|h) ?(\\d{2})\\b(?: horas?)?`));
+  if (m) {
+    hour = Number(m[1]);
+    minute = Number(m[2]);
+  } else if ((m = c.cut(new RegExp(`${TO}(\\d{1,2})h\\b`)))) {
+    hour = Number(m[1]);
+    minute = 0;
+  } else if ((m = c.cut(new RegExp(`${TO}(meio dia|meia noite)${MINUTES}`)))) {
+    hour = m[1] === "meio dia" ? 12 : 0;
+    minute = toMinutes(m[2]);
+  } else if (
+    (m = c.cut(new RegExp(`${TO}(${N}) horas?${MINUTES}`))) ||
+    (m = c.cut(new RegExp(`\\b(?:(?:para|pra) )?(?:as|pras) (${N})${MINUTES}`))) ||
+    (kind === "alarm" && (m = c.cut(new RegExp(`\\b(?:(?:para|pra) )?(\\d{1,2})\\b${MINUTES}`))))
+  ) {
+    hour = toNumber(m[1] as string);
+    minute = toMinutes(m[2]);
+  } else {
+    return null;
+  }
+
+  const period = c.cut(/\b(?:da|de|a|na) (manha|tarde|noite|madrugada)\b/)?.[1];
+  if ((period === "tarde" || period === "noite") && hour < 12) hour += 12;
+  else if (period === "noite" && hour === 12) hour = 0;
+  else if ((period === "manha" || period === "madrugada") && hour === 12) hour = 0;
+
+  if (!(hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59)) {
+    return "Não entendi o horário. Diga, por exemplo: às 7 e meia, ou às 15 horas.";
+  }
+  const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (dayShift ?? 0), hour, minute);
+  if (at.getTime() > now.getTime()) return at;
+  if (saidToday) return "Esse horário de hoje já passou. Diga outro horário.";
+  // A time already past today means the next time the clock shows it.
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, hour, minute);
+}
+
+function trimWords(text: string, drop?: Set<string>): string {
+  const fold = (word: string) => word.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  let words = text.split(" ").filter(Boolean);
+  if (drop) words = words.filter((word) => !drop.has(fold(word)));
+  while (words.length && LEADING.has(fold(words[0] as string))) words.shift();
+  while (words.length && TRAILING.has(fold(words[words.length - 1] as string))) words.pop();
+  const label = words.join(" ").slice(0, 80);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function clock(at: Date): string {
+  return `${at.getHours()}:${String(at.getMinutes()).padStart(2, "0")}`;
+}
+
+/** "hoje às 7:05", "amanhã às 15:30", "sexta-feira, 25 de dezembro às 9:00". */
+export function whenText(at: Date, now: Date = new Date()): string {
+  const days = Math.round((shifted(at, 0).getTime() - shifted(now, 0).getTime()) / 86400000);
+  const day =
+    days === 0
+      ? "hoje"
+      : days === 1
+        ? "amanhã"
+        : days === 2
+          ? "depois de amanhã"
+          : `${WEEKDAYS[at.getDay()]}, ${at.getDate()} de ${MONTHS[at.getMonth()]}`;
+  return `${day} às ${clock(at)}`;
+}
+
+export function reminderName(reminder: Pick<Reminder, "kind" | "label">): string {
+  return reminder.label || (reminder.kind === "alarm" ? "Alarme" : "Lembrete");
+}
+
+/** What ULTRON says when the time of an alarm or reminder comes. */
+export function dueText(reminder: Reminder): string {
+  const time = clock(new Date(reminder.at));
+  if (reminder.kind === "alarm") return reminder.label ? `Alarme das ${time}: ${reminder.label}.` : `Alarme das ${time}.`;
+  return reminder.label ? `Lembrete: ${reminder.label}.` : `Lembrete das ${time}.`;
+}
+
+export function listReply(list: Reminder[], now: Date = new Date()): string {
+  if (list.length === 0) return "Você não tem alarmes nem lembretes marcados.";
+  const items = list.map((r) => `${reminderName(r)}, ${whenText(new Date(r.at), now)}`);
+  return `${list.length === 1 ? "Você tem 1 marcado" : `Você tem ${list.length} marcados`}: ${items.join("; ")}.`;
+}
+
+export function clearedReply(count: number): string {
+  if (count === 0) return "Não havia alarmes nem lembretes para apagar.";
+  return count === 1 ? "Pronto. Apaguei 1 alarme ou lembrete." : `Pronto. Apaguei ${count} alarmes e lembretes.`;
+}
+
+/** Understands a spoken alarm or reminder command; null when the sentence is about something else. */
+export function parseCommand(heard: string, now: Date = new Date()): VoiceCommand | null {
+  const c = cutter(heard);
+  const alarm = ALARM_WORDS.exec(c.folded);
+  const reminder = REMINDER_WORDS.exec(c.folded);
+  const hasNoun = /\b(?:alarmes?|lembretes?|despertador)\b/.test(c.folded);
+  if (!alarm && !reminder && !hasNoun) return null;
+
+  if (hasNoun && /\b(?:cancel|apag|remov|exclu|delet|desativ|deslig)\w*/.test(c.folded)) return { type: "clear" };
+
+  const trigger = alarm && reminder ? (alarm.index < reminder.index ? alarm : reminder) : (alarm ?? reminder);
+  const kind: ReminderKind = trigger === alarm && alarm ? "alarm" : reminder ? "reminder" : /lembrete/.test(c.folded) ? "reminder" : "alarm";
+
+  const time = takeTime(c, kind, now);
+  if (time === null) {
+    if (hasNoun && /\b(?:quais|qual|meus|lista|listar|liste|mostra|mostrar|mostre|tenho|tem)\b/.test(c.folded)) {
+      return { type: "list" };
+    }
+    return {
+      type: "unclear",
+      reply:
+        kind === "alarm"
+          ? "Para que horas? Diga, por exemplo: alarme para as 7 horas."
+          : "Para quando? Diga, por exemplo: me lembra de beber água daqui a 20 minutos.",
+    };
+  }
+  if (typeof time === "string") return { type: "unclear", reply: time };
+
+  let label = "";
+  if (trigger) {
+    const end = trigger.index + trigger[0].length;
+    label = trimWords(c.text.slice(end)) || trimWords(c.text.slice(0, trigger.index), COMMAND_WORDS);
+  }
+  const when = whenText(time, now);
+  const name = kind === "alarm" ? "Alarme" : "Lembrete";
+  return {
+    type: "create",
+    kind,
+    label,
+    at: time,
+    reply: label ? `${name} criado para ${when}: ${label}.` : `${name} criado para ${when}.`,
+  };
 }

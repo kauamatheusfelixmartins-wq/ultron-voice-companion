@@ -39,3 +39,68 @@ test("repeats what it is asked to say", () => {
 test("is honest about what it cannot answer", () => {
   expect(answerLocally("qual a capital da França", at)).toContain("não sei responder");
 });
+
+import { type Reminder, clearedReply, dueText, listReply, parseCommand } from "./brain";
+
+function created(heard: string) {
+  const command = parseCommand(heard, at);
+  if (command?.type !== "create") throw new Error(`not created: ${JSON.stringify(command)}`);
+  return command;
+}
+
+test("creates an alarm for the next time the clock shows that hour", () => {
+  const alarm = created("criar alarme para as 7 horas");
+  expect(alarm.kind).toBe("alarm");
+  expect(alarm.at).toEqual(new Date(2026, 11, 19, 7, 0));
+  expect(alarm.reply).toBe("Alarme criado para amanhã às 7:00.");
+  expect(created("me acorda às seis e meia da manhã").at).toEqual(new Date(2026, 11, 19, 6, 30));
+  expect(created("alarme às 8 da noite").at).toEqual(new Date(2026, 11, 19, 20, 0));
+  expect(created("coloca um alarme para 7:30").at).toEqual(new Date(2026, 11, 19, 7, 30));
+  expect(created("alarme às 23h").at).toEqual(new Date(2026, 11, 18, 23, 0));
+});
+
+test("creates a reminder from now, keeping what to remember", () => {
+  const reminder = created("Me lembra de tomar remédio daqui a 20 minutos");
+  expect(reminder.kind).toBe("reminder");
+  expect(reminder.at).toEqual(new Date(2026, 11, 18, 22, 8));
+  expect(reminder.label).toBe("Tomar remédio");
+  expect(reminder.reply).toBe("Lembrete criado para hoje às 22:08: Tomar remédio.");
+  expect(created("me avisa em uma hora e meia").at).toEqual(new Date(2026, 11, 18, 23, 18));
+  expect(created("me lembre daqui a meia hora de desligar o forno").label).toBe("Desligar o forno");
+});
+
+test("creates a reminder for a day and time", () => {
+  const reminder = created("Lembrete amanhã às 15:30 reunião com o cliente");
+  expect(reminder.at).toEqual(new Date(2026, 11, 19, 15, 30));
+  expect(reminder.label).toBe("Reunião com o cliente");
+  expect(created("cria um lembrete depois de amanhã às 9 horas para pagar a conta").at).toEqual(new Date(2026, 11, 20, 9, 0));
+  expect(created("me lembra ao meio dia de almoçar").at).toEqual(new Date(2026, 11, 19, 12, 0));
+});
+
+test("asks again instead of guessing a time", () => {
+  expect(parseCommand("me lembra de ligar para a mãe", at)?.type).toBe("unclear");
+  expect(parseCommand("cria um alarme", at)?.type).toBe("unclear");
+  expect(parseCommand("alarme hoje às 8 da noite", at)).toEqual({
+    type: "unclear",
+    reply: "Esse horário de hoje já passou. Diga outro horário.",
+  });
+});
+
+test("lists and clears, and leaves other questions alone", () => {
+  expect(parseCommand("quais são meus lembretes", at)).toEqual({ type: "list" });
+  expect(parseCommand("cancelar todos os alarmes", at)).toEqual({ type: "clear" });
+  expect(parseCommand("quanto é 2 mais 2", at)).toBeNull();
+  expect(parseCommand("que horas são", at)).toBeNull();
+});
+
+test("says what is scheduled and what is due", () => {
+  const list: Reminder[] = [
+    { id: "a", kind: "alarm", label: "", at: new Date(2026, 11, 19, 7, 0).getTime() },
+    { id: "b", kind: "reminder", label: "Beber água", at: new Date(2026, 11, 18, 22, 0).getTime() },
+  ];
+  expect(listReply(list, at)).toBe("Você tem 2 marcados: Alarme, amanhã às 7:00; Beber água, hoje às 22:00.");
+  expect(listReply([], at)).toBe("Você não tem alarmes nem lembretes marcados.");
+  expect(dueText(list[0] as Reminder)).toBe("Alarme das 7:00.");
+  expect(dueText(list[1] as Reminder)).toBe("Lembrete: Beber água.");
+  expect(clearedReply(2)).toBe("Pronto. Apaguei 2 alarmes e lembretes.");
+});
