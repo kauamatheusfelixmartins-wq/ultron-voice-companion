@@ -13,5 +13,5 @@ test("says today's date in Portuguese", () => {
 });
 
 test("is honest about what it cannot answer yet", () => {
-  expect(answerLocally("qual a capital da França", at)).toContain("ainda não está conectada");
+  expect(answerLocally("qual a capital da França", at)).toContain("não sei responder");
 });

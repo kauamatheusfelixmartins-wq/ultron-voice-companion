@@ -49,7 +49,7 @@ export function answerLocally(heard: string, now: Date = new Date()): string {
     return "Eu sou o Ultron, seu assistente de voz. Estou ouvindo você em português.";
   }
   if (/\b(o que voce (sabe|faz|pode)|ajuda|comandos)\b/.test(text)) {
-    return "Por enquanto eu sei dizer a hora, a data de hoje e me apresentar. Em breve vou responder qualquer pergunta.";
+    return "Eu sei dizer a hora, a data de hoje e me apresentar.";
   }
   if (/\b(obrigad[oa]|valeu)\b/.test(text)) {
     return "Disponha. Estou aqui quando precisar.";
@@ -57,5 +57,5 @@ export function answerLocally(heard: string, now: Date = new Date()): string {
   if (/\b(ola|oi|bom dia|boa tarde|boa noite|e ai)\b/.test(text)) {
     return `${greeting(hour)}. Ultron online. Como posso ajudar?`;
   }
-  return "Entendi o que você disse, mas minha inteligência completa ainda não está conectada. Por enquanto sei dizer a hora, a data de hoje e me apresentar.";
+  return "Essa eu não sei responder. Posso dizer a hora, a data de hoje ou me apresentar.";
 }
