@@ -295,7 +295,7 @@ export default function UltronScreen() {
             </View>
           ) : (
             <Text className="text-center text-[17px] leading-[24px] text-muted-foreground">
-              Toque no botão e fale em português. Experimente perguntar: que horas são?
+              Toque no botão e fale em português. Experimente: quanto é 12 vezes 8? Ou peça uma piada.
             </Text>
           )}
         </View>
