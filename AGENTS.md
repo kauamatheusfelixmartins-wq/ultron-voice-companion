@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Phone app (expo/)
+- Speech to text is imported only through `expo/lib/speech.ts` (optional native module check). Why: a plain import crashes builds made before the package was added.
+- Answers the phone can give without a server live in `expo/lib/brain.ts`, with tests beside it. Why: keeps the screen free of logic and testable with `bun test`.

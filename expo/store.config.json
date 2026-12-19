@@ -1,0 +1,33 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "ULTRON Assistente de Voz",
+        "subtitle": "Fale e ouça em português",
+        "description": "Fale com o ULTRON em português do Brasil e ouça a resposta em voz alta, com a resposta também escrita na tela.\n\n- Um toque para falar\n- Resposta falada e escrita\n- Tela sempre ligada enquanto o aplicativo está aberto\n- Visual escuro com núcleo azul pulsante\n- Sem cadastro para começar",
+        "keywords": [
+          "assistente",
+          "voz",
+          "falar",
+          "hora",
+          "data",
+          "escuro",
+          "carro",
+          "comando",
+          "microfone"
+        ],
+        "promoText": "Toque, fale em português e ouça a resposta. Tela sempre ligada, ideal para deixar o celular no suporte."
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "ULTRON Assistente de Voz",
+        "shortDescription": "Fale em português e ouça a resposta em voz alta, com tela sempre ligada.",
+        "fullDescription": "O ULTRON é um assistente de voz em português do Brasil. Toque no botão, fale e veja a resposta na tela enquanto ela é lida em voz alta.\n\nA tela permanece ligada enquanto o aplicativo está aberto, o que ajuda quando o celular fica no suporte ou conectado ao carregador.\n\nO visual é escuro, com um núcleo azul que pulsa conforme o assistente ouve e fala. O aplicativo é leve e não pede cadastro para começar."
+      }
+    }
+  }
+}
