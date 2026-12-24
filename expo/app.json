@@ -41,7 +41,8 @@
       ]
     ],
     "android": {
-      "package": "app.pd8b5610250754570baebc3f2b0ec3ec6"
+      "package": "app.pd8b5610250754570baebc3f2b0ec3ec6",
+      "versionCode": 2
     },
     "backgroundColor": "#000000"
   }
