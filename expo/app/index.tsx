@@ -12,7 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 
 import { answerLocally } from "@/lib/brain";
 import { Speech, useSpeechRecognitionEvent } from "@/lib/speech";
@@ -24,7 +24,7 @@ const KEEP_AWAKE_TAG = "ultron";
 const ORB = 280;
 
 const STATUS: Record<Phase, string> = {
-  idle: "Pronto para ouvir",
+  idle: "Aguardando você",
   listening: "Ouvindo…",
   thinking: "Pensando…",
   speaking: "Falando…",
@@ -105,13 +105,56 @@ function Core({ phase }: { phase: Phase }) {
   );
 }
 
+function Avatar3D({ phase }: { phase: Phase }) {
+  const colors = useThemeColors();
+  const glow = phase === "idle" ? colors.primary : colors.foreground;
+  return (
+    <View className="items-center justify-center" style={{ width: 230, height: 230 }}>
+      <Svg width="230" height="230" viewBox="0 0 230 230" accessible accessibilityRole="image" accessibilityLabel={`Avatar 3D do Ultron. ${STATUS[phase]}`}>
+        <Defs>
+          <RadialGradient id="avatarAura" cx="50%" cy="48%" r="54%">
+            <Stop offset="0" stopColor={glow} stopOpacity="0.28" />
+            <Stop offset="1" stopColor={glow} stopOpacity="0" />
+          </RadialGradient>
+          <RadialGradient id="helmet" cx="38%" cy="24%" r="78%">
+            <Stop offset="0" stopColor="#D9F7FF" />
+            <Stop offset="0.28" stopColor="#5CAFCB" />
+            <Stop offset="0.7" stopColor="#173B59" />
+            <Stop offset="1" stopColor="#071321" />
+          </RadialGradient>
+          <RadialGradient id="face" cx="38%" cy="25%" r="80%">
+            <Stop offset="0" stopColor="#B8D9E5" />
+            <Stop offset="0.5" stopColor="#547D91" />
+            <Stop offset="1" stopColor="#142B3B" />
+          </RadialGradient>
+        </Defs>
+        <Ellipse cx="115" cy="116" rx="108" ry="108" fill="url(#avatarAura)" />
+        <Ellipse cx="115" cy="205" rx="62" ry="13" fill="#16B9E8" opacity="0.16" />
+        <Path d="M47 202 Q53 164 82 157 L148 157 Q177 164 183 202 Q115 225 47 202Z" fill="url(#helmet)" stroke="#75DDF7" strokeOpacity="0.65" strokeWidth="2" />
+        <Path d="M72 183 Q115 165 158 183 L170 211 Q115 230 60 211Z" fill="#0B1D2C" stroke="#4CCCF0" strokeOpacity="0.5" />
+        <Path d="M48 98 Q43 31 115 24 Q187 31 182 98 L174 147 Q164 177 115 181 Q66 177 56 147Z" fill="url(#helmet)" stroke="#83E5FF" strokeWidth="2" />
+        <Path d="M64 91 Q66 47 115 42 Q164 47 166 91 L159 139 Q151 163 115 166 Q79 163 71 139Z" fill="url(#face)" stroke="#A7E9FA" strokeOpacity="0.7" />
+        <Path d="M77 104 Q94 88 108 103" fill="none" stroke="#061B2B" strokeWidth="9" strokeLinecap="round" />
+        <Path d="M122 103 Q136 88 153 104" fill="none" stroke="#061B2B" strokeWidth="9" strokeLinecap="round" />
+        <Path d="M80 104 Q94 96 106 105" fill="none" stroke="#69E8FF" strokeWidth="4" strokeLinecap="round" />
+        <Path d="M124 105 Q137 96 150 104" fill="none" stroke="#69E8FF" strokeWidth="4" strokeLinecap="round" />
+        <Path d="M115 111 L108 132 L120 135" fill="none" stroke="#173447" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M94 147 Q115 155 136 147" fill="none" stroke="#B8F2FF" strokeOpacity="0.8" strokeWidth="3" strokeLinecap="round" />
+        <Path d="M49 88 L32 112 L47 143 M181 88 L198 112 L183 143" fill="none" stroke="#61DDF8" strokeWidth="5" strokeLinecap="round" />
+        <Circle cx="115" cy="29" r="7" fill="#BDF6FF" />
+        <Path d="M78 54 Q115 34 152 54" fill="none" stroke="#E0FAFF" strokeOpacity="0.55" strokeWidth="2" />
+      </Svg>
+    </View>
+  );
+}
+
 export default function UltronScreen() {
   const insets = useSafeAreaInsets();
   const [phase, setPhaseState] = useState<Phase>("idle");
   const [heard, setHeard] = useState("");
   const [reply, setReply] = useState("");
   const [notice, setNotice] = useState("");
-  const [primer, setPrimer] = useState(false);
+  const [primer, setPrimer] = useState(false);\n  const [clock, setClock] = useState(() => new Date());\n\n  useEffect(() => {\n    const timer = setInterval(() => setClock(new Date()), 1000);\n    return () => clearInterval(timer);\n  }, []);
   const phaseRef = useRef<Phase>("idle");
   const heardRef = useRef("");
 
@@ -242,10 +285,10 @@ export default function UltronScreen() {
         }}
       >
         <Pressable onPress={() => router.push("/settings")} accessibilityRole="button" className="mb-4 self-end rounded-full border border-primary px-4 py-2 active:opacity-60"><Text className="text-[13px] font-semibold text-primary">⚙ Configurações</Text></Pressable>
-        <Text className="text-[13px] text-muted-foreground">Tela sempre ligada enquanto o ULTRON está aberto</Text>
+        <View className="mb-5 w-full items-center rounded-2xl border border-primary/30 bg-card px-4 py-3">\n          <Text className="text-[30px] font-light tracking-[2px] text-foreground">{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>\n          <Text className="mt-1 text-[13px] capitalize text-muted-foreground">{clock.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</Text>\n        </View>
 
         <View className="mt-group items-center">
-          <Core phase={phase} />
+          <Avatar3D phase={phase} />
           <Text
             accessibilityRole="header"
             className="text-foreground"
