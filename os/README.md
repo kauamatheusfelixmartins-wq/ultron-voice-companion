@@ -51,7 +51,7 @@ O overlay contém `os/overlay/etc/init.d/S99ultron`. Ele registra o início em `
 - Serviço de status: `os/agents/ultron-statusd.py`; atualiza snapshot JSON.
 - Nove papéis estão cadastrados, mas ainda não são nove modelos ativos. O runtime de IA não está configurado.
 - Saída de voz local inicial: `orion-speak "mensagem"` usa eSpeak NG com voz `pt-br` (ou eSpeak como alternativa). Na GUI, pressione `V` para ouvir a mensagem de teste. O pacote e os dados de voz precisam estar incluídos na imagem Buildroot; a voz ainda não foi validada em boot real.
-- Microfone, reconhecimento de fala, wake word e memória persistente ainda não estão integrados.
+- Palavra de ativação local inicial: `orion-listen` usa Vosk com um modelo de português instalado em `/opt/orion/models/vosk-pt-br` e ALSA (`arecord`). Execute manualmente para habilitar o microfone; diga “ORION” e ele responde “Oi! Estou aqui. Pode falar.” Pare com `Ctrl+C`. O microfone não fica ativo por padrão. O modelo Vosk e suas dependências ainda precisam ser instalados na imagem e testados no hardware.\n- Conversa por voz com reconhecimento de frases livres e runtime de IA ainda não está integrada; por enquanto a palavra-chave só dispara a saudação.
 
 ## Critérios de aceite
 - [ ] Buildroot termina sem erro.
