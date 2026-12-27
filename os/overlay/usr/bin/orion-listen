@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Opt-in offline wake-word listener for ORION. Requires Vosk, a pt-BR model and ALSA arecord."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+MODEL = os.environ.get("ORION_VOSK_MODEL", "/opt/orion/models/vosk-pt-br")
+DEVICE = os.environ.get("ORION_AUDIO_DEVICE", "default")
+
+def main():
+    try:
+        from vosk import Model, KaldiRecognizer
+    except ImportError:
+        print("ORION: install the Python 'vosk' package first.", file=sys.stderr)
+        return 2
+    if not os.path.isdir(MODEL):
+        print(f"ORION: Portuguese Vosk model not found: {MODEL}", file=sys.stderr)
+        return 2
+    if not shutil.which("arecord"):
+        print("ORION: arecord (ALSA utils) is required.", file=sys.stderr)
+        return 2
+
+    model = Model(MODEL)
+    recognizer = KaldiRecognizer(model, 16000, json.dumps(["orion", "[unk]"]))
+    command = ["arecord", "-q", "-D", DEVICE, "-t", "raw",
+               "-f", "S16_LE", "-r", "16000", "-c", "1"]
+    print("ORION: ouvindo a palavra de ativação. Pressione Ctrl+C para parar.", flush=True)
+    try:
+        with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as audio:
+            while True:
+                chunk = audio.stdout.read(4000)
+                if not chunk:
+                    print("ORION: microfone parou.", file=sys.stderr)
+                    return 1
+                if recognizer.AcceptWaveform(chunk):
+                    try:
+                        phrase = json.loads(recognizer.Result()).get("text", "").lower()
+                    except (ValueError, AttributeError):
+                        phrase = ""
+                    if "orion" in phrase.split():
+                        subprocess.run(["/usr/bin/orion-speak",
+                                        "Oi! Estou aqui. Pode falar."], check=False)
+    except KeyboardInterrupt:
+        print("\nORION: escuta desligada.", flush=True)
+        return 0
+    except OSError as error:
+        print(f"ORION: não foi possível acessar o microfone: {error}", file=sys.stderr)
+        return 1
+
+if __name__ == "__main__":
+    raise SystemExit(main())
