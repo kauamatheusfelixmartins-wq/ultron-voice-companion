@@ -63,3 +63,8 @@ QEMU `virt` não representa a placa final. Um boot em QEMU não comprova compati
 
 ## Estado atual
 O procedimento está documentado, mas nenhum build/boot real foi confirmado. A próxima evidência necessária é um log real do Buildroot e do QEMU.
+
+
+### Consulta de agentes
+
+Execute `python3 os/agents/ultron-orchestrator.py agents` para visualizar os nove papéis registrados, suas permissões e o estado do runtime. O comando apenas lê o registro; não inicia modelos nem agentes.
