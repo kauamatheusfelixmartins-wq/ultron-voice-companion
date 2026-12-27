@@ -274,9 +274,9 @@ int main(int argc, char **argv) {
                 text(renderer, font, "Status indisponivel", 44, card_y + 65, white);
                 text(renderer, font, "Aguardando status do sistema", 44, card_y + 98, muted);
             }
-            text(renderer, font, "Commander / Planner / Researcher", 44, card_y + 205, muted);
-            text(renderer, font, "Developer / Executor / Analyst", 44, card_y + 237, muted);
-            text(renderer, font, "Memory / Verifier / Communicator", 44, card_y + 269, muted);
+            text(renderer, font, "Comandante / Planejador / Pesquisador", 44, card_y + 205, muted);
+            text(renderer, font, "Programador / Executor / Analista", 44, card_y + 237, muted);
+            text(renderer, font, "Memoria / Verificador / Comunicador", 44, card_y + 269, muted);
 
             int right_x = 64 + left_w;
             text(renderer, font, "AVATAR ORION", right_x, card_y + 18, cyan);

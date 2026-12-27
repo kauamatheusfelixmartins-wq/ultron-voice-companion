@@ -82,3 +82,13 @@
 - Testes locais executados nesta auditoria, numa cópia temporária dos dois arquivos obtidos do HEAD: `sh -n /tmp/orion-ci-review/orion-speak` (passou); `sh -n /tmp/orion-ci-review/test_orion_speak.sh` (passou); `sh /tmp/orion-ci-review/test_orion_speak.sh /tmp/orion-ci-review/orion-speak` (passou: `ORION speech diagnostic tests passed.`). O teste usa executáveis simulados e cobre preferência espeak-ng, fallback espeak, engine ausente, configuração numérica inválida e argumentos extras.
 - Não executados nesta auditoria: `os/tests/static-check.sh` completo, testes Python de agentes, compilação SDL, Buildroot, QEMU, export Expo ou build APK. A validação local acima não é resultado de CI.
 - Sem alteração em código, workflows, mecanismos de segurança, build, boot ou dispositivo; sem merge e sem instalação física.
+
+
+## 2026-12-27 — Consistência de idioma na GUI desktop
+
+- Antes da alteração, as consultas de workflows para a branch retornaram zero itens em `queued` e zero em `in_progress`.
+- Revisei a GUI SDL2: o layout móvel já apresentava os nove papéis em português, mas as três linhas equivalentes do layout desktop ainda estavam em inglês.
+- Alteração: traduzi essas três linhas para português, sem mudar lógica, dimensões, serviços, voz ou comportamento.
+- Validação disponível nesta sessão: conferência textual das três substituições antes de criar o commit. Não foi possível compilar a GUI nesta sessão; SDL2/SDL2_ttf e ambiente de build não foram executados. Não afirmo teste de compilação, CI ou boot.
+- Os workflows associados ao HEAD anterior `f9fb26c` estavam concluídos com falha; as etapas/logs continuavam indisponíveis. Esta mudança não corrige nem explica essas falhas.
+- Nenhuma imagem foi instalada, nenhum dispositivo foi alterado e o PR #2 permanece sem merge.
