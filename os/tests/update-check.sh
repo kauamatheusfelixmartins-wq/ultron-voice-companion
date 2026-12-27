@@ -53,3 +53,11 @@ if ORION_UPDATE_BASE_URL="https://updates.invalid" ORION_UPDATE_PUBLIC_KEY="$TMP
     echo "Updater ran without a trusted signing key." >&2
     exit 1
 fi
+
+# Generate a disposable test key and verify a complete signed release.
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$TMP/test-private.pem" >/dev/null 2>&1
+openssl pkey -in "$TMP/test-private.pem" -pubout -out "$TMP/test-public.pem" >/dev/null 2>&1
+sh os/tools/create-update-release.sh 9.9.9 "$TMP/update.tar.gz" "$TMP/test-private.pem" "$TMP/release"
+openssl dgst -sha256 -verify "$TMP/test-public.pem" -signature "$TMP/release/manifest.sig" "$TMP/release/manifest" | grep -q "Verified OK"
+test -f "$TMP/release/update.tar.gz"
+test ! -e "$TMP/release/test-private.pem"
