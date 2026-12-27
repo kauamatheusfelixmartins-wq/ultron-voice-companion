@@ -2,7 +2,7 @@
 set -eu
 
 sh -n os/overlay/etc/init.d/S99ultron
-sh -n os/overlay/usr/bin/ultron-ui
+sh -n os/overlay/usr/bin/ultron-ui\nsh -n os/overlay/usr/sbin/orion-update
 bash -n os/build-qemu.sh
 grep -q "SDL_CreateWindow" os/gui/ultron-gui.c
 grep -q "SDL2_ttf" os/gui/Makefile
@@ -19,4 +19,4 @@ grep -q "not configured" os/overlay/usr/bin/ultron-ui
 grep -q "qemu-system-aarch64" os/build-qemu.sh
 grep -q "rootfs.ext2" os/build-qemu.sh
 ! grep -Eq "(fastboot[[:space:]]+flash|dd[[:space:]]+if=|parted[[:space:]]+)" os/build-qemu.sh
-echo "ORION OS static checks passed."
+sh os/tests/update-check.sh\necho "ORION OS static checks passed."
