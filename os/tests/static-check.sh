@@ -9,6 +9,8 @@ python3 os/tests/test_orion_voice.py
 sh -n os/overlay/usr/sbin/orion-update
 sh -n os/overlay/usr/sbin/orion-update-auto
 bash -n os/build-qemu.sh
+sh -n os/tests/qemu-preflight-check.sh
+sh os/tests/qemu-preflight-check.sh
 sh -n os/tools/create-update-release.sh
 sh -n os/tools/install-update-public-key.sh
 grep -q 'openssl dgst -sha256 -verify' os/overlay/usr/sbin/orion-update-auto
