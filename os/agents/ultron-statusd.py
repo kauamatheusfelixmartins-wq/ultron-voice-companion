@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh the local ULTRON GUI status snapshot; never executes agent tasks."""
+"""Refresh the local ORION GUI status snapshot; never executes agent tasks."""
 import argparse
 import pathlib
 import subprocess
@@ -16,13 +16,13 @@ def refresh(orchestrator, queue, output):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ULTRON local status snapshot service")
+    parser = argparse.ArgumentParser(description="ORION local status snapshot service")
     parser.add_argument("--orchestrator", type=pathlib.Path,
                         default=pathlib.Path(__file__).with_name("ultron-orchestrator.py"))
     parser.add_argument("--queue", type=pathlib.Path,
                         default=pathlib.Path("/tmp/orion/tasks.jsonl"))
     parser.add_argument("--output", type=pathlib.Path,
-                        default=pathlib.Path("/tmp/ultron/status.json"))
+                        default=pathlib.Path("/tmp/orion/status.json"))
     parser.add_argument("--interval", type=float, default=1.0)
     parser.add_argument("--once", action="store_true",
                         help="write one snapshot and exit (useful for tests)")
