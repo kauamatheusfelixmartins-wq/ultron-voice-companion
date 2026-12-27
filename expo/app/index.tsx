@@ -3,7 +3,7 @@ import * as Voice from "expo-speech";
 import * as Haptics from "expo-haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Animated, Easing, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
@@ -27,9 +27,20 @@ const STATUS: Record<Phase, string> = {
 
 function Avatar3D({ phase }: { phase: Phase }) {
   const colors = useThemeColors();
+  const float = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const animation = Animated.loop(Animated.sequence([
+      Animated.timing(float, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(float, { toValue: 0, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    animation.start();
+    return () => animation.stop();
+  }, [float]);
   const glow = phase === "idle" ? colors.primary : colors.foreground;
   return (
     <View className="items-center justify-center" style={{ width: 230, height: 230 }}>
+      <Animated.View style={{ transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [3, -3] }) }] }}>
       <Svg width="230" height="230" viewBox="0 0 230 230" accessible accessibilityRole="image" accessibilityLabel={`Avatar 3D do Ultron. ${STATUS[phase]}`}>
         <Defs>
           <RadialGradient id="avatarAura" cx="50%" cy="48%" r="54%">
@@ -64,6 +75,7 @@ function Avatar3D({ phase }: { phase: Phase }) {
         <Circle cx="115" cy="29" r="7" fill="#BDF6FF" />
         <Path d="M78 54 Q115 34 152 54" fill="none" stroke="#E0FAFF" strokeOpacity="0.55" strokeWidth="2" />
       </Svg>
+      </Animated.View>
     </View>
   );
 }
