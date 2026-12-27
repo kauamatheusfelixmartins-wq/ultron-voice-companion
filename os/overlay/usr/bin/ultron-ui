@@ -38,7 +38,7 @@ status() {
     echo "Agentes:   apenas especificacoes; execucao nao implementada"
     echo "Memoria:   nao ativada"
     echo
-    printf "Press Enter to return..."; read -r _
+    printf "Pressione Enter para voltar..."; read -r _
 }
 
 logs() {
@@ -59,7 +59,7 @@ fi
 
 while :; do
     draw
-    printf '\n  Select: '
+    printf '\n  Escolha: '
     IFS= read -r choice || exit 0
     case "$choice" in
         s|S) status ;;

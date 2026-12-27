@@ -102,3 +102,5 @@
 - Mudanças limitadas a textos e verificações por grep; nenhuma lógica de execução foi alterada.
 - Validação realizada antes do commit: conferência de todas as strings esperadas no conteúdo obtido do GitHub. Não houve execução local da suíte, compilação SDL, CI ou boot nesta etapa.
 - PR #2 continua em rascunho; nenhuma instalação, gravação de imagem ou merge foi realizado.
+
+- Revisão pós-commit encontrou uma verificação estática com um espaço a mais no texto esperado do status. Corrigi a expectativa para corresponder exatamente à saída real e traduzi também os dois prompts restantes da interface de terminal. A suíte completa ainda precisa rodar no CI.
