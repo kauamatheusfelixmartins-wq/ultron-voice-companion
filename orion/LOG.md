@@ -131,3 +131,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Testes executados nesta rodada em cópia temporária do conteúdo recuperado do HEAD: `sh -n` no script `orion-speak`; `sh -n` no teste `test_orion_speak.sh`; `sh os/tests/test_orion_speak.sh` (com caminho explícito para a cópia temporária). Resultado: `ORION speech diagnostic tests passed.` O teste usa stubs de eSpeak e não verifica áudio real.
 - Limitações de execução local: há `javac` e `git`, mas não há `gradle` nem `sdkmanager`; não foi possível compilar o APK Android. Não foram executados nesta rodada `os/tests/static-check.sh` completo, testes Python, compilação SDL/Buildroot, Expo export, APK, QEMU ou boot real.
 - Decisão: nenhuma causa raiz de CI foi comprovada; por isso, nenhuma correção de código ou workflow foi aplicada. Este commit registra apenas evidências desta rodada. Sem rerun, sem alteração de testes para contornar falhas, sem instalação física e sem merge.
+
+
+## 2026-12-27 — Compatibilidade Android do aplicativo original ORION
+
+- Alterado `expo/app.json`: nome de exibição `ORION`, `android.minSdkVersion=25` e `versionCode=3`.
+- Removido o plugin local que forçava API 26. O pacote Android e o scheme foram preservados para não trocar a identidade do aplicativo.
+- Objetivo: permitir que o aplicativo Expo original seja compilado para Android 7.1.2 (API 25), em vez de usar apenas a tela nativa de prévia.
+- Commit da configuração: `b84217f06aa1190cdb75846bb383a5390e2e241c`.
+- Ainda não comprovado: compatibilidade de todas as dependências com API 25, compilação APK, instalação no LG K11+ e atualização sobre uma instalação anterior. O build anterior não disponibilizou logs nem artefato; nenhuma causa foi presumida.
+- Nenhuma alteração no aparelho, nenhum merge e nenhuma instalação foram realizados.
