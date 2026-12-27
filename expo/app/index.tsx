@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { router } from "expo-router";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 
 import { answerLocally } from "@/lib/brain";
@@ -240,6 +241,7 @@ export default function UltronScreen() {
           paddingRight: insets.right + 20,
         }}
       >
+        <Pressable onPress={() => router.push("/settings")} accessibilityRole="button" className="mb-4 self-end rounded-full border border-primary px-4 py-2 active:opacity-60"><Text className="text-[13px] font-semibold text-primary">⚙ Configurações</Text></Pressable>
         <Text className="text-[13px] text-muted-foreground">Tela sempre ligada enquanto o ULTRON está aberto</Text>
 
         <View className="mt-group items-center">
