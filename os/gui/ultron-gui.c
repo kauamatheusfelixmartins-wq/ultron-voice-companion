@@ -195,10 +195,6 @@ int main(int argc, char **argv) {
         SDL_Color muted = {145, 170, 190, 255};
         SDL_Color cyan = {78, 218, 238, 255};
 
-        SDL_Color white = {232, 243, 250, 255};
-        SDL_Color muted = {145, 170, 190, 255};
-        SDL_Color cyan = {78, 218, 238, 255};
-
         if (width < 700) {
             /* Portrait/mobile layout: one readable column and a touch voice control. */
             text(renderer, font, "O R I O N   O S", 18, 14, cyan);
