@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - "os/**"
-      - ".github/workflows/orion-os-check.yml"
+      - ".github/workflows/ultron-os-check.yml"
   pull_request:
     paths:
       - "os/**"
@@ -20,7 +20,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential libsdl2-dev libsdl2-ttf-dev
       - name: Check bootstrap service syntax
-        run: sh -n os/overlay/etc/init.d/S99orion
+        run: sh -n os/overlay/etc/init.d/S99ultron
       - name: Run static checks
         run: sh os/tests/static-check.sh
       - name: Test task coordinator safety rules
