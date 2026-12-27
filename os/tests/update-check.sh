@@ -12,6 +12,7 @@ printf '0.1.0\n' > "$TMP/current-version"
 ORION_VERSION_FILE="$TMP/current-version" ORION_UPDATE_ROOT="$TMP/staged" sh "$SCRIPT" check "$TMP/manifest" "$TMP/update.tar.gz" | grep -q 'Checksum: verified'
 ORION_VERSION_FILE="$TMP/current-version" ORION_UPDATE_ROOT="$TMP/staged" sh "$SCRIPT" stage "$TMP/manifest" "$TMP/update.tar.gz" | grep -q 'Not installed'
 test -f "$TMP/staged/0.2.0/readme.txt"
+ORION_VERSION_FILE="$TMP/current-version" ORION_UPDATE_ROOT="$TMP/staged" sh "$SCRIPT" stage "$TMP/manifest" "$TMP/update.tar.gz" | grep -q "already staged"
 printf 'version=0.3.0\narchive=update.tar.gz\nsha256=%064d\n' 0 > "$TMP/bad-manifest"
 if ORION_VERSION_FILE="$TMP/current-version" sh "$SCRIPT" check "$TMP/bad-manifest" "$TMP/update.tar.gz" >/dev/null 2>&1; then
     echo "Updater accepted an invalid checksum." >&2
