@@ -3,6 +3,8 @@ on:
   push:
     branches: [feat/ultron-settings-foundation]
     paths: ['os/android-preview/**', '.github/workflows/orion-android-preview.yml']
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,6 +23,12 @@ jobs:
       - name: Build preview
         working-directory: os/android-preview
         run: gradle assembleDebug
+      - name: Verify APK signature and manifest
+        run: |
+          APK=os/android-preview/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -n 12
+          sha256sum "$APK"
       - uses: actions/upload-artifact@v4
         with:
           name: ORION-Android-preview
