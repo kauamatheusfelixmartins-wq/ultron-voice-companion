@@ -47,3 +47,9 @@ if ORION_VERSION_FILE="$TMP/current-version" sh "$SCRIPT" check "$TMP/path-manif
     echo "Updater accepted a path-traversal archive name." >&2
     exit 1
 fi
+
+# Automatic downloads require an explicitly installed trusted public key.
+if ORION_UPDATE_BASE_URL="https://updates.invalid" ORION_UPDATE_PUBLIC_KEY="$TMP/missing-key.pem" ORION_UPDATE_LOCK="$TMP/signature-lock" sh os/overlay/usr/sbin/orion-update-auto >/dev/null 2>&1; then
+    echo "Updater ran without a trusted signing key." >&2
+    exit 1
+fi
