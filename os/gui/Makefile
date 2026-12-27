@@ -6,7 +6,7 @@ SDL_LIBS := $(shell sdl2-config --libs) -lSDL2_ttf
 .PHONY: all clean
 all: orion-gui
 
-orion-gui: orion-gui.c
+orion-gui: ultron-gui.c
 	$(CC) $(CFLAGS) $(SDL_CFLAGS) -o $@ $< $(SDL_LIBS)
 
 clean:
