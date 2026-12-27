@@ -134,3 +134,10 @@ BUILDROOT_DIR="$HOME/src/buildroot" ./os/build-qemu.sh run
 O script aplica a configuração oficial qemu_aarch64_virt_defconfig, adiciona o overlay do ULTRON e compila com apenas um job. Ele não baixa Buildroot automaticamente e não grava nada em hardware físico. A etapa run exige que a compilação tenha gerado Image e rootfs.ext4.
 
 O workflow .github/workflows/ultron-os-check.yml verifica a sintaxe dos scripts em cada alteração relevante. Essa verificação não substitui uma compilação real do Buildroot nem o teste de boot no QEMU.
+## Primeira interface do ULTRON
+
+O overlay inclui `os/overlay/usr/bin/ultron-ui`, uma tela inicial de terminal leve para validar identidade visual, navegação e apresentação do estado do sistema. Após compilar, executar `ultron-ui` no terminal do QEMU.
+
+Esta tela é apenas um protótipo textual: os nove agentes aparecem como planejados/inativos, pois o runtime ainda não existe. Voz, microfone, memória persistente, avatar 3D e modelo de IA continuam desligados/não integrados.
+
+Os testes estáticos estão em `os/tests/static-check.sh` e são chamados pelo workflow de GitHub Actions.
