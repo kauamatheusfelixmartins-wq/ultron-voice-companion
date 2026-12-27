@@ -8,6 +8,7 @@ grep -q "SDL_CreateWindow" os/gui/ultron-gui.c
 grep -q "SDL2_ttf" os/gui/Makefile
 grep -q "microphone and network are OFF" os/gui/ultron-gui.c
 python3 -m json.tool os/agents/registry.json >/dev/null
+python3 -m py_compile os/agents/ultron-statusd.py
 test "$(grep -c '"id":' os/agents/registry.json)" -eq 9
 sh os/overlay/usr/bin/ultron-ui --check | grep -q "syntax OK"
 grep -q "voice capture and agent execution are disabled" os/overlay/etc/init.d/S99ultron
