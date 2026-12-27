@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-sh -n os/overlay/etc/init.d/S99orion
+sh -n os/overlay/etc/init.d/S99ultron
 sh -n os/overlay/usr/bin/ultron-ui
 bash -n os/build-qemu.sh
 grep -q "SDL_CreateWindow" os/gui/ultron-gui.c
@@ -11,7 +11,7 @@ python3 -m json.tool os/agents/registry.json >/dev/null
 python3 -m py_compile os/agents/ultron-orchestrator.py os/agents/ultron-statusd.py
 test "$(grep -c '"id":' os/agents/registry.json)" -eq 9
 sh os/overlay/usr/bin/ultron-ui --check | grep -q "syntax OK"
-grep -q "voice capture and agent execution are disabled" os/overlay/etc/init.d/S99orion
+grep -q "voice capture and agent execution are disabled" os/overlay/etc/init.d/S99ultron
 grep -q "not configured" os/overlay/usr/bin/ultron-ui
 grep -q "qemu-system-aarch64" os/build-qemu.sh
 grep -q "rootfs.ext2" os/build-qemu.sh
