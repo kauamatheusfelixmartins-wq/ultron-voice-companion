@@ -101,22 +101,18 @@ def main():
                 if not phrase:
                     continue
 
-                if not waiting_for_question:
+                if waiting_for_question:
+                    question = phrase
+                    waiting_for_question = False
+                else:
                     question = wake_query(phrase)
                     if question is None:
                         continue
-                    waiting_for_question = True
                     speak("Oi! Estou ouvindo.")
-                    if question:
-                        waiting_for_question = False
-                    else:
+                    if not question:
+                        waiting_for_question = True
                         continue
 
-                if question if 'question' in locals() and question else False:
-                    pass
-                else:
-                    question = phrase
-                waiting_for_question = False
                 try:
                     print("ORION: consultando o modelo local...", flush=True)
                     answer = ask_local_model(question)
@@ -126,7 +122,6 @@ def main():
                         KeyError, IndexError, json.JSONDecodeError) as error:
                     print(f"ORION: IA local indisponível: {error}", file=sys.stderr)
                     speak("Não consegui acessar minha inteligência local. Verifique se o modelo está ligado.")
-                question = ""
     except KeyboardInterrupt:
         print("\nORION: escuta desligada.", flush=True)
         return 0
