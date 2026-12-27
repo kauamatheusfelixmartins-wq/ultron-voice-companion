@@ -87,9 +87,8 @@ mkdir -p "$ROOT"
 DEST="$ROOT/$VERSION"
 [ ! -d "$DEST" ] || { echo "Version is already staged: $DEST"; exit 0; }
 [ ! -e "$DEST" ] || { echo "Staging destination exists but is not a directory." >&2; exit 4; }
-TMP="$ROOT/.stage-$"
+TMP="$(mktemp -d "$ROOT/.stage-$VERSION.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
-mkdir -m 700 "$TMP"
 tar -xzf "$ARCHIVE" -C "$TMP"
 printf '%s\n' "$VERSION" > "$TMP/ORION_UPDATE_VERSION"
 mv "$TMP" "$DEST"
