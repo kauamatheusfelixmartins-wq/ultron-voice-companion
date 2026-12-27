@@ -91,6 +91,9 @@ O overlay contém `os/overlay/etc/init.d/S99ultron`. Ele registra o início em `
 - [ ] Testes automatizados passam.
 - [ ] Reinício da VM não corrompe o disco.
 
+## Segurança, privacidade e cookies
+Consulte [../docs/ORION_SECURITY_AND_COOKIES.md](../docs/ORION_SECURITY_AND_COOKIES.md) para os requisitos de segurança do sistema e a política de cookies dos componentes web futuros. O navegador e o painel remoto ainda não existem; por isso, cookies seguros e controles de sessão estão especificados, mas ainda não implementados.
+
 ## Segurança e limites
 QEMU `virt` não representa a placa final. Um boot em QEMU não comprova compatibilidade com qualquer hardware físico. Não gravar imagens em aparelhos, não apagar Android/partições e não fazer flash. Primeiro escolher a plataforma, identificar componentes, confirmar drivers, backup e recuperação testada.
 
