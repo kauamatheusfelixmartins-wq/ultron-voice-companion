@@ -24,7 +24,7 @@ grep -q "SDL_SetWindowMinimumSize(window, 360, 600)" os/gui/ultron-gui.c
 grep -q "if (width < 700)" os/gui/ultron-gui.c
 grep -q "SDL_MOUSEBUTTONDOWN" os/gui/ultron-gui.c
 grep -q "SDL2_ttf" os/gui/Makefile
-grep -q "VOICE: PRESS V" os/gui/ultron-gui.c
+grep -q "VOZ: TECLA V" os/gui/ultron-gui.c
 grep -q "espeak-ng" os/overlay/usr/bin/orion-speak
 grep -q "KaldiRecognizer" os/overlay/usr/bin/orion-listen
 grep -q "orion" os/overlay/usr/bin/orion-listen
