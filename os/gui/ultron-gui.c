@@ -13,7 +13,7 @@
 
 static int json_number(const char *json, const char *key, int *value) {
     char needle[64];
-    snprintf(needle, sizeof(needle), "\\"%s\\"", key);
+    snprintf(needle, sizeof(needle), "\"%s\"", key);
     const char *p = strstr(json, needle);
     if (!p) return 0;
     p = strchr(p, ':');
@@ -33,7 +33,7 @@ static int read_status(const char *path, int values[5]) {
     int failed = ferror(file);
     fclose(file);
     if (failed || length == 0 || length == sizeof(json) - 1) return 0;
-    json[length] = '\\0';
+    json[length] = '\0';
     return json_number(json, "total", &values[0]) &&
            json_number(json, "queued", &values[1]) &&
            json_number(json, "blocked", &values[2]) &&
