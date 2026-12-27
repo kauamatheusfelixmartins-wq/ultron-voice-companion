@@ -1,10 +1,10 @@
-# ULTRON OS — plano de sistema operacional próprio
+# ORION OS — plano de sistema operacional próprio
 
 ## Direção oficial do projeto
-O objetivo final não é um aplicativo Android. É um sistema operacional próprio chamado **ULTRON OS**, com inicialização direta, interface própria e equipe multiagente integrada. O notebook é apenas a estação temporária de desenvolvimento, compilação e transferência.
+O objetivo final não é um aplicativo Android. É um sistema operacional próprio chamado **ORION OS**, com inicialização direta, interface própria e equipe multiagente integrada. O notebook é apenas a estação temporária de desenvolvimento, compilação e transferência.
 
 ## Distinção importante
-"Sistema próprio" não significa necessariamente escrever um kernel inteiro do zero. Para um projeto realizável, a primeira versão deve usar um kernel Linux compatível e construir o ambiente ULTRON por cima dele: inicialização, serviços, interface gráfica, áudio, rede, armazenamento, permissões e agentes. Isso permite concentrar o trabalho no sistema e na IA, sem reimplementar drivers.
+"Sistema próprio" não significa necessariamente escrever um kernel inteiro do zero. Para um projeto realizável, a primeira versão deve usar um kernel Linux compatível e construir o ambiente ORION por cima dele: inicialização, serviços, interface gráfica, áudio, rede, armazenamento, permissões e agentes. Isso permite concentrar o trabalho no sistema e na IA, sem reimplementar drivers.
 
 ## Hardware-alvo em avaliação: LG K11+
 Fontes públicas indicam variantes do K11+ com MediaTek MT6750, Cortex-A53, GPU Mali-T860 MP2, 2–3 GB RAM e 16–32 GB de armazenamento. As variantes diferem; identificar o código exato do aparelho antes de compilar qualquer imagem.
@@ -32,7 +32,7 @@ Fontes públicas indicam variantes do K11+ com MediaTek MT6750, Cortex-A53, GPU 
 ### Fase 1 — protótipo de sistema no notebook
 1. Criar root filesystem Linux ARM64 mínimo em ambiente de emulação.
 2. Construir boot de teste para QEMU ARM64 (não para o telefone ainda).
-3. Criar compositor/interface ULTRON em tela cheia, inicialização automática e serviços básicos.
+3. Criar compositor/interface ORION em tela cheia, inicialização automática e serviços básicos.
 4. Adicionar logs, recuperação e atualização segura.
 5. Testar a equipe de agentes com limites de memória e execução.
 
@@ -43,7 +43,7 @@ Fontes públicas indicam variantes do K11+ com MediaTek MT6750, Cortex-A53, GPU 
 4. Testar primeiro por mecanismo temporário e reversível, se suportado.
 5. Só considerar instalação permanente depois de boot, display, toque, energia, áudio, rede e recuperação estarem comprovados.
 
-### Fase 3 — ULTRON OS
+### Fase 3 — ORION OS
 - Interface própria e avatar 3D com modo de baixo consumo.
 - Orquestrador multiagente e agentes especializados.
 - Memória local controlada pelo usuário.
@@ -58,7 +58,7 @@ Os agentes serão módulos leves coordenados por um orquestrador. Não carregar 
 Papéis iniciais: Comandante, Planejador, Pesquisador, Programador, Executor, Analista, Especialista de memória, Verificador e Comunicador. Ações destrutivas ou que alterem dados exigem confirmação.
 
 ## Critério de pronto
-Não chamar o ULTRON OS de instalável no LG K11+ até existir:
+Não chamar o ORION OS de instalável no LG K11+ até existir:
 - imagem reproduzível e identificada para a variante exata;
 - evidência de boot real no hardware;
 - tela e toque funcionais;
@@ -67,7 +67,7 @@ Não chamar o ULTRON OS de instalável no LG K11+ até existir:
 - backup e procedimento de restauração comprovados.
 
 ## Estado atual
-Este repositório ainda contém um protótipo Expo/Android de interface e funcionalidades locais. Ele **não é o ULTRON OS** e não substitui Android. O protótipo pode servir como referência visual/funcional, mas a linha de trabalho do sistema operacional deve ser separada e não pode assumir que o APK existente seja o produto final.
+Este repositório ainda contém um protótipo Expo/Android de interface e funcionalidades locais. Ele **não é o ORION OS** e não substitui Android. O protótipo pode servir como referência visual/funcional, mas a linha de trabalho do sistema operacional deve ser separada e não pode assumir que o APK existente seja o produto final.
 
 ## Regras do projeto
 - Somente ferramentas e dependências gratuitas/open-source sempre que possível.
