@@ -19,7 +19,7 @@ class WakeWordTests(unittest.TestCase):
 
     def test_extracts_question_after_wake_word(self):
         self.assertEqual(MODULE.wake_query("Órion, que horas são?"),
-                         "que horas sao?")
+                         "que horas são?")
 
     def test_accepts_wake_word_after_leading_words(self):
         self.assertEqual(MODULE.wake_query("ei orion abra a agenda"),
