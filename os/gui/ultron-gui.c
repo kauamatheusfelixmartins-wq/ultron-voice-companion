@@ -23,7 +23,8 @@ static void text(SDL_Renderer *r, TTF_Font *font, const char *s, int x, int y,
 static void circle(SDL_Renderer *r, int cx, int cy, int radius, SDL_Color color) {
     SDL_SetRenderDrawColor(r, color.r, color.g, color.b, color.a);
     for (int dy = -radius; dy <= radius; ++dy) {
-        int dx = (int)(SDL_sqrt((double)(radius * radius - dy * dy)));
+        int dx = 0;
+        while ((dx + 1) * (dx + 1) + dy * dy <= radius * radius) ++dx;
         SDL_RenderDrawLine(r, cx - dx, cy + dy, cx + dx, cy + dy);
     }
 }
