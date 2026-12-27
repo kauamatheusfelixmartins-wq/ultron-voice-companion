@@ -1,6 +1,7 @@
 name: ORION OS script and GUI checks
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - "os/**"
