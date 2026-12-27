@@ -10,7 +10,7 @@ import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "os" / "agents" / "registry.json"
-DEFAULT_QUEUE = pathlib.Path(os.environ.get("ULTRON_QUEUE", "/tmp/ultron/tasks.jsonl"))
+DEFAULT_QUEUE = pathlib.Path(os.environ.get("ORION_QUEUE", "/tmp/orion/tasks.jsonl"))
 RISK = {"low", "medium", "high"}
 STATUSES = {"queued", "blocked", "done", "failed"}
 
@@ -101,7 +101,7 @@ def show_tasks(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ULTRON task queue prototype")
+    parser = argparse.ArgumentParser(description="ORION task queue prototype")
     parser.add_argument("--queue", type=pathlib.Path, default=DEFAULT_QUEUE)
     sub = parser.add_subparsers(dest="command", required=True)
     add = sub.add_parser("add", help="queue a task")
@@ -119,7 +119,7 @@ def main():
     try:
         args.func(args)
     except (ValueError, KeyError, json.JSONDecodeError, OSError) as exc:
-        print("ultron-orchestrator: " + str(exc), file=sys.stderr)
+        print("orion-orchestrator: " + str(exc), file=sys.stderr)
         return 2
     return 0
 
