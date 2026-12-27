@@ -15,7 +15,11 @@ case "$1" in
         log "Safety: voice capture and agent execution are disabled by default"
         if command -v crond >/dev/null 2>&1 && [ -f /etc/crontabs/root ]; then
             crond -c /etc/crontabs 2>/dev/null || true
-            log "Scheduled update checker enabled (download/stage only)"
+            if [ -r /etc/orion/update.conf ] && grep -q '^base_url=https://' /etc/orion/update.conf; then
+                log "Scheduled signed update checks enabled (download/stage only)"
+            else
+                log "Scheduled update checker installed but disabled until HTTPS base_url is configured"
+            fi
         else
             log "Scheduled update checker unavailable; crond or root crontab missing"
         fi
