@@ -7,4 +7,7 @@ bash -n os/build-qemu.sh
 sh os/overlay/usr/bin/ultron-ui --check | grep -q "syntax OK"
 grep -q "voice capture and agent execution are disabled" os/overlay/etc/init.d/S99ultron
 grep -q "not configured" os/overlay/usr/bin/ultron-ui
+grep -q "qemu-system-aarch64" os/build-qemu.sh
+grep -q "rootfs.ext2" os/build-qemu.sh
+! grep -Eq "(fastboot[[:space:]]+flash|dd[[:space:]]+if=|parted[[:space:]]+)" os/build-qemu.sh
 echo "ULTRON OS static checks passed."
