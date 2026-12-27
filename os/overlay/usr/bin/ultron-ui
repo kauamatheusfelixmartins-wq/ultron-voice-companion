@@ -44,7 +44,7 @@ status() {
 logs() {
     echo
     if [ -r /var/log/orion/boot.log ]; then
-        tail -n 20 /var/log/ultron/boot.log
+        tail -n 20 /var/log/orion/boot.log
     else
         echo "No ORION boot log found yet."
     fi
