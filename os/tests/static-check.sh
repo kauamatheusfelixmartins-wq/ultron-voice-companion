@@ -16,6 +16,10 @@ sh -n os/tools/install-update-public-key.sh
 grep -q 'openssl dgst -sha256 -verify' os/overlay/usr/sbin/orion-update-auto
 grep -q 'manifest.sig' os/overlay/usr/sbin/orion-update-auto
 grep -q "SDL_CreateWindow" os/gui/ultron-gui.c
+# Catch accidental duplicate color declarations before the SDL build.
+for color in white muted cyan; do
+  test "$(grep -Ec "^[[:space:]]*SDL_Color ${color}[[:space:]]*=" os/gui/ultron-gui.c)" -eq 1
+done
 grep -q "SDL_SetWindowMinimumSize(window, 360, 600)" os/gui/ultron-gui.c
 grep -q "if (width < 700)" os/gui/ultron-gui.c
 grep -q "SDL_MOUSEBUTTONDOWN" os/gui/ultron-gui.c
