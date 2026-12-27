@@ -19,7 +19,7 @@ case "${1:-build}" in
     make -C "$BUILDROOT_DIR" qemu_aarch64_virt_defconfig
     # Use the host-installed QEMU binary; avoid compiling a second QEMU on a 4 GB notebook.
     sed -i '/^BR2_PACKAGE_HOST_QEMU=y$/d' "$BUILDROOT_DIR/.config"
-    printf '# BR2_PACKAGE_HOST_QEMU is not set\\n' >> "$BUILDROOT_DIR/.config"
+    printf '# BR2_PACKAGE_HOST_QEMU is not set\n' >> "$BUILDROOT_DIR/.config"
     printf '\nBR2_ROOTFS_OVERLAY="%s"\n' "$OVERLAY_DIR" >> "$BUILDROOT_DIR/.config"
     make -C "$BUILDROOT_DIR" olddefconfig
     make -C "$BUILDROOT_DIR" -j1
@@ -32,6 +32,9 @@ case "${1:-build}" in
     }
     KERNEL="$BUILDROOT_DIR/output/images/Image"
     ROOTFS="$BUILDROOT_DIR/output/images/rootfs.ext4"
+    if [[ ! -f "$ROOTFS" && -f "$BUILDROOT_DIR/output/images/rootfs.ext2" ]]; then
+      ROOTFS="$BUILDROOT_DIR/output/images/rootfs.ext2"
+    fi
     [[ -f "$KERNEL" && -f "$ROOTFS" ]] || {
       echo "Missing Image or rootfs.ext4. Run '$0 build' first." >&2
       exit 2
