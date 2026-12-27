@@ -4,6 +4,8 @@ set -eu
 sh -n os/overlay/etc/init.d/S99ultron
 sh -n os/overlay/usr/bin/ultron-ui
 bash -n os/build-qemu.sh
+python3 -m json.tool os/agents/registry.json >/dev/null
+test "$(grep -c '"id":' os/agents/registry.json)" -eq 9
 sh os/overlay/usr/bin/ultron-ui --check | grep -q "syntax OK"
 grep -q "voice capture and agent execution are disabled" os/overlay/etc/init.d/S99ultron
 grep -q "not configured" os/overlay/usr/bin/ultron-ui
