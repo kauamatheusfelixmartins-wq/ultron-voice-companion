@@ -7,7 +7,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "scheme": "pd8b5610250754570baebc3f2b0ec3ec6",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -29,7 +33,9 @@
         {
           "microphonePermission": "O ORION usa o microfone somente quando você inicia uma interação por voz.",
           "speechRecognitionPermission": "O ORION transforma sua fala em texto para entender seu pedido.",
-          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
         }
       ]
     ],
@@ -38,6 +44,11 @@
       "versionCode": 3,
       "minSdkVersion": 25
     },
-    "backgroundColor": "#000000"
+    "backgroundColor": "#000000",
+    "extra": {
+      "eas": {
+        "projectId": "b8757c77-137c-4025-86bd-2b225e15034b"
+      }
+    }
   }
 }
