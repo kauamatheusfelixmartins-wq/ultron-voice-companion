@@ -23,6 +23,27 @@ case "$SPEED:$PITCH:$VOLUME:$GAP" in
         ;;
 esac
 
+# Diagnostic mode confirms the speech engine is installed and shows the
+# active settings. It does not synthesize audio or verify installed voice data.
+if [ "$1" = "--check" ]; then
+    if [ "$#" -ne 1 ]; then
+        echo "Usage: orion-speak --check" >&2
+        exit 2
+    fi
+    if ENGINE=$(command -v espeak-ng); then
+        :
+    elif ENGINE=$(command -v espeak); then
+        :
+    else
+        echo "ORION voice unavailable: install espeak-ng or espeak with Brazilian Portuguese voice data." >&2
+        exit 127
+    fi
+    printf 'ORION voice engine: %s\\n' "$ENGINE"
+    printf 'Voice: %s | speed: %s | pitch: %s | volume: %s | gap: %s\\n' \\
+        "$VOICE" "$SPEED" "$PITCH" "$VOLUME" "$GAP"
+    exit 0
+fi
+
 if command -v espeak-ng >/dev/null 2>&1; then
     exec espeak-ng -v "$VOICE" -s "$SPEED" -p "$PITCH" -a "$VOLUME" -g "$GAP" -- "$*"
 elif command -v espeak >/dev/null 2>&1; then

@@ -55,3 +55,12 @@
 - Atualizei a saudação da interface para: “Oi! Que bom ter você por aqui. Eu sou o ORION. Pode falar comigo quando quiser.”
 - Commits: `2c55e6be3c091a8ae2e18df615e7bb7708039177` (voz) e `6b4c37e05d06b053139c62f5f83deb5662f902a6` (saudação).
 - Validação: alterações gravadas no GitHub; ainda não executei a voz num dispositivo nem confirmei como ela soa. eSpeak continua sendo uma voz sintetizada simples, então isto melhora o ritmo, mas não transforma a voz em uma voz humana. O pacote e a voz pt-BR ainda precisam estar presentes na imagem Buildroot.
+
+## 2026-12-27 — Diagnóstico local da voz
+
+- Melhoria: `orion-speak --check` identifica se `espeak-ng` ou `espeak` está disponível e mostra a voz e os parâmetros configurados, sem iniciar áudio.
+- O diagnóstico não comprova que os dados da voz pt-BR estejam instalados nem que o áudio seja reproduzido.
+- Adicionado `os/tests/test_orion_speak.sh` e integrado ao `os/tests/static-check.sh`.
+- Testes executados nesta sessão em cópia temporária dos arquivos: `sh -n` no script de voz e no teste; teste funcional com executáveis simulados para preferência por espeak-ng, fallback para espeak, ausência de engine, configuração numérica inválida e argumentos extras. Todos passaram.
+- Não executados: suíte `static-check.sh` completa, CI, compilação SDL/Buildroot, inicialização QEMU ou reprodução real de áudio.
+- Sem alteração de segurança, boot, updater ou instalação física.

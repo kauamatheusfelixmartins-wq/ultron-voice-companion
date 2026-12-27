@@ -6,6 +6,7 @@ sh -n os/overlay/usr/bin/ultron-ui
 sh -n os/overlay/usr/bin/orion-speak
 python3 -m py_compile os/overlay/usr/bin/orion-listen
 python3 os/tests/test_orion_voice.py
+sh os/tests/test_orion_speak.sh
 sh -n os/overlay/usr/sbin/orion-update
 sh -n os/overlay/usr/sbin/orion-update-auto
 bash -n os/build-qemu.sh
