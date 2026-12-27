@@ -1,0 +1,31 @@
+#!/bin/sh
+# ORION OS bootstrap service (BusyBox init).
+# Logs local startup only; no microphone, network, model or agent execution.
+LOG_DIR="/var/log/orion"
+LOG_FILE="$LOG_DIR/boot.log"
+log() {
+    mkdir -p "$LOG_DIR"
+    printf '%s %s\n' "$(date '+%Y-%m-%dT%H:%M:%S' 2>/dev/null || echo '[time-unavailable]')" "$*" >> "$LOG_FILE"
+}
+case "$1" in
+    start)
+        log "ORION bootstrap starting"
+        log "System role: independent operating system prototype"
+        log "Safety: voice capture and agent execution are disabled by default"
+        log "Bootstrap complete"
+        echo "ORION bootstrap: ready (local-only)"
+        ;;
+    stop) log "ORION bootstrap stopped"; echo "ORION bootstrap: stopped" ;;
+    restart) "$0" stop; "$0" start ;;
+    status)
+        if [ -f "$LOG_FILE" ]; then
+            echo "ORION bootstrap: initialized"
+            tail -n 5 "$LOG_FILE"
+        else
+            echo "ORION bootstrap: not initialized"
+            exit 1
+        fi
+        ;;
+    *) echo "Usage: $0 {start|stop|restart|status}"; exit 1 ;;
+esac
+exit 0
