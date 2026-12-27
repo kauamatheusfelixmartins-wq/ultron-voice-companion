@@ -5,6 +5,41 @@
 #include <SDL.h>
 #include <SDL_ttf.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+
+#define STATUS_PATH_DEFAULT "/tmp/ultron/status.json"
+
+static int json_number(const char *json, const char *key, int *value) {
+    char needle[64];
+    snprintf(needle, sizeof(needle), "\\"%s\\"", key);
+    const char *p = strstr(json, needle);
+    if (!p) return 0;
+    p = strchr(p, ':');
+    if (!p) return 0;
+    char *end = NULL;
+    long parsed = strtol(p + 1, &end, 10);
+    if (end == p + 1 || parsed < 0 || parsed > 2147483647L) return 0;
+    *value = (int)parsed;
+    return 1;
+}
+
+static int read_status(const char *path, int values[5]) {
+    FILE *file = fopen(path, "r");
+    if (!file) return 0;
+    char json[8192];
+    size_t length = fread(json, 1, sizeof(json) - 1, file);
+    int failed = ferror(file);
+    fclose(file);
+    if (failed || length == 0 || length == sizeof(json) - 1) return 0;
+    json[length] = '\\0';
+    return json_number(json, "total", &values[0]) &&
+           json_number(json, "queued", &values[1]) &&
+           json_number(json, "blocked", &values[2]) &&
+           json_number(json, "done", &values[3]) &&
+           json_number(json, "failed", &values[4]);
+}
 
 static void text(SDL_Renderer *r, TTF_Font *font, const char *s, int x, int y,
                  SDL_Color color) {
@@ -51,7 +86,9 @@ static void panel(SDL_Renderer *r, int x, int y, int w, int h) {
 }
 
 int main(int argc, char **argv) {
-    (void)argc; (void)argv;
+    const char *status_path = STATUS_PATH_DEFAULT;
+    if (argc == 3 && strcmp(argv[1], "--status") == 0) status_path = argv[2];
+    else if (argc != 1) { fprintf(stderr, "Usage: %s [--status PATH]\\n", argv[0]); return 2; }
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         fprintf(stderr, "SDL init: %s\n", SDL_GetError());
         return 1;
@@ -91,12 +128,19 @@ int main(int argc, char **argv) {
     }
 
     int running = 1;
+    int status_values[5] = {0, 0, 0, 0, 0};
+    int status_available = 0;
+    Uint32 last_status_read = 0;
     while (running) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) running = 0;
             if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE)
                 running = 0;
+        }
+        if (SDL_GetTicks() - last_status_read >= 1000) {
+            status_available = read_status(status_path, status_values);
+            last_status_read = SDL_GetTicks();
         }
         int width, height;
         SDL_GetRendererOutputSize(renderer, &width, &height);
@@ -115,11 +159,21 @@ int main(int argc, char **argv) {
         panel(renderer, 24, 232, left_w, height - 256);
         panel(renderer, 44 + left_w, 232, left_w, height - 256);
         text(renderer, font, "AGENT TEAM", 44, 250, cyan);
-        text(renderer, font, "9 roles registered - runtime not implemented",
-             44, 290, white);
-        text(renderer, font, "Commander  Planner  Researcher", 44, 326, muted);
-        text(renderer, font, "Developer  Executor  Analyst", 44, 358, muted);
-        text(renderer, font, "Memory  Verifier  Communicator", 44, 390, muted);
+        char status_line[160];
+        if (status_available) {
+            snprintf(status_line, sizeof(status_line), "Tasks: %d | queued: %d | blocked: %d",
+                     status_values[0], status_values[1], status_values[2]);
+            text(renderer, font, status_line, 44, 290, white);
+            snprintf(status_line, sizeof(status_line), "done: %d | failed: %d",
+                     status_values[3], status_values[4]);
+            text(renderer, font, status_line, 44, 318, muted);
+        } else {
+            text(renderer, font, "Task status: unavailable (generate status.json)",
+                 44, 290, white);
+        }
+        text(renderer, font, "Commander  Planner  Researcher", 44, 358, muted);
+        text(renderer, font, "Developer  Executor  Analyst", 44, 390, muted);
+        text(renderer, font, "Memory  Verifier  Communicator", 44, 422, muted);
         text(renderer, font, "AVATAR", 64 + left_w, 250, cyan);
         draw_avatar_placeholder(renderer, 64 + left_w + 105, 370);
         text(renderer, font, "3D avatar: planned", 64 + left_w, 290, white);
