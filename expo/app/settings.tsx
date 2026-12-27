@@ -51,13 +51,15 @@ export default function SettingsScreen() {
     AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
   };
 
-  const openSystemSettings = () => {
+  const openAndroidPanel = (action: string) => {
     if (Platform.OS === "web") {
       Linking.openURL("https://support.google.com/android/answer/9083864").catch(() => {});
       return;
     }
-    Linking.openSettings().catch(() => {});
+    Linking.sendIntent(action).catch(() => Linking.openSettings().catch(() => {}));
   };
+
+  const openAppSettings = () => Linking.openSettings().catch(() => {});
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -77,9 +79,12 @@ export default function SettingsScreen() {
         <SettingRow title="Ativação pela palavra ULTRON" detail="Ainda não disponível. O microfone não fica ouvindo em segundo plano." value={false} onChange={() => {}} disabled />
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">DISPOSITIVO</Text>
-        <SystemRow title="Wi-Fi, Bluetooth e som" detail="Abrir as configurações do Android para conectar redes e acessórios." onPress={openSystemSettings} />
-        <SystemRow title="Permissões do aplicativo" detail="Gerenciar microfone, notificações e outras permissões do ULTRON." onPress={openSystemSettings} />
-        <SystemRow title="Tela e energia" detail="Ajustar brilho, bloqueio de tela e economia de bateria no Android." onPress={openSystemSettings} />
+        <SystemRow title="Wi-Fi" detail="Abrir o painel de redes sem fio do Android." onPress={() => openAndroidPanel("android.settings.WIFI_SETTINGS")} />
+        <SystemRow title="Bluetooth" detail="Conectar fones e outros acessórios." onPress={() => openAndroidPanel("android.settings.BLUETOOTH_SETTINGS")} />
+        <SystemRow title="Som" detail="Ajustar volume e sons do aparelho." onPress={() => openAndroidPanel("android.settings.SOUND_SETTINGS")} />
+        <SystemRow title="Tela" detail="Ajustar brilho e tempo para desligar a tela." onPress={() => openAndroidPanel("android.settings.DISPLAY_SETTINGS")} />
+        <SystemRow title="Bateria e energia" detail="Consultar bateria e economia de energia." onPress={() => openAndroidPanel("android.settings.BATTERY_SAVER_SETTINGS")} />
+        <SystemRow title="Permissões do aplicativo" detail="Gerenciar microfone, notificações e outras permissões do ULTRON." onPress={openAppSettings} />
 
         <View className="mt-8 rounded-2xl border border-border bg-card p-4">
           <Text className="text-[15px] font-semibold text-foreground">Controle seguro</Text>
