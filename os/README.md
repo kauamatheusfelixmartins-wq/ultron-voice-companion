@@ -42,7 +42,7 @@ qemu-system-aarch64 \
 
 O primeiro marco só será aprovado quando houver log real mostrando kernel iniciado, root filesystem montado e login serial disponível.
 
-## Serviço de inicialização
+## Atualizações automáticas\n- O ORION agenda uma verificação a cada 6 horas em `/etc/crontabs/root`.\n- Configure `base_url=https://SEU-SERVIDOR/orion` em `/etc/orion/update.conf`. O servidor deve publicar `manifest` e o pacote indicado por `archive`; o manifesto contém `version=`, `archive=` e `sha256=`.\n- O verificador exige HTTPS, confere SHA-256, rejeita nomes/caminhos perigosos e prepara o pacote em `/var/lib/orion/updates/<versão>`. URL vazia mantém a função desligada.\n- **Limite de segurança:** esta versão baixa e prepara, mas não instala nem reinicia. Instalação automática exige assinatura criptográfica do publicador, slots A/B, verificação de boot e rollback testado. HTTPS + SHA-256 não substituem assinatura.\n\n## Serviço de inicialização
 O overlay contém `os/overlay/etc/init.d/S99ultron`. Ele registra o início em `/var/log/orion/boot.log`; não ativa microfone, rede, modelos ou agentes. Configure o caminho absoluto de `os/overlay` em Root filesystem overlay no Buildroot.
 
 ## Protótipos existentes
