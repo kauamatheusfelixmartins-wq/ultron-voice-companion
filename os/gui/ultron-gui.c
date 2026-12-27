@@ -217,10 +217,10 @@ int main(int argc, char **argv) {
 
         int right_x = 64 + left_w;
         text(renderer, font, "ORION AVATAR", right_x, card_y + 18, cyan);
-        draw_avatar(renderer, right_x + left_w / 2 - 20, card_y + 158);
-        text(renderer, font, "Visual identity preview", right_x, card_y + 258, white);
-        text(renderer, font, "2D shaded placeholder - 3D model planned", right_x, card_y + 290, muted);
-        text(renderer, font, "Privacy: microphone and network OFF", right_x, card_y + 322, muted);
+        draw_avatar(renderer, right_x + left_w / 2 - 20, card_y + (card_h > 300 ? 150 : 112));
+        text(renderer, font, "Visual identity preview", right_x, card_y + (card_h > 300 ? 258 : 205), white);
+        text(renderer, font, "2D preview - 3D model planned", right_x, card_y + (card_h > 300 ? 290 : 232), muted);
+        text(renderer, font, "Privacy: mic and network OFF", right_x, card_y + (card_h > 300 ? 322 : 259), muted);
         (void)gap;
         SDL_RenderPresent(renderer);
     }
