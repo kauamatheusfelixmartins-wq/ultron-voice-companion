@@ -50,7 +50,8 @@ O overlay contém `os/overlay/etc/init.d/S99ultron`. Ele registra o início em `
 - Orquestrador: `os/agents/ultron-orchestrator.py`; registra tarefas e bloqueia risco alto.
 - Serviço de status: `os/agents/ultron-statusd.py`; atualiza snapshot JSON.
 - Nove papéis estão cadastrados, mas ainda não são nove modelos ativos. O runtime de IA não está configurado.
-- Voz, wake word e memória persistente ainda não estão integrados.
+- Saída de voz local inicial: `orion-speak "mensagem"` usa eSpeak NG com voz `pt-br` (ou eSpeak como alternativa). Na GUI, pressione `V` para ouvir a mensagem de teste. O pacote e os dados de voz precisam estar incluídos na imagem Buildroot; a voz ainda não foi validada em boot real.
+- Microfone, reconhecimento de fala, wake word e memória persistente ainda não estão integrados.
 
 ## Critérios de aceite
 - [ ] Buildroot termina sem erro.
