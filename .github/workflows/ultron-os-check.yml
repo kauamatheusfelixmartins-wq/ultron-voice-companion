@@ -17,5 +17,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check bootstrap service syntax
         run: sh -n os/overlay/etc/init.d/S99ultron
-      - name: Check build helper syntax
-        run: bash -n os/build-qemu.sh
+      - name: Run static checks
+        run: sh os/tests/static-check.sh
