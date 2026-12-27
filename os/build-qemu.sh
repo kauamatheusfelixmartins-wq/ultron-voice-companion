@@ -21,9 +21,15 @@ case "${1:-build}" in
     sed -i '/^BR2_PACKAGE_HOST_QEMU=y$/d' "$BUILDROOT_DIR/.config"
     printf '# BR2_PACKAGE_HOST_QEMU is not set\n' >> "$BUILDROOT_DIR/.config"
     printf '\nBR2_ROOTFS_OVERLAY="%s"\n' "$OVERLAY_DIR" >> "$BUILDROOT_DIR/.config"
+    # The automatic updater verifies a detached signature before trusting a manifest.
+    printf 'BR2_PACKAGE_OPENSSL=y\n' >> "$BUILDROOT_DIR/.config"
     make -C "$BUILDROOT_DIR" olddefconfig
     if ! grep -Fqx "BR2_ROOTFS_OVERLAY=\"$OVERLAY_DIR\"" "$BUILDROOT_DIR/.config"; then
       echo "Buildroot did not retain the ULTRON rootfs overlay setting." >&2
+      exit 3
+    fi
+    if ! grep -q "^BR2_PACKAGE_OPENSSL=y$" "$BUILDROOT_DIR/.config"; then
+      echo "OpenSSL package is required for signed update verification." >&2
       exit 3
     fi
     if grep -q "^BR2_PACKAGE_HOST_QEMU=y$" "$BUILDROOT_DIR/.config"; then
