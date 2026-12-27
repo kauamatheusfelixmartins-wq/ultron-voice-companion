@@ -8,14 +8,14 @@ type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeW
 const KEY = "ultron.preferences.v1";
 const DEFAULTS: Preferences = { voice: true, haptics: true, keepAwake: true, wakeWord: false };
 
-function SettingRow({ title, detail, value, onChange }: { title: string; detail: string; value: boolean; onChange: (value: boolean) => void }) {
+function SettingRow({ title, detail, value, onChange, disabled = false }: { title: string; detail: string; value: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
   return (
     <View className="flex-row items-center justify-between gap-4 border-b border-border py-4">
       <View className="flex-1">
         <Text className="text-[16px] font-semibold text-foreground">{title}</Text>
         <Text className="mt-1 text-[13px] leading-5 text-muted-foreground">{detail}</Text>
       </View>
-      <Switch value={value} onValueChange={onChange} />
+      <Switch value={value} onValueChange={onChange} disabled={disabled} />
     </View>
   );
 }
@@ -74,7 +74,7 @@ export default function SettingsScreen() {
         <SettingRow title="Resposta por voz" detail="Ler as respostas em português brasileiro." value={prefs.voice} onChange={(v) => update("voice", v)} />
         <SettingRow title="Vibração" detail="Permitir retorno tátil quando disponível." value={prefs.haptics} onChange={(v) => update("haptics", v)} />
         <SettingRow title="Manter tela ligada" detail="Preferência para manter a tela ativa enquanto usa o ULTRON." value={prefs.keepAwake} onChange={(v) => update("keepAwake", v)} />
-        <SettingRow title="Ativação pela palavra ULTRON" detail="Desativada por padrão. Só será ativada quando houver suporte e consentimento explícito." value={prefs.wakeWord} onChange={(v) => update("wakeWord", v)} />
+        <SettingRow title="Ativação pela palavra ULTRON" detail="Ainda não disponível. O microfone não fica ouvindo em segundo plano." value={false} onChange={() => {}} disabled />
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">DISPOSITIVO</Text>
         <SystemRow title="Wi-Fi, Bluetooth e som" detail="Abrir as configurações do Android para conectar redes e acessórios." onPress={openSystemSettings} />
@@ -83,7 +83,7 @@ export default function SettingsScreen() {
 
         <View className="mt-8 rounded-2xl border border-border bg-card p-4">
           <Text className="text-[15px] font-semibold text-foreground">Controle seguro</Text>
-          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">O ULTRON não altera Wi-Fi, Bluetooth ou configurações protegidas silenciosamente. O Android abre o painel do sistema para você confirmar as mudanças.</Text>
+          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">O ULTRON abre os painéis oficiais do Android. O próprio sistema controla as alterações e pode mostrar uma confirmação. A ativação por palavra ainda não está implementada.</Text>
           {!loaded ? <Text className="mt-2 text-[12px] text-muted-foreground">Carregando preferências…</Text> : null}
         </View>
       </ScrollView>
