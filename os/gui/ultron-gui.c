@@ -1,13 +1,13 @@
 /*
- * ORION OS - first graphical shell prototype
- * SDL2 + SDL2_ttf. No microphone, network, AI model or agent execution.
+ * ORION OS - textured graphical shell prototype
+ * SDL2 + SDL2_ttf. Visual-only: no microphone, network, AI model or agent execution.
  */
 #include <SDL.h>
 #include <SDL_ttf.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include <math.h>
 
 #define STATUS_PATH_DEFAULT "/tmp/orion/status.json"
 
@@ -15,9 +15,7 @@ static int json_number(const char *json, const char *key, int *value) {
     char needle[64];
     snprintf(needle, sizeof(needle), "\"%s\"", key);
     const char *p = strstr(json, needle);
-    if (!p) return 0;
-    p = strchr(p, ':');
-    if (!p) return 0;
+    if (!p || !(p = strchr(p, ':'))) return 0;
     char *end = NULL;
     long parsed = strtol(p + 1, &end, 10);
     if (end == p + 1 || parsed < 0 || parsed > 2147483647L) return 0;
@@ -54,6 +52,23 @@ static void text(SDL_Renderer *r, TTF_Font *font, const char *s, int x, int y,
     SDL_FreeSurface(surface);
 }
 
+static void fill_gradient(SDL_Renderer *r, int w, int h) {
+    for (int y = 0; y < h; y += 2) {
+        Uint8 shade = (Uint8)(13 + (y * 10 / (h > 0 ? h : 1)));
+        SDL_SetRenderDrawColor(r, shade - 3, shade, shade + 12, 255);
+        SDL_RenderDrawLine(r, 0, y, w, y);
+    }
+    /* Fine scan-line texture and a restrained technical grid. */
+    SDL_SetRenderDrawColor(r, 65, 105, 135, 22);
+    for (int x = 0; x < w; x += 48) SDL_RenderDrawLine(r, x, 0, x, h);
+    for (int y = 0; y < h; y += 48) SDL_RenderDrawLine(r, 0, y, w, y);
+    for (int i = 0; i < 90; ++i) {
+        int x = (i * 137 + 31) % (w > 1 ? w : 1);
+        int y = (i * 83 + 17) % (h > 1 ? h : 1);
+        SDL_SetRenderDrawColor(r, 110, 190, 220, 55);
+        SDL_RenderDrawPoint(r, x, y);
+    }
+}
 
 static void circle(SDL_Renderer *r, int cx, int cy, int radius, SDL_Color color) {
     SDL_SetRenderDrawColor(r, color.r, color.g, color.b, color.a);
@@ -64,31 +79,56 @@ static void circle(SDL_Renderer *r, int cx, int cy, int radius, SDL_Color color)
     }
 }
 
-static void draw_avatar_placeholder(SDL_Renderer *r, int cx, int cy) {
-    SDL_Color cyan = {67, 210, 230, 255};
-    SDL_Color face = {45, 65, 88, 255};
-    SDL_Color glow = {115, 235, 245, 255};
-    circle(r, cx, cy, 74, cyan);
-    circle(r, cx, cy, 68, (SDL_Color){10, 14, 23, 255});
-    circle(r, cx, cy, 48, face);
-    circle(r, cx, cy - 7, 7, glow);
-    circle(r, cx + 25, cy - 7, 7, glow);
-    SDL_SetRenderDrawColor(r, 67, 210, 230, 255);
-    SDL_RenderDrawLine(r, cx - 18, cy + 22, cx + 18, cy + 22);
+static void ring(SDL_Renderer *r, int cx, int cy, int radius, SDL_Color c) {
+    SDL_SetRenderDrawColor(r, c.r, c.g, c.b, c.a);
+    for (int a = 0; a < 360; a += 2) {
+        double rad = a * 3.141592653589793 / 180.0;
+        SDL_RenderDrawPoint(r, cx + (int)(cos(rad) * radius),
+                            cy + (int)(sin(rad) * radius));
+    }
+}
+
+static void draw_avatar(SDL_Renderer *r, int cx, int cy) {
+    /* Layered light rings and shaded face are a 2D placeholder, not 3D. */
+    ring(r, cx, cy, 82, (SDL_Color){35, 170, 205, 255});
+    ring(r, cx, cy, 76, (SDL_Color){18, 75, 103, 255});
+    circle(r, cx, cy, 70, (SDL_Color){7, 18, 31, 255});
+    circle(r, cx, cy, 60, (SDL_Color){28, 65, 87, 255});
+    circle(r, cx - 9, cy - 12, 43, (SDL_Color){55, 104, 126, 255});
+    circle(r, cx + 3, cy + 13, 37, (SDL_Color){28, 54, 76, 255});
+    circle(r, cx - 22, cy - 8, 7, (SDL_Color){100, 238, 250, 255});
+    circle(r, cx + 22, cy - 8, 7, (SDL_Color){100, 238, 250, 255});
+    SDL_SetRenderDrawColor(r, 93, 219, 236, 255);
+    SDL_RenderDrawLine(r, cx - 15, cy + 23, cx + 15, cy + 23);
+    SDL_SetRenderDrawColor(r, 120, 220, 240, 100);
+    SDL_RenderDrawLine(r, cx - 40, cy - 43, cx - 18, cy - 54);
 }
 
 static void panel(SDL_Renderer *r, int x, int y, int w, int h) {
     SDL_Rect rect = {x, y, w, h};
-    SDL_SetRenderDrawColor(r, 24, 31, 45, 255);
+    SDL_SetRenderDrawColor(r, 16, 29, 44, 238);
     SDL_RenderFillRect(r, &rect);
-    SDL_SetRenderDrawColor(r, 55, 72, 96, 255);
+    SDL_SetRenderDrawColor(r, 31, 83, 108, 255);
     SDL_RenderDrawRect(r, &rect);
+    SDL_SetRenderDrawColor(r, 75, 178, 202, 110);
+    SDL_RenderDrawLine(r, x + 12, y + 1, x + w - 12, y + 1);
+}
+
+static void metric(SDL_Renderer *r, TTF_Font *font, int x, int y,
+                   const char *label, int value) {
+    char number[32];
+    snprintf(number, sizeof(number), "%d", value);
+    text(r, font, label, x, y, (SDL_Color){145, 174, 193, 255});
+    text(r, font, number, x, y + 24, (SDL_Color){225, 246, 252, 255});
 }
 
 int main(int argc, char **argv) {
     const char *status_path = STATUS_PATH_DEFAULT;
     if (argc == 3 && strcmp(argv[1], "--status") == 0) status_path = argv[2];
-    else if (argc != 1) { fprintf(stderr, "Usage: %s [--status PATH]\\n", argv[0]); return 2; }
+    else if (argc != 1) {
+        fprintf(stderr, "Usage: %s [--status PATH]\n", argv[0]);
+        return 2;
+    }
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         fprintf(stderr, "SDL init: %s\n", SDL_GetError());
         return 1;
@@ -100,24 +140,22 @@ int main(int argc, char **argv) {
     }
     const char *font_paths[] = {
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/TTF/DejaVuSans.ttf",
-        NULL
+        "/usr/share/fonts/TTF/DejaVuSans.ttf", NULL
     };
     TTF_Font *font = NULL;
-    for (int i = 0; font_paths[i] && !font; ++i)
-        font = TTF_OpenFont(font_paths[i], 18);
+    for (int i = 0; font_paths[i] && !font; ++i) font = TTF_OpenFont(font_paths[i], 17);
     if (!font) {
-        fprintf(stderr, "ORION GUI: install a TTF font (DejaVu Sans).\n");
+        fprintf(stderr, "ORION GUI: install DejaVu Sans TTF font.\n");
         TTF_Quit(); SDL_Quit(); return 2;
     }
     SDL_Window *window = SDL_CreateWindow("ORION OS",
-        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 960, 600,
+        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1024, 640,
         SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
     if (!window) {
         fprintf(stderr, "SDL window: %s\n", SDL_GetError());
         TTF_CloseFont(font); TTF_Quit(); SDL_Quit(); return 1;
     }
-    SDL_SetWindowMinimumSize(window, 640, 480);
+    SDL_SetWindowMinimumSize(window, 700, 500);
     SDL_Renderer *renderer = SDL_CreateRenderer(window, -1,
         SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!renderer) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
@@ -127,8 +165,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    int running = 1;
-    int status_values[5] = {0, 0, 0, 0, 0};
+    int running = 1, status_values[5] = {0, 0, 0, 0, 0};
     int status_available = 0;
     Uint32 last_status_read = 0;
     while (running) {
@@ -144,43 +181,47 @@ int main(int argc, char **argv) {
         }
         int width, height;
         SDL_GetRendererOutputSize(renderer, &width, &height);
-        SDL_SetRenderDrawColor(renderer, 10, 14, 23, 255);
-        SDL_RenderClear(renderer);
-        SDL_Color white = {238, 243, 250, 255};
-        SDL_Color muted = {150, 166, 188, 255};
-        SDL_Color cyan = {67, 210, 230, 255};
-        text(renderer, font, "O R I O N", 28, 22, cyan);
-        text(renderer, font, "PERSONAL AI OPERATING SYSTEM", 28, 56, muted);
-        panel(renderer, 24, 100, width - 48, 112);
-        text(renderer, font, "SYSTEM STATUS", 44, 118, cyan);
-        text(renderer, font, "Core: prototype     AI: not configured     Voice: disabled",
-             44, 158, white);
-        int left_w = (width - 68) / 2;
-        panel(renderer, 24, 232, left_w, height - 256);
-        panel(renderer, 44 + left_w, 232, left_w, height - 256);
-        text(renderer, font, "AGENT TEAM", 44, 250, cyan);
-        char status_line[160];
+        fill_gradient(renderer, width, height);
+        SDL_Color white = {232, 243, 250, 255};
+        SDL_Color muted = {145, 170, 190, 255};
+        SDL_Color cyan = {78, 218, 238, 255};
+
+        text(renderer, font, "O R I O N   O S", 28, 20, cyan);
+        text(renderer, font, "PERSONAL COMPUTING  /  SYSTEM CONSOLE", 28, 52, muted);
+        text(renderer, font, "PREVIEW BUILD  |  LOCAL SERVICES ONLY", width - 355, 28, muted);
+
+        panel(renderer, 24, 92, width - 48, 104);
+        text(renderer, font, "SYSTEM OVERVIEW", 44, 108, cyan);
+        text(renderer, font, "Core: prototype", 44, 148, white);
+        text(renderer, font, "AI runtime: not configured", 250, 148, muted);
+        text(renderer, font, "Voice: disabled", 545, 148, muted);
+
+        int gap = 20, left_w = (width - 68) / 2;
+        int card_y = 216, card_h = height - 240;
+        panel(renderer, 24, card_y, left_w, card_h);
+        panel(renderer, 44 + left_w, card_y, left_w, card_h);
+        text(renderer, font, "AGENT NETWORK", 44, card_y + 18, cyan);
         if (status_available) {
-            snprintf(status_line, sizeof(status_line), "Tasks: %d | queued: %d | blocked: %d",
-                     status_values[0], status_values[1], status_values[2]);
-            text(renderer, font, status_line, 44, 290, white);
-            snprintf(status_line, sizeof(status_line), "done: %d | failed: %d",
-                     status_values[3], status_values[4]);
-            text(renderer, font, status_line, 44, 318, muted);
+            metric(renderer, font, 44, card_y + 58, "TOTAL TASKS", status_values[0]);
+            metric(renderer, font, 190, card_y + 58, "QUEUED", status_values[1]);
+            metric(renderer, font, 310, card_y + 58, "BLOCKED", status_values[2]);
+            metric(renderer, font, 44, card_y + 126, "DONE", status_values[3]);
+            metric(renderer, font, 190, card_y + 126, "FAILED", status_values[4]);
         } else {
-            text(renderer, font, "Task status: unavailable (generate status.json)",
-                 44, 290, white);
+            text(renderer, font, "Task status unavailable", 44, card_y + 65, white);
+            text(renderer, font, "Waiting for /tmp/orion/status.json", 44, card_y + 98, muted);
         }
-        text(renderer, font, "Commander  Planner  Researcher", 44, 358, muted);
-        text(renderer, font, "Developer  Executor  Analyst", 44, 390, muted);
-        text(renderer, font, "Memory  Verifier  Communicator", 44, 422, muted);
-        text(renderer, font, "AVATAR", 64 + left_w, 250, cyan);
-        draw_avatar_placeholder(renderer, 64 + left_w + 105, 370);
-        text(renderer, font, "3D avatar: planned", 64 + left_w, 290, white);
-        text(renderer, font, "This panel will host the low-poly character.",
-             64 + left_w, 326, muted);
-        text(renderer, font, "Privacy: microphone and network are OFF.",
-             64 + left_w, 358, muted);
+        text(renderer, font, "Commander  /  Planner  /  Researcher", 44, card_y + 205, muted);
+        text(renderer, font, "Developer  /  Executor  /  Analyst", 44, card_y + 237, muted);
+        text(renderer, font, "Memory  /  Verifier  /  Communicator", 44, card_y + 269, muted);
+
+        int right_x = 64 + left_w;
+        text(renderer, font, "ORION AVATAR", right_x, card_y + 18, cyan);
+        draw_avatar(renderer, right_x + left_w / 2 - 20, card_y + 158);
+        text(renderer, font, "Visual identity preview", right_x, card_y + 258, white);
+        text(renderer, font, "2D shaded placeholder - 3D model planned", right_x, card_y + 290, muted);
+        text(renderer, font, "Privacy: microphone and network OFF", right_x, card_y + 322, muted);
+        (void)gap;
         SDL_RenderPresent(renderer);
     }
     SDL_DestroyRenderer(renderer); SDL_DestroyWindow(window);
