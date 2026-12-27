@@ -25,3 +25,12 @@
 - Changes in this entry: documentation only. No source code, workflow, tests, build artifacts, boot configuration, or device storage were changed.
 - Tests executed in this session: none. The GitHub job's test outcomes cannot be inferred because its steps and logs were unavailable. No claim is made that static checks, Python unit tests, SDL compilation, Buildroot compilation, or QEMU boot passed.
 - Next action is blocked pending accessible run logs or a user-provided run log. No failure was guessed or bypassed.
+
+## 2026-12-27 — Duplicate GUI declarations
+
+- Run #225 (52054059576): completed/failure; job 160951586188 completed/failure. Log download again returned 404 BlobNotFound; failing step remains unknown. No queued or in-progress runs were returned by the repository-wide queries at inspection time.
+- Confirmed commit 4c687231d72370b2eb0749baf464646027513643 changed only this log.
+- Fix: removed the second identical declarations of white, muted and cyan in os/gui/ultron-gui.c. This is a C redeclaration error, not a confirmed explanation of run #225.
+- Fix commit: fe8ac58bd668526dfcce3d081d844a14e952939d. Regression check commit: 7231cd5c50e43e1675f8dcd51f291d431058aeac (os/tests/static-check.sh).
+- Verification: fetched corrected source and counted each declaration: white=1, muted=1, cyan=1. Shell syntax check (sh -n) of the added test snippet passed. Full SDL build not run: local environment has no sdl2-config or SDL2 headers. CI and boot remain unverified.
+- No boot image, device or installation changed.
