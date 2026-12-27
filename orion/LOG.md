@@ -34,3 +34,9 @@
 - Fix commit: fe8ac58bd668526dfcce3d081d844a14e952939d. Regression check commit: 7231cd5c50e43e1675f8dcd51f291d431058aeac (os/tests/static-check.sh).
 - Verification: fetched corrected source and counted each declaration: white=1, muted=1, cyan=1. Shell syntax check (sh -n) of the added test snippet passed. Full SDL build not run: local environment has no sdl2-config or SDL2 headers. CI and boot remain unverified.
 - No boot image, device or installation changed.
+
+## 2026-12-27 — GUI Portuguese preview
+
+- Repository-wide queued and in-progress workflow queries returned zero at inspection time.
+- Latest inspected run 52095379465 completed with failure; job steps unavailable. This is not a confirmed diagnosis of the OS build.
+- Translated selected GUI preview labels to Portuguese in commit 6752a5c721f84e046b43c09f773ca458154214a5. Text-only change; no build or boot validation performed.
