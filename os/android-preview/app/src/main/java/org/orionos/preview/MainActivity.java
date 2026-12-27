@@ -2,32 +2,110 @@ package org.orionos.preview;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Intent;
+import android.content.ActivityNotFoundException;
+import android.speech.RecognizerIntent;
 import android.graphics.Color;
-import android.view.Gravity;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.view.View;
+import android.widget.*;
+import org.json.*;
+import java.net.*;
+import java.io.*;
+import java.util.ArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
+    private EditText message, endpoint, token;
+    private TextView status;
+    private Button send, mic;
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private boolean closed;
+    private static final int SPEECH = 41;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        ScrollView scroll = new ScrollView(this);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setGravity(Gravity.CENTER);
-        panel.setPadding(24, 24, 24, 24);
-        panel.setBackgroundColor(Color.rgb(8, 18, 32));
-        addLabel(panel, "ORION OS", 32, Color.rgb(80, 215, 255));
-        addLabel(panel, "Prévia Android", 18, Color.WHITE);
-        addLabel(panel, "Interface experimental • 2D", 15, Color.LTGRAY);
-        addLabel(panel, "Voz e agentes ainda não disponíveis", 14, Color.LTGRAY);
-        setContentView(panel);
+        panel.setPadding(24,32,24,24);
+        panel.setBackgroundColor(Color.rgb(8,18,32));
+        scroll.setBackgroundColor(Color.rgb(8,18,32));
+        scroll.addView(panel);
+        TextView title = new TextView(this);
+        title.setText("ORION OS"); title.setTextSize(30); title.setTextColor(Color.CYAN);
+        panel.addView(title);
+        TextView info = new TextView(this);
+        info.setText("Assistente • prévia Android\nIA exige servidor remoto configurado. Voz usa o reconhecedor do Android.");
+        info.setTextColor(Color.WHITE); panel.addView(info);
+        endpoint = field(panel,"URL HTTPS da ponte (ex.: https://servidor/api/chat)");
+        endpoint.setSingleLine(true);
+        token = field(panel,"Token da ponte");
+        token.setSingleLine(true);
+        token.setInputType(129);
+        token.setSaveEnabled(false);
+        message = field(panel,"Digite sua mensagem");
+        send = new Button(this); send.setText("Enviar"); panel.addView(send);
+        mic = new Button(this); mic.setText("Falar por toque"); panel.addView(mic);
+        status = new TextView(this); status.setTextColor(Color.WHITE);
+        status.setText("Pronto. Sem servidor conectado."); panel.addView(status);
+        send.setOnClickListener(v -> submit());
+        mic.setOnClickListener(v -> {
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE,"pt-BR");
+            try { startActivityForResult(i,SPEECH); }
+            catch (ActivityNotFoundException e) { status.setText("Reconhecimento de voz indisponível neste aparelho."); }
+        });
+        setContentView(scroll);
     }
-    private void addLabel(LinearLayout panel, String value, int size, int color) {
-        TextView label = new TextView(this);
-        label.setText(value);
-        label.setTextSize(size);
-        label.setTextColor(color);
-        label.setGravity(Gravity.CENTER);
-        label.setPadding(0, 12, 0, 12);
-        panel.addView(label);
+    private EditText field(LinearLayout panel,String hint) {
+        EditText e = new EditText(this); e.setHint(hint);
+        e.setTextColor(Color.WHITE); e.setHintTextColor(Color.LTGRAY);
+        panel.addView(e); return e;
     }
+    @Override protected void onActivityResult(int request,int result,Intent data) {
+        super.onActivityResult(request,result,data);
+        if(request==SPEECH && result==RESULT_OK && data!=null) {
+            ArrayList<String> words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if(words!=null && !words.isEmpty()) { message.setText(words.get(0)); status.setText("Voz capturada. Toque em Enviar."); }
+        }
+    }
+    private void submit() {
+        final String text=message.getText().toString().trim();
+        final String url=endpoint.getText().toString().trim();
+        final String secret=token.getText().toString().trim();
+        if(text.isEmpty()) { status.setText("Digite ou fale primeiro."); return; }
+        if(!url.startsWith("https://") || secret.isEmpty()) {
+            status.setText("Configure a URL HTTPS e o token do servidor de IA."); return;
+        }
+        send.setEnabled(false); status.setText("Consultando servidor...");
+        worker.execute(() -> {
+            HttpURLConnection c=null;
+            String answer;
+            try {
+                URL u=new URL(url);
+                if(!"https".equalsIgnoreCase(u.getProtocol())) throw new IOException("HTTPS obrigatório");
+                c=(HttpURLConnection)u.openConnection();
+                c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(15000); c.setReadTimeout(90000);
+                c.setRequestMethod("POST"); c.setDoOutput(true);
+                c.setRequestProperty("Content-Type","application/json; charset=utf-8");
+                c.setRequestProperty("Authorization","Bearer "+secret);
+                JSONObject m=new JSONObject(); m.put("role","user"); m.put("content",text);
+                JSONObject body=new JSONObject(); body.put("messages",new JSONArray().put(m));
+                try(OutputStream out=c.getOutputStream()) { out.write(body.toString().getBytes("UTF-8")); }
+                int code=c.getResponseCode();
+                if(code!=200) throw new IOException("HTTP "+code);
+                StringBuilder s=new StringBuilder();
+                try(BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8"))) {
+                    String line; while((line=in.readLine())!=null) { s.append(line); if(s.length()>1000000) throw new IOException("Resposta muito grande"); }
+                }
+                answer=new JSONObject(s.toString()).getString("text");
+            } catch(Exception e) { answer="Falha na consulta. Confira a URL, o token e o servidor."; }
+            finally { if(c!=null) c.disconnect(); }
+            final String result=answer;
+            runOnUiThread(() -> { if(!closed) { status.setText(result); send.setEnabled(true); } });
+        });
+    }
+    @Override protected void onDestroy() { closed=true; worker.shutdownNow(); super.onDestroy(); }
 }
