@@ -1,6 +1,6 @@
 #!/bin/sh
 # ORION OS bootstrap service (BusyBox init).
-# Logs local startup only; no microphone, network, model or agent execution.
+# Logs startup; optional update checks run only when an HTTPS source is configured.
 NAME="orion"
 LOG_DIR="/var/log/orion"
 LOG_FILE="$LOG_DIR/boot.log"
@@ -20,7 +20,7 @@ case "$1" in
             log "Scheduled update checker unavailable; crond or root crontab missing"
         fi
         log "Bootstrap complete"
-        echo "ORION bootstrap: ready (local-only)"
+        echo "ORION bootstrap: ready (automatic updates are opt-in)"
         ;;
     stop)
         log "ORION bootstrap stopped"
