@@ -2,7 +2,7 @@
 
 **ORION OS** é o objetivo principal deste repositório: um sistema operacional próprio, com interface e inicialização ORION, voz e uma equipe de agentes de IA trabalhando em conjunto.
 
-O notebook é usado apenas para desenvolver, compilar e transferir imagens. O sistema final deve funcionar de forma independente no hardware-alvo.
+O notebook é apenas a estação temporária para desenvolver, compilar e transferir a imagem. O hardware final ainda será definido e deverá funcionar sem o notebook.
 
 ## Estado real
 - O repositório ainda contém um protótipo Expo/Android de interface e funções locais.
@@ -12,7 +12,7 @@ O notebook é usado apenas para desenvolver, compilar e transferir imagens. O si
 - Nenhuma partição do aparelho deve ser apagada antes de existir backup e recuperação verificados.
 
 ## Plano técnico
-Leia [docs/ORION_OS_PLAN.md](docs/ORION_OS_PLAN.md) para a arquitetura, riscos de hardware, fases de desenvolvimento e critérios de instalação.
+Leia [docs/ULTRON_OS_PLAN.md](docs/ORION_OS_PLAN.md) para a arquitetura, riscos de hardware, fases de desenvolvimento e critérios de instalação.
 
 Leia [docs/ANDROID_ON_DEVICE_AI.md](docs/ANDROID_ON_DEVICE_AI.md) para os motores de voz/IA gratuitos avaliados e a equipe multiagente.
 
