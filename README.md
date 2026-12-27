@@ -1,6 +1,6 @@
-# ULTRON OS
+# ORION OS
 
-**ULTRON OS** é o objetivo principal deste repositório: um sistema operacional próprio, com interface e inicialização ULTRON, voz e uma equipe de agentes de IA trabalhando em conjunto.
+**ORION OS** é o objetivo principal deste repositório: um sistema operacional próprio, com interface e inicialização ORION, voz e uma equipe de agentes de IA trabalhando em conjunto.
 
 O notebook é usado apenas para desenvolver, compilar e transferir imagens. O sistema final deve funcionar de forma independente no hardware-alvo.
 
@@ -12,7 +12,7 @@ O notebook é usado apenas para desenvolver, compilar e transferir imagens. O si
 - Nenhuma partição do aparelho deve ser apagada antes de existir backup e recuperação verificados.
 
 ## Plano técnico
-Leia [docs/ULTRON_OS_PLAN.md](docs/ULTRON_OS_PLAN.md) para a arquitetura, riscos de hardware, fases de desenvolvimento e critérios de instalação.
+Leia [docs/ORION_OS_PLAN.md](docs/ORION_OS_PLAN.md) para a arquitetura, riscos de hardware, fases de desenvolvimento e critérios de instalação.
 
 Leia [docs/ANDROID_ON_DEVICE_AI.md](docs/ANDROID_ON_DEVICE_AI.md) para os motores de voz/IA gratuitos avaliados e a equipe multiagente.
 
@@ -24,4 +24,4 @@ Leia [docs/ANDROID_ON_DEVICE_AI.md](docs/ANDROID_ON_DEVICE_AI.md) para os motore
 - Só declarar o sistema instalável após teste de boot real e procedimento de restauração validado.
 
 ## Desenvolvimento
-As ferramentas de desenvolvimento e compilação serão escolhidas conforme a arquitetura do sistema. O fluxo de trabalho atual Expo é apenas protótipo e não representa a cadeia final de build do ULTRON OS.
+As ferramentas de desenvolvimento e compilação serão escolhidas conforme a arquitetura do sistema. O fluxo de trabalho atual Expo é apenas protótipo e não representa a cadeia final de build do ORION OS.
