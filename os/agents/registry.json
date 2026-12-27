@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "system": "ULTRON OS",
+  "system": "ORION OS",
   "execution_policy": {
     "mode": "sequential_queue",
     "parallel_workers": 1,
