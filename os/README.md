@@ -40,10 +40,10 @@ qemu-system-aarch64 \
 O primeiro marco só será aprovado quando houver log real mostrando kernel iniciado, root filesystem montado e login serial disponível.
 
 ## Serviço de inicialização
-O overlay contém `os/overlay/etc/init.d/S99orion`. Ele registra o início em `/var/log/orion/boot.log`; não ativa microfone, rede, modelos ou agentes. Configure o caminho absoluto de `os/overlay` em Root filesystem overlay no Buildroot.
+O overlay contém `os/overlay/etc/init.d/S99ultron`. Ele registra o início em `/var/log/orion/boot.log`; não ativa microfone, rede, modelos ou agentes. Configure o caminho absoluto de `os/overlay` em Root filesystem overlay no Buildroot.
 
 ## Protótipos existentes
-- GUI SDL2 2D: `os/gui/ultron-gui.c`; avatar atual é apenas um desenho placeholder, não 3D.
+- GUI SDL2 2D: `os/gui/orion-gui.c`; avatar atual é apenas um desenho placeholder, não 3D.
 - Orquestrador: `os/agents/ultron-orchestrator.py`; registra tarefas e bloqueia risco alto.
 - Serviço de status: `os/agents/ultron-statusd.py`; atualiza snapshot JSON.
 - Nove papéis estão cadastrados, mas ainda não são nove modelos ativos. O runtime de IA não está configurado.
