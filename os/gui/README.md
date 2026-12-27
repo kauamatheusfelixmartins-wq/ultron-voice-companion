@@ -21,3 +21,19 @@ Pressione Esc para sair. O programa precisa de um ambiente gráfico SDL2 funcion
 - Não conecta a modelos, agentes, microfone ou rede.
 - A fonte DejaVu Sans deve existir em um dos caminhos listados no código.
 - Primeiro validar em desktop/QEMU com vídeo; depois portar para DRM/KMS na placa escolhida.
+
+## Estado real dos agentes na interface
+
+A GUI lê um snapshot JSON local e atualiza os números a cada segundo.
+Gere/atualize o snapshot antes ou durante a execução:
+
+```sh
+python3 os/agents/ultron-orchestrator.py status --output /tmp/ultron/status.json
+make
+./ultron-gui --status /tmp/ultron/status.json
+```
+
+O arquivo é uma fotografia da fila no momento da geração. A GUI não
+executa agentes nem atualiza a fila sozinha. Gere novamente o snapshot
+para refletir novas tarefas. Se o arquivo não existir ou estiver inválido,
+a interface informa que o estado está indisponível.
