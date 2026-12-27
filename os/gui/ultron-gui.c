@@ -1,6 +1,6 @@
 /*
  * ORION OS - textured graphical shell prototype
- * SDL2 + SDL2_ttf. Visual-only: no microphone, network, AI model or agent execution.
+ * SDL2 + SDL2_ttf. Local speech output is triggered by the V key.
  */
 #include <SDL.h>
 #include <SDL_ttf.h>
@@ -174,6 +174,8 @@ int main(int argc, char **argv) {
             if (event.type == SDL_QUIT) running = 0;
             if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE)
                 running = 0;
+            if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_v)
+                (void)system("/usr/bin/orion-speak \"Olá! Eu sou o ORION, seu sistema operacional. Estou pronto para ajudar.\" >/dev/null 2>&1 &");
         }
         if (SDL_GetTicks() - last_status_read >= 1000) {
             status_available = read_status(status_path, status_values);
@@ -189,12 +191,13 @@ int main(int argc, char **argv) {
         text(renderer, font, "O R I O N   O S", 28, 20, cyan);
         text(renderer, font, "PERSONAL COMPUTING  /  SYSTEM CONSOLE", 28, 52, muted);
         text(renderer, font, "PREVIEW BUILD  |  LOCAL SERVICES ONLY", width - 355, 28, muted);
+        text(renderer, font, "VOICE: PRESS V  |  EXIT: ESC", width - 355, 58, cyan);
 
         panel(renderer, 24, 92, width - 48, 104);
         text(renderer, font, "SYSTEM OVERVIEW", 44, 108, cyan);
         text(renderer, font, "Core: prototype", 44, 148, white);
         text(renderer, font, "AI runtime: not configured", 250, 148, muted);
-        text(renderer, font, "Voice: disabled", 545, 148, muted);
+        text(renderer, font, "Voice: press V to speak", 545, 148, muted);
 
         int gap = 20, left_w = (width - 68) / 2;
         int card_y = 216, card_h = height - 240;
