@@ -1,4 +1,4 @@
-# ULTRON OS — contrato inicial da equipe multiagente
+# ORION OS — contrato inicial da equipe multiagente
 
 ## Objetivo
 Definir uma equipe extensível de agentes gratuitos e substituíveis, sem exigir que vários modelos grandes fiquem carregados simultaneamente.
