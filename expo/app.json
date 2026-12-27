@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ULTRON",
+    "name": "ORION",
     "slug": "pd8b5610250754570baebc3f2b0ec3ec6",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -22,7 +22,6 @@
       "output": "single"
     },
     "plugins": [
-      "./plugins/lovable-android-min-sdk",
       "expo-router",
       "expo-asset",
       "expo-status-bar",
@@ -42,7 +41,8 @@
     ],
     "android": {
       "package": "app.pd8b5610250754570baebc3f2b0ec3ec6",
-      "versionCode": 2
+      "versionCode": 3,
+      "minSdkVersion": 25
     },
     "backgroundColor": "#000000"
   }
