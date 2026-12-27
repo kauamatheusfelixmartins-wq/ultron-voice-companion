@@ -61,3 +61,19 @@ sh os/tools/create-update-release.sh 9.9.9 "$TMP/update.tar.gz" "$TMP/test-priva
 openssl dgst -sha256 -verify "$TMP/test-public.pem" -signature "$TMP/release/manifest.sig" "$TMP/release/manifest" | grep -q "Verified OK"
 test -f "$TMP/release/update.tar.gz"
 test ! -e "$TMP/release/test-private.pem"
+
+# Reject symbolic links inside update archives.
+python3 - "$TMP/link.tar.gz" <<'PY'
+import sys, tarfile
+with tarfile.open(sys.argv[1], "w:gz") as archive:
+    item = tarfile.TarInfo("unsafe-link")
+    item.type = tarfile.SYMTYPE
+    item.linkname = "/etc/passwd"
+    archive.addfile(item)
+PY
+LH="$(sha256sum "$TMP/link.tar.gz" | awk '{print $1}')"
+printf 'version=0.6.0\narchive=link.tar.gz\nsha256=%s\n' "$LH" > "$TMP/link-manifest"
+if ORION_VERSION_FILE="$TMP/current-version" ORION_UPDATE_ROOT="$TMP/link-stage" sh "$SCRIPT" stage "$TMP/link-manifest" "$TMP/link.tar.gz" >/dev/null 2>&1; then
+    echo "Updater accepted an archive containing a symbolic link." >&2
+    exit 1
+fi
