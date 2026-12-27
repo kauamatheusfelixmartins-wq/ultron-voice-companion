@@ -31,5 +31,11 @@ grep -q "not configured" os/overlay/usr/bin/ultron-ui
 grep -q "qemu-system-aarch64" os/build-qemu.sh
 grep -q "rootfs.ext2" os/build-qemu.sh
 ! grep -Eq "(fastboot[[:space:]]+flash|dd[[:space:]]+if=|parted[[:space:]]+)" os/build-qemu.sh
+test -s docs/ORION_SECURITY_AND_COOKIES.md
+grep -q "Secure" docs/ORION_SECURITY_AND_COOKIES.md
+grep -q "HttpOnly" docs/ORION_SECURITY_AND_COOKIES.md
+grep -q "SameSite" docs/ORION_SECURITY_AND_COOKIES.md
+grep -q "CSRF" docs/ORION_SECURITY_AND_COOKIES.md
+grep -q "Não usar cookies de publicidade" docs/ORION_SECURITY_AND_COOKIES.md || grep -q "cookies de publicidade" docs/ORION_SECURITY_AND_COOKIES.md
 sh os/tests/update-check.sh
 echo "ORION OS static checks passed."
