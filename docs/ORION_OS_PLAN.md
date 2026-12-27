@@ -44,6 +44,9 @@ A primeira versão usará um kernel Linux compatível e um root filesystem próp
 ## Equipe multiagente
 Os nove papéis iniciais são Comandante, Planejador, Pesquisador, Analista, Programador, Executor, Memória, Verificador e Comunicador. Eles são papéis de software, não nove modelos independentes. Um mesmo modelo pode ser compartilhado em turnos; execução paralela depende de medições e recursos reais.
 
+## Uso em vários dispositivos e controle pelo computador
+O ORION OS terá como objetivo funcionar em diferentes classes de hardware e ser administrado por um PC/notebook através de um painel local autenticado. Cada arquitetura e placa exigirá uma imagem própria, drivers e testes. O PC pode ser apenas a estação de controle; não é requisito que hospede a IA. Consulte [DEVICE_COMPATIBILITY_AND_REMOTE_CONTROL.md](DEVICE_COMPATIBILITY_AND_REMOTE_CONTROL.md) para os alvos, segurança, painel remoto e fases.
+
 ## Segurança
 - Não apagar Android, partições ou firmware de nenhum aparelho.
 - Não fazer flash em hardware sem identificação exata, backup integral e recuperação testada.
