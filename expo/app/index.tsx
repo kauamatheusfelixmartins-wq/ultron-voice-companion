@@ -2,14 +2,6 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as Voice from "expo-speech";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
@@ -21,89 +13,12 @@ import { useThemeColors } from "@/lib/theme";
 type Phase = "idle" | "listening" | "thinking" | "speaking";
 
 const KEEP_AWAKE_TAG = "ultron";
-const ORB = 280;
-
 const STATUS: Record<Phase, string> = {
   idle: "Aguardando você",
   listening: "Ouvindo…",
   thinking: "Pensando…",
   speaking: "Falando…",
 };
-
-// One breath of the core, in ms: slow at rest, quick while it listens.
-const BREATH: Record<Phase, number> = { idle: 2600, listening: 750, thinking: 1300, speaking: 1000 };
-
-function Core({ phase }: { phase: Phase }) {
-  const colors = useThemeColors();
-  const breath = useSharedValue(0);
-
-  useEffect(() => {
-    cancelAnimation(breath);
-    breath.value = 0;
-    breath.value = withRepeat(
-      withTiming(1, { duration: BREATH[phase], easing: Easing.inOut(Easing.sin) }),
-      -1,
-      true,
-    );
-    return () => cancelAnimation(breath);
-  }, [phase, breath]);
-
-  const halo = useAnimatedStyle(() => ({
-    opacity: 0.55 + 0.45 * breath.value,
-    transform: [{ scale: 0.92 + 0.16 * breath.value }],
-  }));
-  const core = useAnimatedStyle(() => ({
-    transform: [{ scale: 0.97 + 0.06 * breath.value }],
-  }));
-
-  return (
-    <View
-      style={{ width: ORB, height: ORB }}
-      className="items-center justify-center"
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={`Núcleo do Ultron. ${STATUS[phase]}`}
-    >
-      <Animated.View style={[{ position: "absolute", width: ORB, height: ORB }, halo]}>
-        <Svg width={ORB} height={ORB} viewBox="0 0 100 100">
-          <Defs>
-            <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
-              <Stop offset="0.3" stopColor={colors.primary} stopOpacity={0.55} />
-              <Stop offset="0.62" stopColor={colors.primary} stopOpacity={0.16} />
-              <Stop offset="1" stopColor={colors.primary} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Circle cx="50" cy="50" r="50" fill="url(#halo)" />
-        </Svg>
-      </Animated.View>
-      <Animated.View style={[{ width: ORB, height: ORB }, core]}>
-        <Svg width={ORB} height={ORB} viewBox="0 0 100 100">
-          <Defs>
-            <RadialGradient id="core" cx="50%" cy="46%" r="50%">
-              <Stop offset="0" stopColor={colors.foreground} stopOpacity={1} />
-              <Stop offset="0.28" stopColor={colors.primary} stopOpacity={1} />
-              <Stop offset="0.8" stopColor={colors.primary} stopOpacity={0.35} />
-              <Stop offset="1" stopColor={colors.primary} stopOpacity={0.12} />
-            </RadialGradient>
-          </Defs>
-          <Circle cx="50" cy="50" r="33" fill="none" stroke={colors.primary} strokeOpacity={0.28} strokeWidth={0.4} />
-          <Circle
-            cx="50"
-            cy="50"
-            r="28"
-            fill="none"
-            stroke={colors.primary}
-            strokeOpacity={0.6}
-            strokeWidth={0.7}
-            strokeDasharray="14 5"
-          />
-          <Circle cx="50" cy="50" r="22" fill="url(#core)" />
-          <Circle cx="50" cy="50" r="22" fill="none" stroke={colors.foreground} strokeOpacity={0.5} strokeWidth={0.5} />
-        </Svg>
-      </Animated.View>
-    </View>
-  );
-}
 
 function Avatar3D({ phase }: { phase: Phase }) {
   const colors = useThemeColors();
