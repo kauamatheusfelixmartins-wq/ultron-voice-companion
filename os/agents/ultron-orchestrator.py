@@ -80,7 +80,7 @@ def show_status(args):
         "queue_file": str(args.queue),
         "execution_enabled": False
     }
-    rendered = json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n"
+    rendered = json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         temp = args.output.with_suffix(args.output.suffix + ".tmp")
