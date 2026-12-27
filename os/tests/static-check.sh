@@ -25,4 +25,5 @@ grep -q "not configured" os/overlay/usr/bin/ultron-ui
 grep -q "qemu-system-aarch64" os/build-qemu.sh
 grep -q "rootfs.ext2" os/build-qemu.sh
 ! grep -Eq "(fastboot[[:space:]]+flash|dd[[:space:]]+if=|parted[[:space:]]+)" os/build-qemu.sh
-sh os/tests/update-check.sh\necho "ORION OS static checks passed."
+sh os/tests/update-check.sh
+echo "ORION OS static checks passed."
