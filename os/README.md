@@ -42,7 +42,13 @@ qemu-system-aarch64 \
 
 O primeiro marco só será aprovado quando houver log real mostrando kernel iniciado, root filesystem montado e login serial disponível.
 
-## Atualizações automáticas\n- O ORION agenda uma verificação a cada 6 horas em `/etc/crontabs/root`.\n- Configure `base_url=https://SEU-SERVIDOR/orion` em `/etc/orion/update.conf`. O servidor deve publicar `manifest` e o pacote indicado por `archive`; o manifesto contém `version=`, `archive=` e `sha256=`.\n- O verificador exige HTTPS, confere SHA-256, rejeita nomes/caminhos perigosos e prepara o pacote em `/var/lib/orion/updates/<versão>`. URL vazia mantém a função desligada.\n- **Limite de segurança:** esta versão baixa e prepara, mas não instala nem reinicia. Instalação automática exige assinatura criptográfica do publicador, slots A/B, verificação de boot e rollback testado. HTTPS + SHA-256 não substituem assinatura.\n\n## Serviço de inicialização
+## Atualizações automáticas
+- O ORION agenda uma verificação a cada 6 horas em `/etc/crontabs/root`.
+- Configure `base_url=https://SEU-SERVIDOR/orion` em `/etc/orion/update.conf`. O servidor deve publicar `manifest` e o pacote indicado por `archive`; o manifesto contém `version=`, `archive=` e `sha256=`.
+- O verificador exige HTTPS, confere SHA-256, rejeita nomes/caminhos perigosos e prepara o pacote em `/var/lib/orion/updates/<versão>`. URL vazia mantém a função desligada.
+- **Limite de segurança:** esta versão baixa e prepara, mas não instala nem reinicia. Instalação automática exige assinatura criptográfica do publicador, slots A/B, verificação de boot e rollback testado. HTTPS + SHA-256 não substituem assinatura.
+
+## Serviço de inicialização
 O overlay contém `os/overlay/etc/init.d/S99ultron`. Ele registra o início em `/var/log/orion/boot.log`; não ativa microfone, rede, modelos ou agentes. Configure o caminho absoluto de `os/overlay` em Root filesystem overlay no Buildroot.
 
 ## Protótipos existentes
@@ -51,7 +57,11 @@ O overlay contém `os/overlay/etc/init.d/S99ultron`. Ele registra o início em `
 - Serviço de status: `os/agents/ultron-statusd.py`; atualiza snapshot JSON.
 - Nove papéis estão cadastrados, mas ainda não são nove modelos ativos. O runtime de IA não está configurado.
 - Saída de voz local inicial: `orion-speak "mensagem"` usa eSpeak NG com voz `pt-br` (ou eSpeak como alternativa). Na GUI, pressione `V` para ouvir a mensagem de teste. O pacote e os dados de voz precisam estar incluídos na imagem Buildroot; a voz ainda não foi validada em boot real.
-- Conversa por voz opt-in: `orion-listen` usa Vosk + ALSA (`arecord`) para detectar “ORION”, ouvir a pergunta seguinte e enviar o texto a um servidor LLM local compatível com a API `/v1/chat/completions`. A resposta é falada pelo `orion-speak`. Inicie manualmente; `Ctrl+C` encerra a escuta. O áudio fica no dispositivo e o script não envia áudio para a rede.\n- Configuração padrão do LLM: `http://127.0.0.1:8080/v1/chat/completions`, modelo `local-model`. Ajuste com `ORION_LLM_URL`, `ORION_LLM_MODEL` e `ORION_LLM_TIMEOUT`; o modelo Vosk pode ser indicado por `ORION_VOSK_MODEL` e o microfone por `ORION_AUDIO_DEVICE`. Exemplo: `ORION_LLM_MODEL=meu-modelo orion-listen`.\n- Dependências ainda não empacotadas/validadas na imagem: Python 3, pacote Vosk, modelo acústico pt-BR em `/opt/orion/models/vosk-pt-br`, ALSA utils, eSpeak NG + voz pt-BR e um servidor LLM local. Nenhuma dessas dependências ou o microfone foi validado em boot real.\n- Para um servidor compatível, pode-se usar `llama.cpp` com `llama-server` e um modelo GGUF local, configurado para escutar em `127.0.0.1:8080`. O runtime/modelo não é incluído automaticamente e deve caber na memória do hardware escolhido.\n- Os testes `os/tests/test_orion_voice.py` verificam a extração da palavra de ativação; eles não substituem testes reais de microfone, modelo ou fala.
+- Conversa por voz opt-in: `orion-listen` usa Vosk + ALSA (`arecord`) para detectar “ORION”, ouvir a pergunta seguinte e enviar o texto a um servidor LLM local compatível com a API `/v1/chat/completions`. A resposta é falada pelo `orion-speak`. Inicie manualmente; `Ctrl+C` encerra a escuta. O áudio fica no dispositivo e o script não envia áudio para a rede.
+- Configuração padrão do LLM: `http://127.0.0.1:8080/v1/chat/completions`, modelo `local-model`. Ajuste com `ORION_LLM_URL`, `ORION_LLM_MODEL` e `ORION_LLM_TIMEOUT`; o modelo Vosk pode ser indicado por `ORION_VOSK_MODEL` e o microfone por `ORION_AUDIO_DEVICE`. Exemplo: `ORION_LLM_MODEL=meu-modelo orion-listen`.
+- Dependências ainda não empacotadas/validadas na imagem: Python 3, pacote Vosk, modelo acústico pt-BR em `/opt/orion/models/vosk-pt-br`, ALSA utils, eSpeak NG + voz pt-BR e um servidor LLM local. Nenhuma dessas dependências ou o microfone foi validado em boot real.
+- Para um servidor compatível, pode-se usar `llama.cpp` com `llama-server` e um modelo GGUF local, configurado para escutar em `127.0.0.1:8080`. O runtime/modelo não é incluído automaticamente e deve caber na memória do hardware escolhido.
+- Os testes `os/tests/test_orion_voice.py` verificam a extração da palavra de ativação; eles não substituem testes reais de microfone, modelo ou fala.
 
 ## Critérios de aceite
 - [ ] Buildroot termina sem erro.
