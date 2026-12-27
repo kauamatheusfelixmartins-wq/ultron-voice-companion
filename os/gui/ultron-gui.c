@@ -19,6 +19,28 @@ static void text(SDL_Renderer *r, TTF_Font *font, const char *s, int x, int y,
     SDL_FreeSurface(surface);
 }
 
+
+static void circle(SDL_Renderer *r, int cx, int cy, int radius, SDL_Color color) {
+    SDL_SetRenderDrawColor(r, color.r, color.g, color.b, color.a);
+    for (int dy = -radius; dy <= radius; ++dy) {
+        int dx = (int)(SDL_sqrt((double)(radius * radius - dy * dy)));
+        SDL_RenderDrawLine(r, cx - dx, cy + dy, cx + dx, cy + dy);
+    }
+}
+
+static void draw_avatar_placeholder(SDL_Renderer *r, int cx, int cy) {
+    SDL_Color cyan = {67, 210, 230, 255};
+    SDL_Color face = {45, 65, 88, 255};
+    SDL_Color glow = {115, 235, 245, 255};
+    circle(r, cx, cy, 74, cyan);
+    circle(r, cx, cy, 68, (SDL_Color){10, 14, 23, 255});
+    circle(r, cx, cy, 48, face);
+    circle(r, cx, cy - 7, 7, glow);
+    circle(r, cx + 25, cy - 7, 7, glow);
+    SDL_SetRenderDrawColor(r, 67, 210, 230, 255);
+    SDL_RenderDrawLine(r, cx - 18, cy + 22, cx + 18, cy + 22);
+}
+
 static void panel(SDL_Renderer *r, int x, int y, int w, int h) {
     SDL_Rect rect = {x, y, w, h};
     SDL_SetRenderDrawColor(r, 24, 31, 45, 255);
@@ -57,6 +79,7 @@ int main(int argc, char **argv) {
         fprintf(stderr, "SDL window: %s\n", SDL_GetError());
         TTF_CloseFont(font); TTF_Quit(); SDL_Quit(); return 1;
     }
+    SDL_SetWindowMinimumSize(window, 640, 480);
     SDL_Renderer *renderer = SDL_CreateRenderer(window, -1,
         SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!renderer) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
@@ -97,6 +120,7 @@ int main(int argc, char **argv) {
         text(renderer, font, "Developer  Executor  Analyst", 44, 358, muted);
         text(renderer, font, "Memory  Verifier  Communicator", 44, 390, muted);
         text(renderer, font, "AVATAR", 64 + left_w, 250, cyan);
+        draw_avatar_placeholder(renderer, 64 + left_w + 105, 370);
         text(renderer, font, "3D avatar: planned", 64 + left_w, 290, white);
         text(renderer, font, "This panel will host the low-poly character.",
              64 + left_w, 326, muted);
