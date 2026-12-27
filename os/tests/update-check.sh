@@ -9,12 +9,22 @@ tar -czf "$TMP/update.tar.gz" -C "$TMP/package" .
 HASH="$(sha256sum "$TMP/update.tar.gz" | awk '{print $1}')"
 printf 'version=0.2.0\narchive=update.tar.gz\nsha256=%s\n' "$HASH" > "$TMP/manifest"
 printf '0.1.0\n' > "$TMP/current-version"
-ORION_VERSION_FILE="$TMP/current-version" ORION_UPDATE_ROOT="$TMP/staged" "$SCRIPT" check "$TMP/manifest" "$TMP/update.tar.gz" | grep -q 'Checksum: verified'
-ORION_VERSION_FILE="$TMP/current-version" ORION_UPDATE_ROOT="$TMP/staged" "$SCRIPT" stage "$TMP/manifest" "$TMP/update.tar.gz" | grep -q 'Not installed'
+ORION_VERSION_FILE="$TMP/current-version" ORION_UPDATE_ROOT="$TMP/staged" sh "$SCRIPT" check "$TMP/manifest" "$TMP/update.tar.gz" | grep -q 'Checksum: verified'
+ORION_VERSION_FILE="$TMP/current-version" ORION_UPDATE_ROOT="$TMP/staged" sh "$SCRIPT" stage "$TMP/manifest" "$TMP/update.tar.gz" | grep -q 'Not installed'
 test -f "$TMP/staged/0.2.0/readme.txt"
-printf 'wrong checksum\n' >> "$TMP/manifest"
-if ORION_VERSION_FILE="$TMP/current-version" ORION_UPDATE_ROOT="$TMP/staged2" "$SCRIPT" check "$TMP/manifest" "$TMP/update.tar.gz" >/dev/null 2>&1; then
-    echo "Updater accepted a malformed manifest." >&2
+printf 'version=0.3.0\narchive=update.tar.gz\nsha256=%064d\n' 0 > "$TMP/bad-manifest"
+if ORION_VERSION_FILE="$TMP/current-version" sh "$SCRIPT" check "$TMP/bad-manifest" "$TMP/update.tar.gz" >/dev/null 2>&1; then
+    echo "Updater accepted an invalid checksum." >&2
     exit 1
+fi
+mkdir -p "$TMP/unsafe"
+printf 'unsafe\n' > "$TMP/unsafe/../../escape.txt"
+if tar -czf "$TMP/unsafe.tar.gz" -C "$TMP/unsafe" ../../escape.txt 2>/dev/null; then
+    UH="$(sha256sum "$TMP/unsafe.tar.gz" | awk '{print $1}')"
+    printf 'version=0.4.0\narchive=unsafe.tar.gz\nsha256=%s\n' "$UH" > "$TMP/unsafe-manifest"
+    if ORION_VERSION_FILE="$TMP/current-version" sh "$SCRIPT" stage "$TMP/unsafe-manifest" "$TMP/unsafe.tar.gz" >/dev/null 2>&1; then
+        echo "Updater accepted an unsafe archive." >&2
+        exit 1
+    fi
 fi
 echo "ORION updater tests passed."
