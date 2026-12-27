@@ -1,5 +1,6 @@
 #!/bin/sh
-# Periodic ORION update downloader. Downloads and stages only; never activates.
+# Periodic updater: HTTPS download, SHA-256 verification and staging only.
+# It never activates or overwrites the running system.
 set -eu
 CONFIG="${ORION_UPDATE_CONFIG:-/etc/orion/update.conf}"
 BASE_URL="${ORION_UPDATE_BASE_URL:-}"
@@ -7,18 +8,19 @@ if [ -z "$BASE_URL" ] && [ -r "$CONFIG" ]; then
     BASE_URL="$(sed -n 's/^base_url=//p' "$CONFIG" | head -n 1)"
 fi
 [ -n "$BASE_URL" ] || exit 0
+case "$BASE_URL" in https://*) ;; *) echo "ORION updater: update server must use HTTPS." >&2; exit 2;; esac
+case "$BASE_URL" in *[!A-Za-z0-9:/._~-]*) echo "ORION updater: invalid URL characters." >&2; exit 2;; esac
 command -v wget >/dev/null 2>&1 || { echo "ORION updater: wget is required." >&2; exit 2; }
-TMP_ROOT="${TMPDIR:-/tmp}"
-WORK="$(mktemp -d "$TMP_ROOT/orion-update.XXXXXX")"
-trap 'rm -rf "$WORK"' EXIT HUP INT TERM
+command -v sha256sum >/dev/null 2>&1 || { echo "ORION updater: sha256sum is required." >&2; exit 2; }
+LOCK="${ORION_UPDATE_LOCK:-/var/run/orion-update-auto.lock}"
+if ! mkdir "$LOCK" 2>/dev/null; then echo "ORION updater: another check is running."; exit 0; fi
+WORK=""
+cleanup() { [ -z "$WORK" ] || rm -rf "$WORK"; rmdir "$LOCK" 2>/dev/null || true; }
+trap cleanup EXIT HUP INT TERM
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/orion-update.XXXXXX")"
 BASE_URL="${BASE_URL%/}"
-wget -q -T 30 -t 2 -O "$WORK/manifest" "$BASE_URL/manifest" || {
-    echo "ORION updater: could not download manifest." >&2; exit 1;
-}
+wget -q -T 30 -t 2 -O "$WORK/manifest" "$BASE_URL/manifest" || { echo "ORION updater: manifest download failed." >&2; exit 1; }
 ARCHIVE="$(awk -F= '$1 == "archive" { sub(/^[^=]*=/, ""); print; exit }' "$WORK/manifest")"
-case "$ARCHIVE" in ""|*/*|.*|*..*) echo "ORION updater: unsafe archive name." >&2; exit 2;; esac
-wget -q -T 60 -t 2 -O "$WORK/$ARCHIVE" "$BASE_URL/$ARCHIVE" || {
-    echo "ORION updater: could not download package." >&2; exit 1;
-}
-ORION_UPDATE_ROOT="${ORION_UPDATE_ROOT:-/var/lib/orion/updates}" \
-    /usr/sbin/orion-update stage "$WORK/manifest" "$WORK/$ARCHIVE"
+case "$ARCHIVE" in ""|*/*|.*|*..*|*[!A-Za-z0-9._+-]*) echo "ORION updater: unsafe archive name." >&2; exit 2;; esac
+wget -q -T 120 -t 2 -O "$WORK/$ARCHIVE" "$BASE_URL/$ARCHIVE" || { echo "ORION updater: package download failed." >&2; exit 1; }
+exec /usr/sbin/orion-update stage "$WORK/manifest" "$WORK/$ARCHIVE"
