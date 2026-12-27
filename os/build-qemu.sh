@@ -17,6 +17,9 @@ case "${1:-build}" in
   build)
     chmod +x "$OVERLAY_DIR/etc/init.d/S99ultron" "$OVERLAY_DIR/usr/bin/ultron-ui"
     make -C "$BUILDROOT_DIR" qemu_aarch64_virt_defconfig
+    # Use the host-installed QEMU binary; avoid compiling a second QEMU on a 4 GB notebook.
+    "$BUILDROOT_DIR/utils/config" -d BR2_PACKAGE_HOST_QEMU
+    "$BUILDROOT_DIR/utils/config" -d BR2_PACKAGE_HOST_QEMU_SYSTEM_MODE
     printf '\nBR2_ROOTFS_OVERLAY="%s"\n' "$OVERLAY_DIR" >> "$BUILDROOT_DIR/.config"
     make -C "$BUILDROOT_DIR" olddefconfig
     make -C "$BUILDROOT_DIR" -j1
