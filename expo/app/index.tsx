@@ -246,6 +246,7 @@ export default function UltronScreen() {
           paddingRight: insets.right + 20,
         }}
       >
+        <Pressable onPress={() => router.push("/notes")} accessibilityRole="button" className="mb-3 self-end rounded-full border border-primary/50 px-4 py-2 active:opacity-60"><Text className="text-[13px] font-semibold text-primary">▤ Notas e tarefas</Text></Pressable>
         <Pressable onPress={() => router.push("/settings")} accessibilityRole="button" className="mb-4 self-end rounded-full border border-primary px-4 py-2 active:opacity-60"><Text className="text-[13px] font-semibold text-primary">⚙ Configurações</Text></Pressable>
         <View className="mb-5 w-full items-center rounded-2xl border border-primary/30 bg-card px-4 py-3">
           <Text className="text-[30px] font-light tracking-[2px] text-foreground">{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>
