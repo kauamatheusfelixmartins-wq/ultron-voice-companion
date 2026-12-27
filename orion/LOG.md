@@ -92,3 +92,13 @@
 - Validação disponível nesta sessão: conferência textual das três substituições antes de criar o commit. Não foi possível compilar a GUI nesta sessão; SDL2/SDL2_ttf e ambiente de build não foram executados. Não afirmo teste de compilação, CI ou boot.
 - Os workflows associados ao HEAD anterior `f9fb26c` estavam concluídos com falha; as etapas/logs continuavam indisponíveis. Esta mudança não corrige nem explica essas falhas.
 - Nenhuma imagem foi instalada, nenhum dispositivo foi alterado e o PR #2 permanece sem merge.
+
+
+## 2026-12-27 — Português na interface de terminal e métricas móveis
+
+- Verifiquei a branch antes de editar: zero workflows em fila e zero em execução.
+- A interface de terminal ainda exibia títulos, status e descrições dos agentes em inglês; a tela móvel da GUI também mostrava métricas em inglês.
+- Traduzi esses textos para português e acrescentei verificações estáticas para os rótulos das métricas e da central de agentes.
+- Mudanças limitadas a textos e verificações por grep; nenhuma lógica de execução foi alterada.
+- Validação realizada antes do commit: conferência de todas as strings esperadas no conteúdo obtido do GitHub. Não houve execução local da suíte, compilação SDL, CI ou boot nesta etapa.
+- PR #2 continua em rascunho; nenhuma instalação, gravação de imagem ou merge foi realizado.

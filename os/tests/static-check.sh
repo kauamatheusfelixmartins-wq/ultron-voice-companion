@@ -49,3 +49,8 @@ grep -q "CSRF" docs/ORION_SECURITY_AND_COOKIES.md
 grep -q "Não usar cookies de publicidade" docs/ORION_SECURITY_AND_COOKIES.md || grep -q "cookies de publicidade" docs/ORION_SECURITY_AND_COOKIES.md
 sh os/tests/update-check.sh
 echo "ORION OS static checks passed."
+
+grep -q "CENTRAL DE AGENTES" os/overlay/usr/bin/ultron-ui
+grep -q "Modelo de IA:  nao configurado" os/overlay/usr/bin/ultron-ui
+grep -q "Tarefas %d | Fila %d | Bloqueadas %d" os/gui/ultron-gui.c
+grep -q "Concluidas %d | Falharam %d" os/gui/ultron-gui.c

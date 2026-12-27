@@ -9,34 +9,34 @@ draw() {
     cat <<'BANNER'
 +--------------------------------------------------+
 |                    O R I O N                   |
-|                 PERSONAL AI SYSTEM               |
+|                 SISTEMA PESSOAL DE IA               |
 +--------------------------------------------------+
 BANNER
-    printf '  Version: %s\n' "$VERSION"
-    printf '  System:  %s\n' "$(uname -srm 2>/dev/null || echo Linux)"
-    printf '  Status:  LOCAL PROTOTYPE\n'
-    printf '\n  AGENT CONTROL CENTER\n'
-    printf '  [1] Commander      - planned / inactive\n'
-    printf '  [2] Planner        - planned / inactive\n'
-    printf '  [3] Researcher     - planned / inactive\n'
-    printf '  [4] Developer      - planned / inactive\n'
-    printf '  [5] Executor       - planned / inactive\n'
-    printf '  [6] Analyst        - planned / inactive\n'
-    printf '  [7] Memory         - planned / inactive\n'
-    printf '  [8] Verifier       - planned / inactive\n'
-    printf '  [9] Communicator   - planned / inactive\n'
-    printf '\n  [S] System status   [L] View boot log   [Q] Quit\n'
+    printf '  Versao: %s\n' "$VERSION"
+    printf '  Sistema:  %s\n' "$(uname -srm 2>/dev/null || echo Linux)"
+    printf '  Status:  PROTOTIPO LOCAL\n'
+    printf '\n  CENTRAL DE AGENTES\n'
+    printf '  [1] Comandante     - planejado / inativo\n'
+    printf '  [2] Planejador     - planejado / inativo\n'
+    printf '  [3] Pesquisador    - planejado / inativo\n'
+    printf '  [4] Programador    - planejado / inativo\n'
+    printf '  [5] Executor      - planejado / inativo\n'
+    printf '  [6] Analista      - planejado / inativo\n'
+    printf '  [7] Memoria       - planejado / inativo\n'
+    printf '  [8] Verificador   - planejado / inativo\n'
+    printf '  [9] Comunicador   - planejado / inativo\n'
+    printf '\n  [S] Estado do sistema   [L] Ver log de boot   [Q] Sair\n'
 }
 
 status() {
     echo
-    echo "ORION STATUS"
+    echo "ESTADO DO ORION"
     echo "-------------"
-    echo "Interface: terminal prototype"
-    echo "AI model:  not configured"
-    echo "Voice:     disabled"
-    echo "Agents:    specifications only; runtime not implemented"
-    echo "Memory:    not enabled"
+    echo "Interface: prototipo de terminal"
+    echo "Modelo de IA: nao configurado"
+    echo "Voz:       desativada"
+    echo "Agentes:   apenas especificacoes; execucao nao implementada"
+    echo "Memoria:   nao ativada"
     echo
     printf "Press Enter to return..."; read -r _
 }
@@ -46,7 +46,7 @@ logs() {
     if [ -r /var/log/orion/boot.log ]; then
         tail -n 20 /var/log/orion/boot.log
     else
-        echo "No ORION boot log found yet."
+        echo "Nenhum log de inicializacao do ORION encontrado."
     fi
     echo
     printf "Press Enter to return..."; read -r _
@@ -67,9 +67,9 @@ while :; do
         q|Q) exit 0 ;;
         1|2|3|4|5|6|7|8|9)
             echo
-            echo "This agent is not implemented yet. See docs/ORION_MULTI_AGENT_CONTRACT.md."
+            echo "Este agente ainda nao foi implementado. Consulte docs/ORION_MULTI_AGENT_CONTRACT.md."
             printf "Press Enter to return..."; read -r _
             ;;
-        *) echo "Invalid option."; sleep 1 ;;
+        *) echo "Opcao invalida."; sleep 1 ;;
     esac
 done

@@ -214,9 +214,9 @@ int main(int argc, char **argv) {
             text(renderer, font, "REDE DE AGENTES", 30, agent_y + 14, cyan);
             if (status_available) {
                 char line1[100], line2[100];
-                snprintf(line1, sizeof(line1), "Tasks %d | Queue %d | Blocked %d",
+                snprintf(line1, sizeof(line1), "Tarefas %d | Fila %d | Bloqueadas %d",
                          status_values[0], status_values[1], status_values[2]);
-                snprintf(line2, sizeof(line2), "Done %d | Failed %d",
+                snprintf(line2, sizeof(line2), "Concluidas %d | Falharam %d",
                          status_values[3], status_values[4]);
                 text(renderer, font, line1, 30, agent_y + 50, white);
                 text(renderer, font, line2, 30, agent_y + 80, white);
