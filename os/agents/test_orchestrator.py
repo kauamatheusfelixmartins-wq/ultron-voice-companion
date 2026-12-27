@@ -48,6 +48,21 @@ class OrchestratorTests(unittest.TestCase):
             self.assertEqual(status["counts"]["queued"], 1)
             self.assertFalse(status["execution_enabled"])
 
+    def test_status_can_write_atomic_snapshot_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            queue = pathlib.Path(tmp) / "tasks.jsonl"
+            output = pathlib.Path(tmp) / "runtime" / "status.json"
+            added = self.run_cli(queue, "add", "--agent", "researcher",
+                                 "--goal", "Create UI status snapshot")
+            self.assertEqual(added.returncode, 0, added.stderr)
+            result = self.run_cli(queue, "status", "--output", str(output))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(output.is_file())
+            status = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(status["schema_version"], 1)
+            self.assertEqual(status["total"], 1)
+            self.assertFalse(output.with_suffix(".json.tmp").exists())
+
     def test_unknown_agent_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             queue = pathlib.Path(tmp) / "tasks.jsonl"
