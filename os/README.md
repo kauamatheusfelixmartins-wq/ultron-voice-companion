@@ -21,7 +21,7 @@ Preferência: Linux Ubuntu 24.04 LTS ou WSL2 com Ubuntu no notebook. Windows pur
 Pacotes comuns no Ubuntu:
 ```bash
 sudo apt update
-sudo apt install -y build-essential git wget cpio unzip rsync bc file   python3 python3-dev libncurses-dev
+sudo apt install -y build-essential git wget cpio unzip rsync bc file   python3 python3-dev libncurses-dev qemu-system-arm
 ```
 
 O notebook conhecido tem 4 GB de RAM. Por isso:
