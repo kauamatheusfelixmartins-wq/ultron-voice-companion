@@ -12,6 +12,9 @@ python3 -m py_compile os/agents/ultron-orchestrator.py os/agents/ultron-statusd.
 test "$(grep -c '"id":' os/agents/registry.json)" -eq 9
 sh os/overlay/usr/bin/ultron-ui --check | grep -q "syntax OK"
 grep -q "voice capture and agent execution are disabled" os/overlay/etc/init.d/S99ultron
+grep -q '/tmp/orion/status.json' os/agents/ultron-statusd.py
+grep -q 'def list_agents' os/agents/ultron-orchestrator.py
+python3 os/agents/ultron-orchestrator.py agents | python3 -c 'import json,sys; d=json.load(sys.stdin); assert len(d["agents"]) == 9'
 grep -q "not configured" os/overlay/usr/bin/ultron-ui
 grep -q "qemu-system-aarch64" os/build-qemu.sh
 grep -q "rootfs.ext2" os/build-qemu.sh
