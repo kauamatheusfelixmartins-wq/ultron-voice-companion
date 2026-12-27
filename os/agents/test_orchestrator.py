@@ -15,6 +15,16 @@ class OrchestratorTests(unittest.TestCase):
             ["python3", str(PROGRAM), "--queue", str(queue), *args],
             text=True, capture_output=True, check=False)
 
+    def test_agents_command_lists_nine_registered_roles(self):
+        result = subprocess.run(
+            ["python3", str(PROGRAM), "agents"],
+            text=True, capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["system"], "ORION OS")
+        self.assertEqual(len(data["agents"]), 9)
+        self.assertEqual(data["model_runtime"], "not_configured")
+
     def test_low_risk_task_is_queued(self):
         with tempfile.TemporaryDirectory() as tmp:
             queue = pathlib.Path(tmp) / "tasks.jsonl"
