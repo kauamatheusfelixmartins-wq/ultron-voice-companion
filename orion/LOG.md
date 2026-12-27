@@ -114,3 +114,7 @@
 - A inspeção dos jobs retornou `steps: null`/listas vazias e `logs_url: null`; downloads dos quatro logs falharam com HTTP 404 `BlobNotFound`. Cada check-run informa uma annotation, mas as quatro consultas à rota de annotations foram recusadas pelo conector como endpoint não permitido (HTTP 400). Portanto, a etapa exata e a causa das falhas continuam sem comprovação.
 - Os metadados dos runs confirmam eventos `push` e `pull_request` e associação ao PR #2, base `main`, head `b621c9e`. A leitura do workflow mostra os passos planejados (diff check, dependências SDL2, sintaxe shell, static checks, testes Python e compilação GUI; no Expo, typecheck/lint/build e APK), mas não identifica qual passo falhou.
 - As consultas de `in_progress` e `queued` retornaram zero antes deste registro. Não houve rerun, alteração de código/testes/workflows, instalação ou merge. Este registro é documentação de evidência; não constitui validação de testes ou boot.
+
+## 2026-12-27 — Prévia Android API 25
+
+Adicionado protótipo nativo de interface em os/android-preview, separado do sistema Linux, para avaliar abertura no Android 7.1.2. Não substitui o Android; não inclui voz ou agentes. Workflow gera APK de teste se a compilação passar. Compatibilidade no LG ainda não testada.

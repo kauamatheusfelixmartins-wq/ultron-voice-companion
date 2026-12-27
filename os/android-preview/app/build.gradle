@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'org.orionos.preview'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.orionos.preview'
+        minSdk 25
+        targetSdk 25
+        versionCode 1
+        versionName '0.1-preview'
+    }
+}
