@@ -1,4 +1,4 @@
-# ULTRON OS — primeiro protótipo ARM64 no QEMU
+# ORION OS — primeiro protótipo ARM64 no QEMU
 
 ## Objetivo
 Construir e iniciar um Linux ARM64 mínimo dentro do QEMU, sem usar nem alterar o LG K11+ ou qualquer placa física. Este é o primeiro teste de boot do projeto; ainda não é uma imagem para telefone.
@@ -42,7 +42,7 @@ make qemu_aarch64_virt_defconfig
 A configuração define arquitetura AArch64 e gera kernel e root filesystem para QEMU. Antes de compilar, salvar a configuração usada:
 
 ```bash
-cp .config ../ultron-qemu.config
+cp .config ../orion-qemu.config
 ```
 
 ## Compilar
@@ -71,17 +71,17 @@ qemu-system-aarch64 \
 
 O teste inicial é considerado aprovado quando o kernel inicia, monta o root filesystem e apresenta o prompt de login no terminal. Registrar a saída serial e a configuração exata.
 
-## Primeiro serviço ULTRON (overlay)
+## Primeiro serviço ORION (overlay)
 
-O repositório inclui `os/overlay/etc/init.d/S99ultron`, um serviço inicial compatível com BusyBox init. Ele apenas registra o estado local em `/var/log/ultron/boot.log`; não ativa microfone, rede, modelos ou execução de agentes.
+O repositório inclui `os/overlay/etc/init.d/S99orion`, um serviço inicial compatível com BusyBox init. Ele apenas registra o estado local em `/var/log/orion/boot.log`; não ativa microfone, rede, modelos ou execução de agentes.
 
 Ao configurar Buildroot, habilitar o overlay em `System configuration → Root filesystem overlay` com o caminho absoluto para `os/overlay`. Depois recompilar com `make -j1`. Confirmar no QEMU que o arquivo existe e que o serviço aparece no log. Esta integração ainda precisa ser executada e validada.
 
-Contrato dos agentes: `docs/ULTRON_MULTI_AGENT_CONTRACT.md`.
+Contrato dos agentes: `docs/ORION_MULTI_AGENT_CONTRACT.md`.
 
 ## Fases dentro da VM
 1. Boot e login estáveis.
-2. Nome do sistema, identificação visual e serviço de inicialização ULTRON.
+2. Nome do sistema, identificação visual e serviço de inicialização ORION.
 3. Serviço de logs e estado do sistema.
 4. Interface em tela cheia, inicialmente 2D e leve.
 5. Avatar 3D somente depois de medir memória e desempenho.
@@ -109,7 +109,7 @@ Primeiro implementar os papéis com regras e ferramentas simples. Um modelo de l
 - [ ] Login serial funciona.
 - [ ] Logs do boot são guardados.
 - [ ] Reiniciar a VM não corrompe o disco.
-- [ ] Um serviço ULTRON inicia automaticamente.
+- [ ] Um serviço ORION inicia automaticamente.
 - [ ] Testes não acessam nem modificam partições de dispositivos físicos.
 
 ## Limites importantes
@@ -131,12 +131,12 @@ BUILDROOT_DIR="$HOME/src/buildroot" ./os/build-qemu.sh build
 BUILDROOT_DIR="$HOME/src/buildroot" ./os/build-qemu.sh run
 ```
 
-O script aplica a configuração oficial qemu_aarch64_virt_defconfig, adiciona o overlay do ULTRON e compila com apenas um job. Ele não baixa Buildroot automaticamente e não grava nada em hardware físico. A etapa run exige que a compilação tenha gerado Image e rootfs.ext4.
+O script aplica a configuração oficial qemu_aarch64_virt_defconfig, adiciona o overlay do ORION e compila com apenas um job. Ele não baixa Buildroot automaticamente e não grava nada em hardware físico. A etapa run exige que a compilação tenha gerado Image e rootfs.ext4.
 
-O workflow .github/workflows/ultron-os-check.yml verifica a sintaxe dos scripts em cada alteração relevante. Essa verificação não substitui uma compilação real do Buildroot nem o teste de boot no QEMU.
-## Primeira interface do ULTRON
+O workflow .github/workflows/orion-os-check.yml verifica a sintaxe dos scripts em cada alteração relevante. Essa verificação não substitui uma compilação real do Buildroot nem o teste de boot no QEMU.
+## Primeira interface do ORION
 
-O overlay inclui `os/overlay/usr/bin/ultron-ui`, uma tela inicial de terminal leve para validar identidade visual, navegação e apresentação do estado do sistema. Após compilar, executar `ultron-ui` no terminal do QEMU.
+O overlay inclui `os/overlay/usr/bin/orion-ui`, uma tela inicial de terminal leve para validar identidade visual, navegação e apresentação do estado do sistema. Após compilar, executar `orion-ui` no terminal do QEMU.
 
 Esta tela é apenas um protótipo textual: os nove agentes aparecem como planejados/inativos, pois o runtime ainda não existe. Voz, microfone, memória persistente, avatar 3D e modelo de IA continuam desligados/não integrados.
 
@@ -145,4 +145,4 @@ Os testes estáticos estão em `os/tests/static-check.sh` e são chamados pelo w
 
 Leia `os/GUI_AND_AVATAR_ARCHITECTURE.md` para a direção visual e a arquitetura proposta. A primeira GUI será 2D e leve; avatar 3D só será habilitado depois de confirmar suporte DRM/KMS/OpenGL ES e medir memória/temperatura na placa real.
 
-O QEMU usado pelo primeiro marco continua em console serial. A interface gráfica ainda não está implementada; o protótipo disponível é a tela textual `ultron-ui`.
+O QEMU usado pelo primeiro marco continua em console serial. A interface gráfica ainda não está implementada; o protótipo disponível é a tela textual `orion-ui`.
