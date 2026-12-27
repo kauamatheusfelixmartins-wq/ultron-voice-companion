@@ -30,6 +30,9 @@ make -j1
 
 Artefatos esperados: `output/images/Image` e `output/images/rootfs.ext4`. Se não existirem, o build não está pronto.
 
+## Interface em telas de celular
+A interface SDL2 mantém o mesmo shell do ORION e agora reorganiza os painéis em coluna quando a janela fica abaixo de 700 px. O tamanho mínimo foi reduzido para 360 × 600, e a faixa inferior permite acionar a fala local por toque/clique. Em telas maiores, permanece o painel em duas colunas. O avatar continua sendo uma representação 2D temporária; modelo 3D ainda não foi integrado.
+
 ## Executar no QEMU
 ```bash
 qemu-system-aarch64 \
