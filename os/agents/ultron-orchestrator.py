@@ -63,6 +63,24 @@ def add_task(args):
     print(json.dumps(task, ensure_ascii=False, indent=2))
 
 
+def show_status(args):
+    tasks = read_tasks(args.queue)
+    counts = {status: 0 for status in sorted(STATUSES)}
+    by_agent = {}
+    for task in tasks:
+        status = task.get("status", "unknown")
+        counts[status] = counts.get(status, 0) + 1
+        agent = task.get("agent_id", "unknown")
+        by_agent[agent] = by_agent.get(agent, 0) + 1
+    print(json.dumps({
+        "total": len(tasks),
+        "counts": counts,
+        "by_agent": by_agent,
+        "queue_file": str(args.queue),
+        "execution_enabled": False
+    }, ensure_ascii=False, indent=2))
+
+
 def show_tasks(args):
     tasks = read_tasks(args.queue)
     if not tasks:
@@ -84,6 +102,8 @@ def main():
     add.set_defaults(func=add_task)
     listing = sub.add_parser("list", help="list queued tasks")
     listing.set_defaults(func=show_tasks)
+    status = sub.add_parser("status", help="show a JSON task summary")
+    status.set_defaults(func=show_status)
     args = parser.parse_args()
     try:
         args.func(args)
