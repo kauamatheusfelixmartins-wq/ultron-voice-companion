@@ -123,7 +123,11 @@ export default function UltronScreen() {
       const done = () => {
         if (phaseRef.current === "speaking") setPhase("idle");
       };
-      if (preferences.voice) {\n        Voice.speak(answer, { language: "pt-BR", onDone: done, onStopped: done, onError: done });\n      } else {\n        setPhase("idle");\n      }
+      if (preferences.voice) {
+        Voice.speak(answer, { language: "pt-BR", onDone: done, onStopped: done, onError: done });
+      } else {
+        setPhase("idle");
+      }
     },
     [setPhase],
   );
@@ -178,7 +182,8 @@ export default function UltronScreen() {
     }
   }, [setPhase]);
 
-  const onTalk = useCallback(async () => {\n    if (preferences.haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  const onTalk = useCallback(async () => {
+    if (preferences.haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     if (phaseRef.current === "listening") {
       Speech?.ExpoSpeechRecognitionModule.stop();
       return;
