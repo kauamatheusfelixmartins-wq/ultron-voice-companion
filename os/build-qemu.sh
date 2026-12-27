@@ -95,7 +95,7 @@ case "${1:-build}" in
       echo "qemu-system-aarch64 is not installed." >&2
       exit 2
     }
-    check_image
+    BUILDROOT_DIR="$BUILDROOT_DIR" "$0" check
     ROOTFS="$(find_rootfs)"
     exec qemu-system-aarch64 \
       -M virt -cpu cortex-a53 -m 1024 -smp 1 -nographic \
