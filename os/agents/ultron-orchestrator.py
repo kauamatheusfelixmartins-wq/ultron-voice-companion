@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ULTRON local task coordinator prototype (stdlib only; no model/tool execution)."""
+"""ORION local task coordinator prototype (stdlib only; no model/tool execution)."""
 import argparse
 import json
 import os
@@ -90,6 +90,16 @@ def show_status(args):
         print(rendered, end="")
 
 
+def list_agents(args):
+    registry, _ = load_registry()
+    print(json.dumps({
+        "system": registry.get("system", "ORION OS"),
+        "execution_mode": registry.get("execution_policy", {}).get("mode", "unknown"),
+        "model_runtime": registry.get("execution_policy", {}).get("model_runtime", "unknown"),
+        "agents": registry["agents"]
+    }, ensure_ascii=False, indent=2))
+
+
 def show_tasks(args):
     tasks = read_tasks(args.queue)
     if not tasks:
@@ -109,6 +119,8 @@ def main():
     add.add_argument("--goal", required=True)
     add.add_argument("--risk", choices=sorted(RISK), default="low")
     add.set_defaults(func=add_task)
+    agents = sub.add_parser("agents", help="list registered agent roles and status")
+    agents.set_defaults(func=list_agents)
     listing = sub.add_parser("list", help="list queued tasks")
     listing.set_defaults(func=show_tasks)
     status = sub.add_parser("status", help="show or write a JSON task summary")
