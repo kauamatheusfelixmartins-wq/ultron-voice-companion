@@ -89,8 +89,9 @@ static void ring(SDL_Renderer *r, int cx, int cy, int radius, SDL_Color c) {
 }
 
 static void draw_avatar(SDL_Renderer *r, int cx, int cy) {
+    int pulse = (int)((SDL_GetTicks() / 55) % 12);
     /* Layered light rings and shaded face are a 2D placeholder, not 3D. */
-    ring(r, cx, cy, 82, (SDL_Color){35, 170, 205, 255});
+    ring(r, cx, cy, 82 + pulse, (SDL_Color){35, 170, 205, 210});
     ring(r, cx, cy, 76, (SDL_Color){18, 75, 103, 255});
     circle(r, cx, cy, 70, (SDL_Color){7, 18, 31, 255});
     circle(r, cx, cy, 60, (SDL_Color){28, 65, 87, 255});
@@ -198,8 +199,8 @@ int main(int argc, char **argv) {
         if (width < 700) {
             /* Portrait/mobile layout: one readable column and a touch voice control. */
             text(renderer, font, "O R I O N   O S", 18, 14, cyan);
-            text(renderer, font, "PERSONAL COMPUTING", 18, 43, muted);
-            text(renderer, font, "LOCAL PREVIEW  |  SERVICES LIMITED", 18, 70, muted);
+            text(renderer, font, "COMPUTACAO PESSOAL", 18, 43, muted);
+            text(renderer, font, "PREVIA LOCAL  |  SERVICOS LIMITADOS", 18, 70, muted);
 
             panel(renderer, 16, 104, width - 32, 86);
             text(renderer, font, "RESUMO DO SISTEMA", 30, 116, cyan);
@@ -224,9 +225,9 @@ int main(int argc, char **argv) {
                 text(renderer, font, "Aguardando servico", 30, agent_y + 82, muted);
             }
             if (height >= 760) {
-                text(renderer, font, "Commander / Planner / Researcher", 30, agent_y + 126, muted);
-                text(renderer, font, "Developer / Executor / Analyst", 30, agent_y + 154, muted);
-                text(renderer, font, "Memory / Verifier / Communicator", 30, agent_y + 182, muted);
+                text(renderer, font, "Comandante / Planejador / Pesquisador", 30, agent_y + 126, muted);
+                text(renderer, font, "Programador / Executor / Analista", 30, agent_y + 154, muted);
+                text(renderer, font, "Memoria / Verificador / Comunicador", 30, agent_y + 182, muted);
             }
 
             int avatar_y = agent_y + agent_h + 14;
@@ -235,9 +236,9 @@ int main(int argc, char **argv) {
             panel(renderer, 16, avatar_y, content_w, avatar_h);
             text(renderer, font, "AVATAR ORION", 30, avatar_y + 12, cyan);
             draw_avatar(renderer, width / 2, avatar_y + (avatar_h > 210 ? 112 : 90));
-            text(renderer, font, "2D identity preview - 3D model planned",
+            text(renderer, font, "Identidade 2D - modelo 3D planejado",
                  30, avatar_y + avatar_h - 48, muted);
-            text(renderer, font, "Privacy: microphone and network OFF",
+            text(renderer, font, "Privacidade: microfone e rede DESLIGADOS",
                  30, avatar_y + avatar_h - 25, muted);
 
             SDL_Rect voice = {16, height - 58, width - 32, 44};
@@ -248,15 +249,15 @@ int main(int argc, char **argv) {
             text(renderer, font, "TOQUE PARA OUVIR ORION", width / 2 - 82, height - 46, white);
         } else {
             text(renderer, font, "O R I O N   O S", 28, 20, cyan);
-            text(renderer, font, "PERSONAL COMPUTING  /  SYSTEM CONSOLE", 28, 52, muted);
-            text(renderer, font, "PREVIEW BUILD  |  LOCAL SERVICES ONLY", width - 355, 28, muted);
-            text(renderer, font, "VOICE: PRESS V  |  EXIT: ESC", width - 355, 58, cyan);
+            text(renderer, font, "COMPUTACAO PESSOAL  /  CONSOLE DO SISTEMA", 28, 52, muted);
+            text(renderer, font, "VERSAO DE TESTE  |  SERVICOS LOCAIS", width - 355, 28, muted);
+            text(renderer, font, "VOZ: TECLA V  |  SAIR: ESC", width - 355, 58, cyan);
 
             panel(renderer, 24, 92, width - 48, 104);
             text(renderer, font, "RESUMO DO SISTEMA", 44, 108, cyan);
             text(renderer, font, "Nucleo: prototipo", 44, 148, white);
             text(renderer, font, "IA: nao configurada", 250, 148, muted);
-            text(renderer, font, "Voice: press V to speak", 545, 148, muted);
+            text(renderer, font, "Voz: pressione V para ouvir", 545, 148, muted);
 
             int left_w = (width - 68) / 2;
             int card_y = 216, card_h = height - 240;
@@ -264,14 +265,14 @@ int main(int argc, char **argv) {
             panel(renderer, 44 + left_w, card_y, left_w, card_h);
             text(renderer, font, "REDE DE AGENTES", 44, card_y + 18, cyan);
             if (status_available) {
-                metric(renderer, font, 44, card_y + 58, "TOTAL TASKS", status_values[0]);
-                metric(renderer, font, 190, card_y + 58, "QUEUED", status_values[1]);
-                metric(renderer, font, 310, card_y + 58, "BLOCKED", status_values[2]);
-                metric(renderer, font, 44, card_y + 126, "DONE", status_values[3]);
-                metric(renderer, font, 190, card_y + 126, "FAILED", status_values[4]);
+                metric(renderer, font, 44, card_y + 58, "TAREFAS", status_values[0]);
+                metric(renderer, font, 190, card_y + 58, "NA FILA", status_values[1]);
+                metric(renderer, font, 310, card_y + 58, "BLOQUEADAS", status_values[2]);
+                metric(renderer, font, 44, card_y + 126, "CONCLUIDAS", status_values[3]);
+                metric(renderer, font, 190, card_y + 126, "FALHARAM", status_values[4]);
             } else {
                 text(renderer, font, "Status indisponivel", 44, card_y + 65, white);
-                text(renderer, font, "Waiting for /tmp/orion/status.json", 44, card_y + 98, muted);
+                text(renderer, font, "Aguardando status do sistema", 44, card_y + 98, muted);
             }
             text(renderer, font, "Commander / Planner / Researcher", 44, card_y + 205, muted);
             text(renderer, font, "Developer / Executor / Analyst", 44, card_y + 237, muted);
@@ -280,9 +281,9 @@ int main(int argc, char **argv) {
             int right_x = 64 + left_w;
             text(renderer, font, "AVATAR ORION", right_x, card_y + 18, cyan);
             draw_avatar(renderer, right_x + left_w / 2 - 20, card_y + (card_h > 300 ? 150 : 112));
-            text(renderer, font, "Visual identity preview", right_x, card_y + (card_h > 300 ? 258 : 205), white);
+            text(renderer, font, "Previa da identidade visual", right_x, card_y + (card_h > 300 ? 258 : 205), white);
             text(renderer, font, "Previa 2D - modelo 3D futuro", right_x, card_y + (card_h > 300 ? 290 : 232), muted);
-            text(renderer, font, "Privacy: mic and network OFF", right_x, card_y + (card_h > 300 ? 322 : 259), muted);
+            text(renderer, font, "Privacidade: microfone e rede DESLIGADOS", right_x, card_y + (card_h > 300 ? 322 : 259), muted);
         }
         SDL_RenderPresent(renderer);
     }
