@@ -1,5 +1,5 @@
 /*
- * ULTRON OS - first graphical shell prototype
+ * ORION OS - first graphical shell prototype
  * SDL2 + SDL2_ttf. No microphone, network, AI model or agent execution.
  */
 #include <SDL.h>
@@ -107,10 +107,10 @@ int main(int argc, char **argv) {
     for (int i = 0; font_paths[i] && !font; ++i)
         font = TTF_OpenFont(font_paths[i], 18);
     if (!font) {
-        fprintf(stderr, "ULTRON GUI: install a TTF font (DejaVu Sans).\n");
+        fprintf(stderr, "ORION GUI: install a TTF font (DejaVu Sans).\n");
         TTF_Quit(); SDL_Quit(); return 2;
     }
-    SDL_Window *window = SDL_CreateWindow("ULTRON OS",
+    SDL_Window *window = SDL_CreateWindow("ORION OS",
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 960, 600,
         SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
     if (!window) {
