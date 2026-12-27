@@ -22,6 +22,14 @@ case "${1:-build}" in
     printf '# BR2_PACKAGE_HOST_QEMU is not set\n' >> "$BUILDROOT_DIR/.config"
     printf '\nBR2_ROOTFS_OVERLAY="%s"\n' "$OVERLAY_DIR" >> "$BUILDROOT_DIR/.config"
     make -C "$BUILDROOT_DIR" olddefconfig
+    if ! grep -Fqx "BR2_ROOTFS_OVERLAY=\"$OVERLAY_DIR\"" "$BUILDROOT_DIR/.config"; then
+      echo "Buildroot did not retain the ULTRON rootfs overlay setting." >&2
+      exit 3
+    fi
+    if grep -q "^BR2_PACKAGE_HOST_QEMU=y$" "$BUILDROOT_DIR/.config"; then
+      echo "Host QEMU build is still enabled; refusing the expensive build." >&2
+      exit 3
+    fi
     make -C "$BUILDROOT_DIR" -j1
     echo "Build complete. Inspect $BUILDROOT_DIR/output/images before running QEMU."
     ;;
@@ -36,7 +44,7 @@ case "${1:-build}" in
       ROOTFS="$BUILDROOT_DIR/output/images/rootfs.ext2"
     fi
     [[ -f "$KERNEL" && -f "$ROOTFS" ]] || {
-      echo "Missing Image or rootfs.ext4. Run '$0 build' first." >&2
+      echo "Missing kernel Image or root filesystem (rootfs.ext4/rootfs.ext2). Run '$0 build' first." >&2
       exit 2
     }
     exec qemu-system-aarch64 \
