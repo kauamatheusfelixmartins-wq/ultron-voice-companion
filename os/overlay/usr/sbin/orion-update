@@ -71,7 +71,7 @@ fi
 command -v tar >/dev/null 2>&1 || { echo "tar is required." >&2; exit 2; }
 # Reject absolute paths, parent traversal, and links before extracting.
 if tar -tzf "$ARCHIVE" | awk '
-    /^// { bad=1 }
+    /^\// { bad=1 }
     /(^|\/)\.\.($|\/)/ { bad=1 }
     END { exit bad ? 0 : 1 }
 '; then
