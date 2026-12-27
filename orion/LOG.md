@@ -47,3 +47,11 @@
 - Updated `os/gui/ultron-gui.c` in commit `5594916d115f7c3c74330c1d9abf85946182fc1f`: animated the avatar halo and translated remaining desktop/mobile labels to Portuguese. The avatar remains a 2D placeholder; no 3D asset or model runtime was added.
 - No local compiler/Buildroot/QEMU execution was available through this GitHub-only session. No compile, boot, Android APK, hardware compatibility, microphone capture, or AI inference is claimed as passing.
 - The project still needs a real build environment and a chosen target board before a bootable device image can be declared ready.
+
+## 2026-12-27 — Voz mais acolhedora em português
+
+- Antes das alterações, as consultas do GitHub retornaram zero workflows em execução e zero na fila. Branch: `feat/ultron-settings-foundation`, revisão inicial `6820e663f3335bb3c336b6df68c91b656930b388`.
+- Ajustei `orion-speak` para usar ritmo inicial mais calmo (142 palavras/minuto), tom ligeiramente mais suave e pausas curtas. Os parâmetros de voz, velocidade, tom, volume e pausa podem ser personalizados por variáveis de ambiente `ORION_TTS_*`.
+- Atualizei a saudação da interface para: “Oi! Que bom ter você por aqui. Eu sou o ORION. Pode falar comigo quando quiser.”
+- Commits: `2c55e6be3c091a8ae2e18df615e7bb7708039177` (voz) e `6b4c37e05d06b053139c62f5f83deb5662f902a6` (saudação).
+- Validação: alterações gravadas no GitHub; ainda não executei a voz num dispositivo nem confirmei como ela soa. eSpeak continua sendo uma voz sintetizada simples, então isto melhora o ritmo, mas não transforma a voz em uma voz humana. O pacote e a voz pt-BR ainda precisam estar presentes na imagem Buildroot.
