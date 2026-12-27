@@ -104,3 +104,13 @@
 - PR #2 continua em rascunho; nenhuma instalação, gravação de imagem ou merge foi realizado.
 
 - Revisão pós-commit encontrou uma verificação estática com um espaço a mais no texto esperado do status. Corrigi a expectativa para corresponder exatamente à saída real e traduzi também os dois prompts restantes da interface de terminal. A suíte completa ainda precisa rodar no CI.
+
+
+## 2026-12-27 — Auditoria de atualização da branch e nova rodada de CI
+
+- Consulta direta ao Git ref confirmou que a branch `feat/ultron-settings-foundation` avançou além de `f9fb26cbddd466e748d1f842214c1ba21551e082`; o HEAD observado nesta auditoria foi `b621c9e543b01bf877d55ac79cd98facdba9c2c4`. O commit `b621c9e` tem como pai `e7caa5b8cf68e35a306ee6b3f6879592fbfefb5b`; o compare entre `f9fb26c` e `b621c9e` mostra 3 commits à frente e 0 atrás.
+- O diff acumulado desde `f9fb26c` inclui `orion/LOG.md`, `os/gui/ultron-gui.c`, `os/overlay/usr/bin/ultron-ui` e `os/tests/static-check.sh`. O commit mais recente ajustou a asserção estática de `Modelo de IA: nao configurado` para remover um espaço excedente e traduziu os prompts do terminal para português. O próprio log do projeto registra que a suíte completa ainda precisa rodar.
+- Os três workflows mais recentes associados ao HEAD `b621c9e` (runs `52101057752` push, `52101064192` pull_request ORION, e `52101064216` pull_request Expo) terminaram `completed/failure`. Os jobs correspondentes também terminaram em falha: `161101829003`, `161101848790`, `161101848649` e `161101849231`.
+- A inspeção dos jobs retornou `steps: null`/listas vazias e `logs_url: null`; downloads dos quatro logs falharam com HTTP 404 `BlobNotFound`. Cada check-run informa uma annotation, mas as quatro consultas à rota de annotations foram recusadas pelo conector como endpoint não permitido (HTTP 400). Portanto, a etapa exata e a causa das falhas continuam sem comprovação.
+- Os metadados dos runs confirmam eventos `push` e `pull_request` e associação ao PR #2, base `main`, head `b621c9e`. A leitura do workflow mostra os passos planejados (diff check, dependências SDL2, sintaxe shell, static checks, testes Python e compilação GUI; no Expo, typecheck/lint/build e APK), mas não identifica qual passo falhou.
+- As consultas de `in_progress` e `queued` retornaram zero antes deste registro. Não houve rerun, alteração de código/testes/workflows, instalação ou merge. Este registro é documentação de evidência; não constitui validação de testes ou boot.
