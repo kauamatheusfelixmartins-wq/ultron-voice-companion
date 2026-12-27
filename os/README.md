@@ -50,6 +50,19 @@ O primeiro marco só será aprovado quando houver log real mostrando kernel inic
 - O Buildroot passa a incluir OpenSSL para validar a assinatura. O servidor deve publicar `manifest`, `manifest.sig` e o pacote. A assinatura protege a versão, o nome e o checksum do arquivo.
 - **Limite de segurança:** esta versão baixa e prepara, mas não instala nem reinicia. Instalação automática ainda exige slots A/B, verificação de boot e rollback testado. A assinatura do manifesto não substitui a validação completa do conteúdo e da plataforma.
 
+### Publicar uma versão assinada
+Em uma máquina de confiança, gere uma chave RSA de 3072 bits e proteja a chave privada:
+```sh
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out orion-update-private.pem
+openssl pkey -in orion-update-private.pem -pubout -out update-signing.pub
+```
+Instale somente `update-signing.pub` no ORION como `/etc/orion/update-signing.pub`. Mantenha `orion-update-private.pem` offline e fora do GitHub.
+Gere uma publicação com:
+```sh
+sh os/tools/create-update-release.sh 0.2.0 orion-update.tar.gz orion-update-private.pem ./release-0.2.0
+```
+Envie os três arquivos gerados (`manifest`, `manifest.sig` e o pacote) para a pasta HTTPS indicada por `base_url`. Nunca publique a chave privada.
+
 ## Serviço de inicialização
 O overlay contém `os/overlay/etc/init.d/S99ultron`. Ele registra o início em `/var/log/orion/boot.log`; não ativa microfone, rede, modelos ou agentes. Configure o caminho absoluto de `os/overlay` em Root filesystem overlay no Buildroot.
 
