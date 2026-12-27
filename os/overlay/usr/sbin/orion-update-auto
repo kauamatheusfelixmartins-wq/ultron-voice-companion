@@ -23,4 +23,9 @@ wget -q -T 30 -t 2 -O "$WORK/manifest" "$BASE_URL/manifest" || { echo "ORION upd
 ARCHIVE="$(awk -F= '$1 == "archive" { sub(/^[^=]*=/, ""); print; exit }' "$WORK/manifest")"
 case "$ARCHIVE" in ""|*/*|.*|*..*|*[!A-Za-z0-9._+-]*) echo "ORION updater: unsafe archive name." >&2; exit 2;; esac
 wget -q -T 120 -t 2 -O "$WORK/$ARCHIVE" "$BASE_URL/$ARCHIVE" || { echo "ORION updater: package download failed." >&2; exit 1; }
-exec /usr/sbin/orion-update stage "$WORK/manifest" "$WORK/$ARCHIVE"
+if /usr/sbin/orion-update stage "$WORK/manifest" "$WORK/$ARCHIVE"; then
+    exit 0
+else
+    RESULT=$?
+    exit "$RESULT"
+fi
