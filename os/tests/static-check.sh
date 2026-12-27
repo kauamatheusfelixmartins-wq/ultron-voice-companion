@@ -2,11 +2,14 @@
 set -eu
 
 sh -n os/overlay/etc/init.d/S99ultron
-sh -n os/overlay/usr/bin/ultron-ui\nsh -n os/overlay/usr/sbin/orion-update
+sh -n os/overlay/usr/bin/ultron-ui
+sh -n os/overlay/usr/bin/orion-speak
+sh -n os/overlay/usr/sbin/orion-update
 bash -n os/build-qemu.sh
 grep -q "SDL_CreateWindow" os/gui/ultron-gui.c
 grep -q "SDL2_ttf" os/gui/Makefile
-grep -q "microphone and network are OFF" os/gui/ultron-gui.c
+grep -q "VOICE: PRESS V" os/gui/ultron-gui.c
+grep -q "espeak-ng" os/overlay/usr/bin/orion-speak
 python3 -m json.tool os/agents/registry.json >/dev/null
 python3 -m py_compile os/agents/ultron-orchestrator.py os/agents/ultron-statusd.py
 test "$(grep -c '"id":' os/agents/registry.json)" -eq 9
