@@ -1,9 +1,11 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as Voice from "expo-speech";
+import * as Haptics from "expo-haptics";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 
 import { answerLocally } from "@/lib/brain";
@@ -13,6 +15,9 @@ import { useThemeColors } from "@/lib/theme";
 type Phase = "idle" | "listening" | "thinking" | "speaking";
 
 const KEEP_AWAKE_TAG = "ultron";
+const PREFERENCES_KEY = "ultron.preferences.v1";
+type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
+const DEFAULT_PREFERENCES: Preferences = { voice: true, haptics: true, keepAwake: true, wakeWord: false };
 const STATUS: Record<Phase, string> = {
   idle: "Aguardando você",
   listening: "Ouvindo…",
@@ -71,6 +76,22 @@ export default function UltronScreen() {
   const [notice, setNotice] = useState("");
   const [primer, setPrimer] = useState(false);
   const [clock, setClock] = useState(() => new Date());
+  const [preferences, setPreferences] = useState<Preferences>(DEFAULT_PREFERENCES);
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    AsyncStorage.getItem(PREFERENCES_KEY).then((raw) => {
+      if (!active) return;
+      if (raw) {
+        try { setPreferences({ ...DEFAULT_PREFERENCES, ...JSON.parse(raw) }); } catch { setPreferences(DEFAULT_PREFERENCES); }
+      } else {
+        setPreferences(DEFAULT_PREFERENCES);
+      }
+      setPreferencesLoaded(true);
+    }).catch(() => { if (active) setPreferencesLoaded(true); });
+    return () => { active = false; };
+  }, []));
 
   useEffect(() => {
     const timer = setInterval(() => setClock(new Date()), 1000);
@@ -102,7 +123,7 @@ export default function UltronScreen() {
       const done = () => {
         if (phaseRef.current === "speaking") setPhase("idle");
       };
-      Voice.speak(answer, { language: "pt-BR", onDone: done, onStopped: done, onError: done });
+      if (preferences.voice) {\n        Voice.speak(answer, { language: "pt-BR", onDone: done, onStopped: done, onError: done });\n      } else {\n        setPhase("idle");\n      }
     },
     [setPhase],
   );
@@ -157,7 +178,7 @@ export default function UltronScreen() {
     }
   }, [setPhase]);
 
-  const onTalk = useCallback(async () => {
+  const onTalk = useCallback(async () => {\n    if (preferences.haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     if (phaseRef.current === "listening") {
       Speech?.ExpoSpeechRecognitionModule.stop();
       return;
@@ -188,7 +209,7 @@ export default function UltronScreen() {
       return;
     }
     listen();
-  }, [listen, setPhase]);
+  }, [listen, preferences.haptics, setPhase]);
 
   const busy = phase !== "idle";
   const buttonLabel = phase === "listening" ? "Concluir" : busy ? "Parar" : "Falar com Ultron";
