@@ -1,5 +1,5 @@
 #!/bin/sh
-# ULTRON OS - lightweight first-screen prototype for serial/terminal testing.
+# ORION OS - lightweight first-screen prototype for serial/terminal testing.
 # This is a text interface, not the final graphical/3D avatar interface.
 
 VERSION="0.1-prototype"
@@ -30,7 +30,7 @@ BANNER
 
 status() {
     echo
-    echo "ULTRON STATUS"
+    echo "ORION STATUS"
     echo "-------------"
     echo "Interface: terminal prototype"
     echo "AI model:  not configured"
@@ -46,14 +46,14 @@ logs() {
     if [ -r /var/log/ultron/boot.log ]; then
         tail -n 20 /var/log/ultron/boot.log
     else
-        echo "No ULTRON boot log found yet."
+        echo "No ORION boot log found yet."
     fi
     echo
     printf "Press Enter to return..."; read -r _
 }
 
 if [ "${1:-}" = "--check" ]; then
-    echo "ULTRON terminal interface: syntax OK"
+    echo "ORION terminal interface: syntax OK"
     exit 0
 fi
 
@@ -67,7 +67,7 @@ while :; do
         q|Q) exit 0 ;;
         1|2|3|4|5|6|7|8|9)
             echo
-            echo "This agent is not implemented yet. See docs/ULTRON_MULTI_AGENT_CONTRACT.md."
+            echo "This agent is not implemented yet. See docs/ORION_MULTI_AGENT_CONTRACT.md."
             printf "Press Enter to return..."; read -r _
             ;;
         *) echo "Invalid option."; sleep 1 ;;
