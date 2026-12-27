@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+import json
+import pathlib
+import subprocess
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+PROGRAM = ROOT / "os" / "agents" / "ultron-orchestrator.py"
+
+
+class OrchestratorTests(unittest.TestCase):
+    def run_cli(self, queue, *args):
+        return subprocess.run(
+            ["python3", str(PROGRAM), "--queue", str(queue), *args],
+            text=True, capture_output=True, check=False)
+
+    def test_low_risk_task_is_queued(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            queue = pathlib.Path(tmp) / "tasks.jsonl"
+            result = self.run_cli(queue, "add", "--agent", "planner",
+                                  "--goal", "Plan a local demo")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            task = json.loads(result.stdout)
+            self.assertEqual(task["status"], "queued")
+            self.assertFalse(task["approval_required"])
+
+    def test_high_risk_task_is_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            queue = pathlib.Path(tmp) / "tasks.jsonl"
+            result = self.run_cli(queue, "add", "--agent", "executor",
+                                  "--goal", "Change firmware", "--risk", "high")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            task = json.loads(result.stdout)
+            self.assertEqual(task["status"], "blocked")
+            self.assertTrue(task["approval_required"])
+
+    def test_unknown_agent_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            queue = pathlib.Path(tmp) / "tasks.jsonl"
+            result = self.run_cli(queue, "add", "--agent", "unknown",
+                                  "--goal", "Do something")
+            self.assertNotEqual(result.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
