@@ -32,8 +32,6 @@ if ORION_VERSION_FILE="$TMP/current-version" sh "$SCRIPT" stage "$TMP/unsafe-man
     echo "Updater accepted an unsafe archive." >&2
     exit 1
 fi
-echo "ORION updater tests passed."
-
 # Auto-check stays off without a configured server.
 ORION_UPDATE_CONFIG="$TMP/no-config" ORION_UPDATE_LOCK="$TMP/lock" sh os/overlay/usr/sbin/orion-update-auto
 # Plain HTTP must be rejected before attempting any download.
@@ -87,3 +85,5 @@ if sh os/tools/install-update-public-key.sh "$TMP/test-private.pem" "$TMP/rootfs
     echo "Public-key installer accepted a private key as a public key." >&2
     exit 1
 fi
+
+echo "ORION updater tests passed."
