@@ -40,3 +40,10 @@
 - Repository-wide queued and in-progress workflow queries returned zero at inspection time.
 - Latest inspected run 52095379465 completed with failure; job steps unavailable. This is not a confirmed diagnosis of the OS build.
 - Translated selected GUI preview labels to Portuguese in commit 6752a5c721f84e046b43c09f773ca458154214a5. Text-only change; no build or boot validation performed.
+
+## 2026-12-27 — Visual polish pass
+
+- Rechecked Actions before editing: no queued or in-progress workflows were reported. Latest ORION OS check (run `52095487992`) and Expo checks were completed with failure; the job logs endpoint returned 404 BlobNotFound, so the failing step remains unknown.
+- Updated `os/gui/ultron-gui.c` in commit `5594916d115f7c3c74330c1d9abf85946182fc1f`: animated the avatar halo and translated remaining desktop/mobile labels to Portuguese. The avatar remains a 2D placeholder; no 3D asset or model runtime was added.
+- No local compiler/Buildroot/QEMU execution was available through this GitHub-only session. No compile, boot, Android APK, hardware compatibility, microphone capture, or AI inference is claimed as passing.
+- The project still needs a real build environment and a chosen target board before a bootable device image can be declared ready.
