@@ -62,3 +62,7 @@ Há protótipos de fila multiagente, serviço de snapshot de status e GUI SDL2. 
 - Interface abre e lê o estado do sistema.
 - Testes automatizados passam.
 - Limitações e artefatos do build são documentados.
+
+
+## Consulta de agentes
+O comando `python3 os/agents/ultron-orchestrator.py agents` lista os nove papéis cadastrados e informa que o runtime de modelos continua não configurado. A listagem não executa agentes.
