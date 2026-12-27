@@ -15,7 +15,7 @@ fi
 
 case "${1:-build}" in
   build)
-    chmod +x "$OVERLAY_DIR/etc/init.d/S99ultron"
+    chmod +x "$OVERLAY_DIR/etc/init.d/S99ultron" "$OVERLAY_DIR/usr/bin/ultron-ui"
     make -C "$BUILDROOT_DIR" qemu_aarch64_virt_defconfig
     printf '\nBR2_ROOTFS_OVERLAY="%s"\n' "$OVERLAY_DIR" >> "$BUILDROOT_DIR/.config"
     make -C "$BUILDROOT_DIR" olddefconfig
