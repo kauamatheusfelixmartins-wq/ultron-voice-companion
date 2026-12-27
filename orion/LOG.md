@@ -118,3 +118,16 @@
 ## 2026-12-27 — Prévia Android API 25
 
 Adicionado protótipo nativo de interface em os/android-preview, separado do sistema Linux, para avaliar abertura no Android 7.1.2. Não substitui o Android; não inclui voz ou agentes. Workflow gera APK de teste se a compilação passar. Compatibilidade no LG ainda não testada.
+
+
+## 2026-12-27 — Auditoria independente do HEAD 5725ffe e jobs CI
+
+- Confirmação direta do Git ref: HEAD da branch `feat/ultron-settings-foundation` = `5725ffe26624562badebdf9c688ee95b4f458994` (`feat(orion): add Android API 25 interface preview`), pai `a412d5ad4ca89eedabb45071020f3b9846dc805b`. O commit adicionou workflow `.github/workflows/orion-android-preview.yml`, seis arquivos do protótipo Android e 4 linhas neste log; total informado pelo GitHub: 95 adições, 0 remoções.
+- A comparação da branch e o conteúdo foram obtidos diretamente pela API do GitHub. O PR #2 continua aberto, em rascunho e não mesclado.
+- Antes da análise e novamente antes deste registro, consultas por `in_progress` e `queued` retornaram zero.
+- Cinco jobs associados ao HEAD terminaram em falha: ORION OS push `161136236623`, ORION Android preview push `161136236916`, ORION OS pull_request `161136249090`, Expo typecheck/lint/web `161136249733` e Expo Android APK `161136249347`. Runs: `52111778535`, `52111778642`, `52111782650` e `52111782752`. Todos os jobs consultáveis retornaram `steps: []`, `runner_id: 0` e `runner_name: ""`; durações observadas ficaram entre aproximadamente 7 e 14 segundos. Isso indica que os passos listados nos workflows não aparecem como executados, mas não determina a causa da falha.
+- Nova tentativa de obter logs para os cinco jobs retornou HTTP 404 `BlobNotFound`. A leitura direta de annotations e de endpoints individuais de job foi recusada pelo conector como endpoint não permitido (HTTP 400). O run Android preview não publicou artifacts (`total_count: 0`). Não há evidência disponível para atribuir as falhas a um comando, dependência ou arquivo específico.
+- Revisão do workflow Android preview: configura JDK 17, Android SDK platform/build-tools 35, Gradle 8.9 e executa `gradle assembleDebug`; o módulo declara `minSdk 25` e `targetSdk 25`. A revisão estática do manifesto e da Activity confirma apenas uma tela experimental 2D; o próprio texto declara que voz e agentes não estão disponíveis. Nenhuma compatibilidade com aparelho foi testada.
+- Testes executados nesta rodada em cópia temporária do conteúdo recuperado do HEAD: `sh -n` no script `orion-speak`; `sh -n` no teste `test_orion_speak.sh`; `sh os/tests/test_orion_speak.sh` (com caminho explícito para a cópia temporária). Resultado: `ORION speech diagnostic tests passed.` O teste usa stubs de eSpeak e não verifica áudio real.
+- Limitações de execução local: há `javac` e `git`, mas não há `gradle` nem `sdkmanager`; não foi possível compilar o APK Android. Não foram executados nesta rodada `os/tests/static-check.sh` completo, testes Python, compilação SDL/Buildroot, Expo export, APK, QEMU ou boot real.
+- Decisão: nenhuma causa raiz de CI foi comprovada; por isso, nenhuma correção de código ou workflow foi aplicada. Este commit registra apenas evidências desta rodada. Sem rerun, sem alteração de testes para contornar falhas, sem instalação física e sem merge.
