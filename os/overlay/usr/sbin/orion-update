@@ -1,0 +1,95 @@
+#!/bin/sh
+# ORION OS update verifier/stager. Deliberately does not install or flash updates.
+set -eu
+
+ROOT="${ORION_UPDATE_ROOT:-/var/lib/orion/updates}"
+CURRENT_VERSION_FILE="${ORION_VERSION_FILE:-/etc/orion/version}"
+MANIFEST="${ORION_UPDATE_MANIFEST:-/etc/orion/update-manifest}"
+ARCHIVE=""
+ACTION="${1:-help}"
+
+usage() {
+    echo "Usage: $0 {version|check|stage} [manifest] [archive]"
+    echo "check validates update metadata; stage verifies and unpacks to a staging directory."
+    echo "No command installs, flashes, or overwrites the running operating system."
+}
+
+read_value() {
+    key="$1"
+    file="$2"
+    awk -F= -v key="$key" '$1 == key { sub(/^[^=]*=/, ""); print; exit }' "$file"
+}
+
+case "$ACTION" in
+    version)
+        if [ -r "$CURRENT_VERSION_FILE" ]; then
+            cat "$CURRENT_VERSION_FILE"
+        else
+            echo "unknown"
+        fi
+        exit 0
+        ;;
+    check|stage) ;;
+    *) usage; exit 2 ;;
+esac
+
+if [ "$#" -ge 2 ]; then MANIFEST="$2"; fi
+if [ "$#" -ge 3 ]; then ARCHIVE="$3"; fi
+[ -r "$MANIFEST" ] || { echo "Manifest not found: $MANIFEST" >&2; exit 2; }
+
+VERSION="$(read_value version "$MANIFEST")"
+SHA256="$(read_value sha256 "$MANIFEST")"
+ARCHIVE_NAME="$(read_value archive "$MANIFEST")"
+[ -n "$VERSION" ] && [ -n "$SHA256" ] && [ -n "$ARCHIVE_NAME" ] || {
+    echo "Manifest requires version=, archive= and sha256=." >&2; exit 2;
+}
+case "$SHA256" in *[!0-9a-fA-F]*|'') echo "Invalid SHA-256." >&2; exit 2;; esac
+[ "${#SHA256}" -eq 64 ] || { echo "SHA-256 must contain 64 hex characters." >&2; exit 2; }
+
+if [ -z "$ARCHIVE" ]; then
+    ARCHIVE="$(dirname "$MANIFEST")/$ARCHIVE_NAME"
+fi
+[ -f "$ARCHIVE" ] || { echo "Update archive not found: $ARCHIVE" >&2; exit 2; }
+
+CURRENT="unknown"
+[ -r "$CURRENT_VERSION_FILE" ] && CURRENT="$(cat "$CURRENT_VERSION_FILE")"
+echo "Current version: $CURRENT"
+echo "Available version: $VERSION"
+[ "$CURRENT" != "$VERSION" ] || { echo "ORION OS is already at this version."; exit 0; }
+
+ACTUAL="$(sha256sum "$ARCHIVE" | awk '{print $1}')"
+[ "$ACTUAL" = "$SHA256" ] || { echo "Checksum mismatch; update rejected." >&2; exit 3; }
+echo "Checksum: verified"
+
+if [ "$ACTION" = "check" ]; then
+    echo "Update package is valid and ready to stage."
+    exit 0
+fi
+
+command -v tar >/dev/null 2>&1 || { echo "tar is required." >&2; exit 2; }
+# Reject absolute paths, parent traversal, and links before extracting.
+if tar -tzf "$ARCHIVE" | awk '
+    /^// { bad=1 }
+    /(^|\/)\.\.($|\/)/ { bad=1 }
+    END { exit bad ? 0 : 1 }
+'; then
+    echo "Unsafe archive paths; update rejected." >&2
+    exit 3
+fi
+if tar -tvzf "$ARCHIVE" | awk 'substr($1,1,1) == "l" || substr($1,1,1) == "h" { bad=1 } END { exit bad ? 0 : 1 }'; then
+    echo "Links are not allowed in update archives; update rejected." >&2
+    exit 3
+fi
+
+mkdir -p "$ROOT"
+TMP="$ROOT/.stage-$$"
+DEST="$ROOT/$VERSION"
+[ ! -e "$DEST" ] || { echo "Staging directory already exists: $DEST" >&2; exit 4; }
+trap 'rm -rf "$TMP"' EXIT HUP INT TERM
+mkdir -m 700 "$TMP"
+tar -xzf "$ARCHIVE" -C "$TMP"
+printf '%s\n' "$VERSION" > "$TMP/ORION_UPDATE_VERSION"
+mv "$TMP" "$DEST"
+trap - EXIT HUP INT TERM
+echo "Update staged at: $DEST"
+echo "Not installed. A verified boot slot and rollback mechanism are required before activation."
