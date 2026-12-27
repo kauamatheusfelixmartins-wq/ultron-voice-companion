@@ -3,6 +3,9 @@
 ## Objetivo
 Construir e iniciar um Linux ARM64 mínimo no QEMU. O notebook é apenas a estação de desenvolvimento, compilação e transferência. O hardware final ainda não foi escolhido; não presumir telefone, LG K11+ ou qualquer placa específica.
 
+## Vários dispositivos e controle pelo PC
+O notebook/PC poderá ser usado como estação de desenvolvimento e, futuramente, para abrir o painel de administração do ORION pela rede local. O sistema deverá ter imagens distintas para cada alvo: ARM64 QEMU, x86_64 UEFI e placas específicas. Não existe ainda painel remoto funcional nem imagem x86_64 validada. Consulte [../docs/DEVICE_COMPATIBILITY_AND_REMOTE_CONTROL.md](../docs/DEVICE_COMPATIBILITY_AND_REMOTE_CONTROL.md).
+
 ## Ferramentas
 - Buildroot: https://buildroot.org/
 - QEMU: https://www.qemu.org/
