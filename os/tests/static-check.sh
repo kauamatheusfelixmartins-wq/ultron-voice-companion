@@ -10,6 +10,7 @@ sh -n os/overlay/usr/sbin/orion-update
 sh -n os/overlay/usr/sbin/orion-update-auto
 bash -n os/build-qemu.sh
 sh -n os/tools/create-update-release.sh
+sh -n os/tools/install-update-public-key.sh
 grep -q 'openssl dgst -sha256 -verify' os/overlay/usr/sbin/orion-update-auto
 grep -q 'manifest.sig' os/overlay/usr/sbin/orion-update-auto
 grep -q "SDL_CreateWindow" os/gui/ultron-gui.c
