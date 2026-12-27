@@ -141,3 +141,8 @@ O overlay inclui `os/overlay/usr/bin/ultron-ui`, uma tela inicial de terminal le
 Esta tela é apenas um protótipo textual: os nove agentes aparecem como planejados/inativos, pois o runtime ainda não existe. Voz, microfone, memória persistente, avatar 3D e modelo de IA continuam desligados/não integrados.
 
 Os testes estáticos estão em `os/tests/static-check.sh` e são chamados pelo workflow de GitHub Actions.
+## Interface gráfica e avatar 3D
+
+Leia `os/GUI_AND_AVATAR_ARCHITECTURE.md` para a direção visual e a arquitetura proposta. A primeira GUI será 2D e leve; avatar 3D só será habilitado depois de confirmar suporte DRM/KMS/OpenGL ES e medir memória/temperatura na placa real.
+
+O QEMU usado pelo primeiro marco continua em console serial. A interface gráfica ainda não está implementada; o protótipo disponível é a tela textual `ultron-ui`.
