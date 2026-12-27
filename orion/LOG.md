@@ -64,3 +64,21 @@
 - Testes executados nesta sessão em cópia temporária dos arquivos: `sh -n` no script de voz e no teste; teste funcional com executáveis simulados para preferência por espeak-ng, fallback para espeak, ausência de engine, configuração numérica inválida e argumentos extras. Todos passaram.
 - Não executados: suíte `static-check.sh` completa, CI, compilação SDL/Buildroot, inicialização QEMU ou reprodução real de áudio.
 - Sem alteração de segurança, boot, updater ou instalação física.
+
+
+## 2026-12-27 — Auditoria independente do estado do GitHub e investigação de CI
+
+- Repositório confirmado: `kauamatheusfelixmartins-wq/ultron-voice-companion`; branch inspecionada: `feat/ultron-settings-foundation`.
+- HEAD confirmado pela listagem de commits da branch e pelos eventos Actions: `40a996851b9179feab4dcbe1f202173c341c3a56` (`fix(orion): correct diagnostic output formatting`). O commit anterior `4e3b97491214f583a0d01088dbbe5f4f83c40dcb` também existe e é seu pai direto.
+- Comparação GitHub `4e3b974...40a9968`: 1 commit à frente, 0 atrás; o commit final alterou somente `os/overlay/usr/bin/orion-speak` (2 adições/3 remoções) e `os/tests/test_orion_speak.sh` (4 adições/4 remoções). A árvore registrada no HEAD é `a6c144533036926795f5a00d0eadfc37a6fb8771`.
+- Estado remoto do PR #2: aberto, draft, não mesclado. O GitHub não fornece um “git status” de working tree local; portanto não afirmo que exista ou não diff local não commitado.
+- Actions no HEAD:
+  - Run `52097571806` (push, ORION OS script and GUI checks): completed/failure; job `shell-and-gui-check` (`161090697258`) failure.
+  - Run `52097577133` (pull_request, ORION OS script and GUI checks, run #254): completed/failure; job `shell-and-gui-check` (`161090714183`) failure.
+  - Run `52097577152` (pull_request, ULTRON Expo checks, run #124): completed/failure; jobs `shell-and-gui-check`? Não; os jobs efetivos são `Build Android APK` (`161090714200`) e `Typecheck, lint and web export` (`161090714559`), ambos failure.
+- Investigação dos jobs: `fetch_workflow_run_jobs` devolveu os IDs e conclusões, mas `steps: null` e `logs_url: null`; `fetch_workflow_job_steps` devolveu listas vazias. Downloads dos logs para os três jobs falharam com HTTP 404 `BlobNotFound`. Os runs não têm artifacts publicados. Os check-runs indicam uma annotation por job, mas a rota de annotations não foi disponibilizada pelo conector (HTTP 400 / endpoint não permitido); os campos output title/summary/text vieram vazios. Tentativas de abrir as páginas de job e endpoints de logs do run também não forneceram o conteúdo.
+- As falhas de CI, portanto, estão confirmadas, mas **a causa exata permanece indeterminada**. Os workflows mostram quais comandos deveriam executar, mas sem etapa/log/annotation legível não é possível afirmar qual comando falhou. Não desativei nem pulei testes e não alterei código de produção para adivinhar uma correção.
+- Verificação de atividade antes deste registro: consultas específicas `status=queued` e `status=in_progress` retornaram 0 runs cada.
+- Testes locais executados nesta auditoria, numa cópia temporária dos dois arquivos obtidos do HEAD: `sh -n /tmp/orion-ci-review/orion-speak` (passou); `sh -n /tmp/orion-ci-review/test_orion_speak.sh` (passou); `sh /tmp/orion-ci-review/test_orion_speak.sh /tmp/orion-ci-review/orion-speak` (passou: `ORION speech diagnostic tests passed.`). O teste usa executáveis simulados e cobre preferência espeak-ng, fallback espeak, engine ausente, configuração numérica inválida e argumentos extras.
+- Não executados nesta auditoria: `os/tests/static-check.sh` completo, testes Python de agentes, compilação SDL, Buildroot, QEMU, export Expo ou build APK. A validação local acima não é resultado de CI.
+- Sem alteração em código, workflows, mecanismos de segurança, build, boot ou dispositivo; sem merge e sem instalação física.
