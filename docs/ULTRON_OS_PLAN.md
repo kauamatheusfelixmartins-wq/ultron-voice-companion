@@ -1,77 +1,64 @@
-# ORION OS — plano de sistema operacional próprio
+# ORION OS — plano do sistema operacional próprio
 
-## Direção oficial do projeto
-O objetivo final não é um aplicativo Android. É um sistema operacional próprio chamado **ORION OS**, com inicialização direta, interface própria e equipe multiagente integrada. O notebook é apenas a estação temporária de desenvolvimento, compilação e transferência.
+## Objetivo oficial
+Construir um sistema operacional próprio chamado **ORION OS**, com inicialização direta, interface própria, avatar 3D, voz e uma equipe de agentes de IA coordenada pela IA principal **ORION**. Não é um aplicativo Android. O notebook é somente a ferramenta temporária para desenvolver, compilar e transferir o sistema.
 
-## Distinção importante
-"Sistema próprio" não significa necessariamente escrever um kernel inteiro do zero. Para um projeto realizável, a primeira versão deve usar um kernel Linux compatível e construir o ambiente ORION por cima dele: inicialização, serviços, interface gráfica, áudio, rede, armazenamento, permissões e agentes. Isso permite concentrar o trabalho no sistema e na IA, sem reimplementar drivers.
+## Hardware
+O hardware final **ainda não foi escolhido nem identificado**. Não assumir LG K11+ ou qualquer outro celular como destino. A plataforma poderá ser uma placa própria ou outro dispositivo compatível, com tela e componentes definidos posteriormente.
 
-## Hardware-alvo em avaliação: LG K11+
-Fontes públicas indicam variantes do K11+ com MediaTek MT6750, Cortex-A53, GPU Mali-T860 MP2, 2–3 GB RAM e 16–32 GB de armazenamento. As variantes diferem; identificar o código exato do aparelho antes de compilar qualquer imagem.
-- Ficha técnica: https://www.oficinadanet.com.br/smartphones/lg-k11-plus
-- Variantes e diferenças: https://www.maiscelular.com.br/fichas-tecnicas/lg/k11-plus/x410bcw/
-- Exemplo de fontes de kernel MT6750: https://github.com/Dawn-Blossoms/android_kernel_collection_mt6750
+Antes de escolher a plataforma, precisamos conhecer: arquitetura/SoC, RAM, armazenamento, GPU, display, touchscreen, áudio, Wi-Fi/Bluetooth, alimentação, boot ROM/bootloader e disponibilidade de drivers e documentação.
 
-## Viabilidade: risco alto, ainda não comprovada
-- Há kernels e device trees públicos para outros aparelhos MT6750, mas isso não prova compatibilidade com o K11+.
-- Não foi confirmado um port Linux/postmarketOS funcional para o LG K11+.
-- Não foi confirmado desbloqueio de bootloader, modo de boot alternativo nem recuperação funcional específica para a variante do usuário.
-- A pesquisa comunitária sobre o K11+ relata ausência de recovery custom pronto; é um relato, não uma validação técnica definitiva: https://www.reddit.com/r/CustomROMsGuide/comments/1d5nleh
-- O suporte Linux em outros dispositivos MT6750 exige trabalho de bring-up e drivers específicos; não basta reutilizar um kernel de outro celular: https://github.com/pminervini/linux-mt6750-tablet
-- Não apagar partições, desbloquear bootloader, gravar kernel ou substituir Android antes de ter backup integral, método de recuperação testado e imagem de teste que inicialize sem danificar o aparelho.
+## Estratégia técnica
+A primeira versão usará um kernel Linux compatível e um root filesystem próprio. Isso permite criar inicialização, serviços, interface, áudio, rede, armazenamento, permissões e agentes sem escrever um kernel do zero. Buildroot + QEMU ARM64 é o ambiente inicial de prototipagem; QEMU não prova compatibilidade com a placa física.
 
-## Estratégia de desenvolvimento segura
+## Fases de desenvolvimento
 
-### Fase 0 — identificar e preservar
-1. Confirmar o código exato impresso no aparelho (ex.: LM-X410FC, X410BCW ou outro), RAM e armazenamento.
-2. Registrar versão de bootloader, Android, kernel, partições e arquitetura.
-3. Obter fontes oficiais e firmware original exato da variante.
-4. Pesquisar método real de recuperação e fazer backup verificável antes de qualquer gravação.
-5. Não pedir ao usuário para formatar ou apagar o Android nesta fase.
+### Fase 1 — base do sistema em QEMU
+1. Fixar uma versão estável do Buildroot e registrar sua origem.
+2. Gerar kernel e root filesystem ARM64 para QEMU.
+3. Iniciar a VM, validar login serial, logs e reinicialização.
+4. Integrar o serviço de inicialização ORION e testes automatizados.
+5. Manter o build leve, inicialmente com um único job.
 
-### Fase 1 — protótipo de sistema no notebook
-1. Criar root filesystem Linux ARM64 mínimo em ambiente de emulação.
-2. Construir boot de teste para QEMU ARM64 (não para o telefone ainda).
-3. Criar compositor/interface ORION em tela cheia, inicialização automática e serviços básicos.
-4. Adicionar logs, recuperação e atualização segura.
-5. Testar a equipe de agentes com limites de memória e execução.
+### Fase 2 — núcleo ORION
+1. Serviço de estado e logs.
+2. Interface própria em tela cheia, primeiro 2D e leve.
+3. Gerenciador de configurações, permissões e atualizações.
+4. Avatar 3D somente depois de medir GPU, RAM e desempenho.
+5. Voz PT-BR como módulo opcional, com microfone desligado até consentimento.
 
-### Fase 2 — bring-up específico do K11+
-1. Identificar SoC, placa, display, touch, armazenamento, áudio, Wi-Fi, Bluetooth, modem, bateria e sensores.
-2. Verificar boot chain e suporte do bootloader sem alterar partições.
-3. Adaptar kernel/device tree e drivers específicos, caso exista caminho tecnicamente seguro.
-4. Testar primeiro por mecanismo temporário e reversível, se suportado.
-5. Só considerar instalação permanente depois de boot, display, toque, energia, áudio, rede e recuperação estarem comprovados.
+### Fase 3 — inteligência e agentes
+1. Orquestrador com fila, limites e trilha de auditoria.
+2. Agentes especializados com permissões mínimas.
+3. Integrar motores e modelos gratuitos/open-source após conferir licenças e requisitos.
+4. Medir memória, CPU, latência e temperatura antes de habilitar paralelismo.
+5. Memória persistente opt-in e controlável pelo usuário.
 
-### Fase 3 — ORION OS
-- Interface própria e avatar 3D com modo de baixo consumo.
-- Orquestrador multiagente e agentes especializados.
-- Memória local controlada pelo usuário.
-- Voz e reconhecimento em português, preferencialmente offline quando houver modelos leves compatíveis.
-- Ferramentas do sistema com permissões explícitas.
-- Pesquisa online opcional; sem internet, modo local funcional.
-- Atualizações assinadas, logs e recuperação.
+### Fase 4 — plataforma física
+1. Escolher placa e componentes com suporte Linux documentado.
+2. Criar matriz de compatibilidade e configurar kernel/device tree.
+3. Validar display, toque, armazenamento, áudio, rede e energia.
+4. Testar recuperação e restauração antes de qualquer instalação permanente.
+5. Só declarar instalável após boot real e testes reproduzíveis no hardware escolhido.
 
 ## Equipe multiagente
-Os agentes serão módulos leves coordenados por um orquestrador. Não carregar muitos modelos grandes simultaneamente num aparelho com pouca RAM. Um único motor de IA, se couber e for medido, pode ser compartilhado por agentes especializados. Caso não caiba, manter agentes de regras/ferramentas e oferecer inferência online gratuita opcional sem dependência obrigatória.
+Os nove papéis iniciais são Comandante, Planejador, Pesquisador, Analista, Programador, Executor, Memória, Verificador e Comunicador. Eles são papéis de software, não nove modelos independentes. Um mesmo modelo pode ser compartilhado em turnos; execução paralela depende de medições e recursos reais.
 
-Papéis iniciais: Comandante, Planejador, Pesquisador, Programador, Executor, Analista, Especialista de memória, Verificador e Comunicador. Ações destrutivas ou que alterem dados exigem confirmação.
+## Segurança
+- Não apagar Android, partições ou firmware de nenhum aparelho.
+- Não fazer flash em hardware sem identificação exata, backup integral e recuperação testada.
+- Microfone, wake word, rede e memória persistente permanecem desligados até configuração e consentimento.
+- Ações destrutivas, compras e mensagens externas exigem aprovação humana.
+- Sem Lovable, Base44 ou APIs pagas como dependência obrigatória.
+- Priorizar software gratuito e open-source; verificar separadamente licença do código, modelo, voz e dados.
 
-## Critério de pronto
-Não chamar o ORION OS de instalável no LG K11+ até existir:
-- imagem reproduzível e identificada para a variante exata;
-- evidência de boot real no hardware;
-- tela e toque funcionais;
-- armazenamento, áudio e energia validados;
-- conectividade avaliada;
-- backup e procedimento de restauração comprovados.
+## Estado real
+Há protótipos de fila multiagente, serviço de snapshot de status e GUI SDL2. O orquestrador ainda não executa modelos nem ferramentas. A GUI é 2D e usa um avatar desenhado como placeholder, não um personagem 3D. Voz e modelo de IA não estão integrados. O build Buildroot/QEMU ainda precisa ser executado; não há evidência de boot real. O hardware final permanece indefinido.
 
-## Estado atual
-Este repositório ainda contém um protótipo Expo/Android de interface e funcionalidades locais. Ele **não é o ORION OS** e não substitui Android. O protótipo pode servir como referência visual/funcional, mas a linha de trabalho do sistema operacional deve ser separada e não pode assumir que o APK existente seja o produto final.
-
-## Regras do projeto
-- Somente ferramentas e dependências gratuitas/open-source sempre que possível.
-- Sem Lovable, Base44 ou APIs pagas como dependência.
-- Não alegar que o OS já inicia no K11+.
-- Não realizar flash destrutivo sem backup e recuperação verificados.
-- Notebook apenas para construir e transferir; sistema final deve funcionar sem notebook.
+## Critérios para declarar a primeira versão funcional
+- Build reproduzível concluído.
+- Kernel e root filesystem iniciam no QEMU.
+- Serviço ORION inicia e registra logs.
+- Interface abre e lê o estado do sistema.
+- Testes automatizados passam.
+- Limitações e artefatos do build são documentados.
