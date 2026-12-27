@@ -4,6 +4,9 @@ set -eu
 sh -n os/overlay/etc/init.d/S99ultron
 sh -n os/overlay/usr/bin/ultron-ui
 bash -n os/build-qemu.sh
+grep -q "SDL_CreateWindow" os/gui/ultron-gui.c
+grep -q "SDL2_ttf" os/gui/Makefile
+grep -q "microphone and network are OFF" os/gui/ultron-gui.c
 python3 -m json.tool os/agents/registry.json >/dev/null
 test "$(grep -c '"id":' os/agents/registry.json)" -eq 9
 sh os/overlay/usr/bin/ultron-ui --check | grep -q "syntax OK"
