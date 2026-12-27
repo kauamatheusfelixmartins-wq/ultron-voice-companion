@@ -154,7 +154,13 @@ export default function UltronScreen() {
   const [heard, setHeard] = useState("");
   const [reply, setReply] = useState("");
   const [notice, setNotice] = useState("");
-  const [primer, setPrimer] = useState(false);\n  const [clock, setClock] = useState(() => new Date());\n\n  useEffect(() => {\n    const timer = setInterval(() => setClock(new Date()), 1000);\n    return () => clearInterval(timer);\n  }, []);
+  const [primer, setPrimer] = useState(false);
+  const [clock, setClock] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setClock(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const phaseRef = useRef<Phase>("idle");
   const heardRef = useRef("");
 
@@ -285,7 +291,10 @@ export default function UltronScreen() {
         }}
       >
         <Pressable onPress={() => router.push("/settings")} accessibilityRole="button" className="mb-4 self-end rounded-full border border-primary px-4 py-2 active:opacity-60"><Text className="text-[13px] font-semibold text-primary">⚙ Configurações</Text></Pressable>
-        <View className="mb-5 w-full items-center rounded-2xl border border-primary/30 bg-card px-4 py-3">\n          <Text className="text-[30px] font-light tracking-[2px] text-foreground">{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>\n          <Text className="mt-1 text-[13px] capitalize text-muted-foreground">{clock.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</Text>\n        </View>
+        <View className="mb-5 w-full items-center rounded-2xl border border-primary/30 bg-card px-4 py-3">
+          <Text className="text-[30px] font-light tracking-[2px] text-foreground">{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>
+          <Text className="mt-1 text-[13px] capitalize text-muted-foreground">{clock.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</Text>
+        </View>
 
         <View className="mt-group items-center">
           <Avatar3D phase={phase} />
