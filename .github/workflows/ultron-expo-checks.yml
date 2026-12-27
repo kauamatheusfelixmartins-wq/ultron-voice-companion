@@ -1,6 +1,7 @@
 name: ULTRON Expo checks
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "expo/**"
@@ -17,7 +18,7 @@ on:
 
 jobs:
   expo:
-    name: Typecheck and web export
+    name: Typecheck, lint and web export
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -39,3 +40,36 @@ jobs:
         run: npm run lint
       - name: Build web preview
         run: npm run build
+
+  android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: expo
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --no-install --non-interactive
+      - name: Build release APK
+        working-directory: expo/android
+        run: chmod +x gradlew && ./gradlew assembleRelease
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ULTRON-Android-APK
+          path: expo/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
