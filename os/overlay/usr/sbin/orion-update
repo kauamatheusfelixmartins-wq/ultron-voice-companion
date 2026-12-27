@@ -44,6 +44,8 @@ ARCHIVE_NAME="$(read_value archive "$MANIFEST")"
     echo "Manifest requires version=, archive= and sha256=." >&2; exit 2;
 }
 case "$SHA256" in *[!0-9a-fA-F]*|'') echo "Invalid SHA-256." >&2; exit 2;; esac
+case "$VERSION" in *[!A-Za-z0-9._+-]*|.*|*..*) echo "Unsafe version string." >&2; exit 2;; esac
+case "$ARCHIVE_NAME" in */*|.*|*..*) echo "Archive must be a simple filename." >&2; exit 2;; esac
 [ "${#SHA256}" -eq 64 ] || { echo "SHA-256 must contain 64 hex characters." >&2; exit 2; }
 
 if [ -z "$ARCHIVE" ]; then
