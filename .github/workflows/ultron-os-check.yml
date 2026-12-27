@@ -1,4 +1,4 @@
-name: ULTRON OS script checks
+name: ULTRON OS script and GUI checks
 
 on:
   push:
@@ -11,11 +11,20 @@ on:
       - ".github/workflows/ultron-os-check.yml"
 
 jobs:
-  shell-check:
+  shell-and-gui-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install SDL2 development libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libsdl2-dev libsdl2-ttf-dev
       - name: Check bootstrap service syntax
         run: sh -n os/overlay/etc/init.d/S99ultron
       - name: Run static checks
         run: sh os/tests/static-check.sh
+      - name: Compile graphical interface
+        run: make -C os/gui
+      - name: Remove generated binary
+        if: always()
+        run: make -C os/gui clean
