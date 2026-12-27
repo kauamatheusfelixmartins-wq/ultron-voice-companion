@@ -1,0 +1,47 @@
+#!/bin/sh
+#
+# ULTRON OS bootstrap service (BusyBox init)
+# Starts only a local status/log service. No microphone, network, model,
+# background AI worker, or privileged action is enabled by this script.
+
+NAME="ultron"
+LOG_DIR="/var/log/ultron"
+LOG_FILE="$LOG_DIR/boot.log"
+
+log() {
+    mkdir -p "$LOG_DIR"
+    printf '%s %s\n' "$(date '+%Y-%m-%dT%H:%M:%S' 2>/dev/null || echo '[time-unavailable]')" "$*" >> "$LOG_FILE"
+}
+
+case "$1" in
+    start)
+        log "ULTRON bootstrap starting"
+        log "System role: local assistant OS prototype"
+        log "Safety: voice capture and agent execution are disabled by default"
+        log "Bootstrap complete"
+        echo "ULTRON bootstrap: ready (local-only)"
+        ;;
+    stop)
+        log "ULTRON bootstrap stopped"
+        echo "ULTRON bootstrap: stopped"
+        ;;
+    restart)
+        "$0" stop
+        "$0" start
+        ;;
+    status)
+        if [ -f "$LOG_FILE" ]; then
+            echo "ULTRON bootstrap: initialized"
+            tail -n 5 "$LOG_FILE"
+        else
+            echo "ULTRON bootstrap: not initialized"
+            exit 1
+        fi
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart|status}"
+        exit 1
+        ;;
+esac
+
+exit 0
