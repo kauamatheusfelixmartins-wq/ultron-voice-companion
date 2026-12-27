@@ -1,24 +1,27 @@
-# Ultron Voice Companion
+# ULTRON OS
 
-Crie um aplicativo Android chamado ULTRON, inspirado visualmente em uma inteligência artificial futurista. Use fundo preto, núcleo circular azul brilhante no centro, animação suave de pulsação, texto ULTRON e um botão grande Falar com Ultron. O aplicativo deve aceitar voz em português brasileiro, mostrar a resposta na tela e lê-la em voz alta. Mantenha a tela ligada enquanto o aplicativo estiver aberto, especialmente quando o celular estiver conectado ao carregador. Use modo escuro, layout leve e compatível com celulares antigos, sem cadastro obrigatório na primeira tela. Crie uma implementação própria e segura, sem copiar código do OpenUltron. Prepare também a versão Android para publicação e teste.
+**ULTRON OS** é o objetivo principal deste repositório: um sistema operacional próprio, com interface e inicialização ULTRON, voz e uma equipe de agentes de IA trabalhando em conjunto.
 
-This project was built with [Lovable](https://lovable.dev).
+O notebook é usado apenas para desenvolver, compilar e transferir imagens. O sistema final deve funcionar de forma independente no hardware-alvo.
 
-## Build with Lovable
+## Estado real
+- O repositório ainda contém um protótipo Expo/Android de interface e funções locais.
+- O protótipo não é o sistema operacional final e não substitui o Android.
+- A compatibilidade de um Linux próprio com o LG K11+ ainda não foi comprovada.
+- Não há imagem de sistema pronta para instalação no aparelho.
+- Nenhuma partição do aparelho deve ser apagada antes de existir backup e recuperação verificados.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/d8b56102-5075-4570-baeb-c3f2b0ec3ec6).
+## Plano técnico
+Leia [docs/ULTRON_OS_PLAN.md](docs/ULTRON_OS_PLAN.md) para a arquitetura, riscos de hardware, fases de desenvolvimento e critérios de instalação.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Leia [docs/ANDROID_ON_DEVICE_AI.md](docs/ANDROID_ON_DEVICE_AI.md) para os motores de voz/IA gratuitos avaliados e a equipe multiagente.
 
-## Development
+## Princípios
+- Software gratuito e de código aberto sempre que possível.
+- Sem Lovable, Base44 ou APIs pagas como dependência.
+- Agentes leves coordenados por um orquestrador; modelos grandes não serão presumidos compatíveis com hardware limitado.
+- Dados locais por padrão, permissões explícitas e ações destrutivas com confirmação.
+- Só declarar o sistema instalável após teste de boot real e procedimento de restauração validado.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Desenvolvimento
+As ferramentas de desenvolvimento e compilação serão escolhidas conforme a arquitetura do sistema. O fluxo de trabalho atual Expo é apenas protótipo e não representa a cadeia final de build do ULTRON OS.
