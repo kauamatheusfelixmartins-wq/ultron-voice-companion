@@ -121,3 +121,16 @@ Primeiro implementar os papéis com regras e ferramentas simples. Um modelo de l
 
 ## Estado
 Documento e procedimento planejados. Nenhum build foi executado ainda. O próximo resultado válido será um log real do Buildroot e do QEMU, não apenas a existência deste guia.
+
+## Compilação automatizada pelo script do projeto
+
+Depois de instalar as dependências e extrair uma versão estável do Buildroot:
+
+```bash
+BUILDROOT_DIR="$HOME/src/buildroot" ./os/build-qemu.sh build
+BUILDROOT_DIR="$HOME/src/buildroot" ./os/build-qemu.sh run
+```
+
+O script aplica a configuração oficial qemu_aarch64_virt_defconfig, adiciona o overlay do ULTRON e compila com apenas um job. Ele não baixa Buildroot automaticamente e não grava nada em hardware físico. A etapa run exige que a compilação tenha gerado Image e rootfs.ext4.
+
+O workflow .github/workflows/ultron-os-check.yml verifica a sintaxe dos scripts em cada alteração relevante. Essa verificação não substitui uma compilação real do Buildroot nem o teste de boot no QEMU.
