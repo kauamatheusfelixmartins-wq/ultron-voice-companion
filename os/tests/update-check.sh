@@ -17,14 +17,18 @@ if ORION_VERSION_FILE="$TMP/current-version" sh "$SCRIPT" check "$TMP/bad-manife
     echo "Updater accepted an invalid checksum." >&2
     exit 1
 fi
-mkdir -p "$TMP/unsafe"
-printf 'unsafe\n' > "$TMP/unsafe/../../escape.txt"
-if tar -czf "$TMP/unsafe.tar.gz" -C "$TMP/unsafe" ../../escape.txt 2>/dev/null; then
-    UH="$(sha256sum "$TMP/unsafe.tar.gz" | awk '{print $1}')"
-    printf 'version=0.4.0\narchive=unsafe.tar.gz\nsha256=%s\n' "$UH" > "$TMP/unsafe-manifest"
-    if ORION_VERSION_FILE="$TMP/current-version" sh "$SCRIPT" stage "$TMP/unsafe-manifest" "$TMP/unsafe.tar.gz" >/dev/null 2>&1; then
-        echo "Updater accepted an unsafe archive." >&2
-        exit 1
-    fi
+python3 - "$TMP/unsafe.tar.gz" <<'PY'
+import sys, tarfile, io
+with tarfile.open(sys.argv[1], "w:gz") as archive:
+    item = tarfile.TarInfo("../escape.txt")
+    payload = b"unsafe"
+    item.size = len(payload)
+    archive.addfile(item, io.BytesIO(payload))
+PY
+UH="$(sha256sum "$TMP/unsafe.tar.gz" | awk '{print $1}')"
+printf 'version=0.4.0\narchive=unsafe.tar.gz\nsha256=%s\n' "$UH" > "$TMP/unsafe-manifest"
+if ORION_VERSION_FILE="$TMP/current-version" sh "$SCRIPT" stage "$TMP/unsafe-manifest" "$TMP/unsafe.tar.gz" >/dev/null 2>&1; then
+    echo "Updater accepted an unsafe archive." >&2
+    exit 1
 fi
 echo "ORION updater tests passed."
