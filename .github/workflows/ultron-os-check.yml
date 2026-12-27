@@ -23,6 +23,8 @@ jobs:
         run: sh -n os/overlay/etc/init.d/S99ultron
       - name: Run static checks
         run: sh os/tests/static-check.sh
+      - name: Test task coordinator safety rules
+        run: python3 -m unittest os/agents/test_orchestrator.py
       - name: Compile graphical interface
         run: make -C os/gui
       - name: Remove generated binary
