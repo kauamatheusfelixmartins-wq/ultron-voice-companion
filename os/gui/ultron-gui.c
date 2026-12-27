@@ -208,7 +208,7 @@ int main(int argc, char **argv) {
 
             int content_w = width - 32;
             int agent_y = 204;
-            int agent_h = height > 760 ? 210 : 190;
+            int agent_h = height >= 760 ? 210 : 125;
             panel(renderer, 16, agent_y, content_w, agent_h);
             text(renderer, font, "AGENT NETWORK", 30, agent_y + 14, cyan);
             if (status_available) {
@@ -223,9 +223,11 @@ int main(int argc, char **argv) {
                 text(renderer, font, "Task status unavailable", 30, agent_y + 52, white);
                 text(renderer, font, "Waiting for status service", 30, agent_y + 82, muted);
             }
-            text(renderer, font, "Commander / Planner / Researcher", 30, agent_y + 126, muted);
-            text(renderer, font, "Developer / Executor / Analyst", 30, agent_y + 154, muted);
-            text(renderer, font, "Memory / Verifier / Communicator", 30, agent_y + 182, muted);
+            if (height >= 760) {
+                text(renderer, font, "Commander / Planner / Researcher", 30, agent_y + 126, muted);
+                text(renderer, font, "Developer / Executor / Analyst", 30, agent_y + 154, muted);
+                text(renderer, font, "Memory / Verifier / Communicator", 30, agent_y + 182, muted);
+            }
 
             int avatar_y = agent_y + agent_h + 14;
             int avatar_h = height - avatar_y - 78;
