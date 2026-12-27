@@ -20,7 +20,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential libsdl2-dev libsdl2-ttf-dev
       - name: Check bootstrap service syntax
-        run: sh -n os/overlay/etc/init.d/S99ultron
+        run: sh -n os/overlay/etc/init.d/S99orion
       - name: Run static checks
         run: sh os/tests/static-check.sh
       - name: Test task coordinator safety rules
