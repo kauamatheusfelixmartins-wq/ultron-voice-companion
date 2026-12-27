@@ -38,7 +38,7 @@ status() {
     echo "Agents:    specifications only; runtime not implemented"
     echo "Memory:    not enabled"
     echo
-    read -r -p "Press Enter to return..." _
+    printf "Press Enter to return..."; read -r _
 }
 
 logs() {
