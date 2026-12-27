@@ -6,7 +6,7 @@ sh -n os/overlay/usr/bin/ultron-ui
 sh -n os/overlay/usr/bin/orion-speak
 python3 -m py_compile os/overlay/usr/bin/orion-listen
 python3 os/tests/test_orion_voice.py
-sh -n os/overlay/usr/sbin/orion-update
+sh -n os/overlay/usr/sbin/orion-update\nsh -n os/overlay/usr/sbin/orion-update-auto
 bash -n os/build-qemu.sh
 grep -q "SDL_CreateWindow" os/gui/ultron-gui.c
 grep -q "SDL2_ttf" os/gui/Makefile
