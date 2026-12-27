@@ -176,6 +176,13 @@ int main(int argc, char **argv) {
                 running = 0;
             if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_v)
                 (void)system("/usr/bin/orion-speak \"Olá! Eu sou o ORION, seu sistema operacional. Estou pronto para ajudar.\" >/dev/null 2>&1 &");
+            if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+                int ww, hh;
+                SDL_GetWindowSize(window, &ww, &hh);
+                if (event.button.x >= 16 && event.button.x <= ww - 16 &&
+                    event.button.y >= hh - 58 && event.button.y <= hh - 12)
+                    (void)system("/usr/bin/orion-speak \"Olá! Eu sou o ORION, seu sistema operacional. Estou pronto para ajudar.\" >/dev/null 2>&1 &");
+            }
         }
         if (SDL_GetTicks() - last_status_read >= 1000) {
             status_available = read_status(status_path, status_values);
