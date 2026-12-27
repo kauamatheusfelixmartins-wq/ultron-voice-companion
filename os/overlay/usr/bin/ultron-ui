@@ -8,7 +8,7 @@ draw() {
     clear 2>/dev/null || true
     cat <<'BANNER'
 +--------------------------------------------------+
-|                    U L T R O N                   |
+|                    O R I O N                   |
 |                 PERSONAL AI SYSTEM               |
 +--------------------------------------------------+
 BANNER
@@ -43,7 +43,7 @@ status() {
 
 logs() {
     echo
-    if [ -r /var/log/ultron/boot.log ]; then
+    if [ -r /var/log/orion/boot.log ]; then
         tail -n 20 /var/log/ultron/boot.log
     else
         echo "No ORION boot log found yet."
