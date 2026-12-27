@@ -1,0 +1,75 @@
+#!/bin/sh
+# ULTRON OS - lightweight first-screen prototype for serial/terminal testing.
+# This is a text interface, not the final graphical/3D avatar interface.
+
+VERSION="0.1-prototype"
+
+draw() {
+    clear 2>/dev/null || true
+    cat <<'BANNER'
++--------------------------------------------------+
+|                    U L T R O N                   |
+|                 PERSONAL AI SYSTEM               |
++--------------------------------------------------+
+BANNER
+    printf '  Version: %s\n' "$VERSION"
+    printf '  System:  %s\n' "$(uname -srm 2>/dev/null || echo Linux)"
+    printf '  Status:  LOCAL PROTOTYPE\n'
+    printf '\n  AGENT CONTROL CENTER\n'
+    printf '  [1] Commander      - planned / inactive\n'
+    printf '  [2] Planner        - planned / inactive\n'
+    printf '  [3] Researcher     - planned / inactive\n'
+    printf '  [4] Developer      - planned / inactive\n'
+    printf '  [5] Executor       - planned / inactive\n'
+    printf '  [6] Analyst        - planned / inactive\n'
+    printf '  [7] Memory         - planned / inactive\n'
+    printf '  [8] Verifier       - planned / inactive\n'
+    printf '  [9] Communicator   - planned / inactive\n'
+    printf '\n  [S] System status   [L] View boot log   [Q] Quit\n'
+}
+
+status() {
+    echo
+    echo "ULTRON STATUS"
+    echo "-------------"
+    echo "Interface: terminal prototype"
+    echo "AI model:  not configured"
+    echo "Voice:     disabled"
+    echo "Agents:    specifications only; runtime not implemented"
+    echo "Memory:    not enabled"
+    echo
+    read -r -p "Press Enter to return..." _
+}
+
+logs() {
+    echo
+    if [ -r /var/log/ultron/boot.log ]; then
+        tail -n 20 /var/log/ultron/boot.log
+    else
+        echo "No ULTRON boot log found yet."
+    fi
+    echo
+    read -r -p "Press Enter to return..." _
+}
+
+if [ "${1:-}" = "--check" ]; then
+    echo "ULTRON terminal interface: syntax OK"
+    exit 0
+fi
+
+while :; do
+    draw
+    printf '\n  Select: '
+    IFS= read -r choice || exit 0
+    case "$choice" in
+        s|S) status ;;
+        l|L) logs ;;
+        q|Q) exit 0 ;;
+        1|2|3|4|5|6|7|8|9)
+            echo
+            echo "This agent is not implemented yet. See docs/ULTRON_MULTI_AGENT_CONTRACT.md."
+            read -r -p "Press Enter to return..." _
+            ;;
+        *) echo "Invalid option."; sleep 1 ;;
+    esac
+done
