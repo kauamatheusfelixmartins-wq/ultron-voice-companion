@@ -57,7 +57,7 @@ Cada tarefa deve ter:
 ## Estado atual do protótipo
 - Existe um coordenador local em Python que registra tarefas em JSONL e valida os IDs no registro.
 - `add` coloca tarefas de risco baixo/médio na fila; risco alto fica bloqueado e exige aprovação.
-- `list` mostra as tarefas e `status` devolve um resumo JSON por estado e agente.
+- `list` mostra as tarefas e `status` devolve um resumo JSON por estado e agente. `status --output /caminho/status.json` grava o snapshot de forma atômica, com `schema_version: 1`, para futura leitura pela interface.
 - O campo `execution_enabled` permanece `false`: o protótipo ainda não executa agentes, chama modelos, acessa ferramentas ou inicia tarefas automaticamente.
 - A interface gráfica ainda não consome esse resumo; a integração visual é uma etapa futura.
 - Nenhum modelo de IA foi integrado ou testado no dispositivo.
