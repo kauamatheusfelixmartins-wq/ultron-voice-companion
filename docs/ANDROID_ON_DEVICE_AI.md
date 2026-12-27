@@ -1,70 +1,91 @@
-# ULTRON PRO — IA gratuita no próprio LG K11+
+# ULTRON PRO — IA gratuita para o LG K11+
 
-## Regra principal
-O aplicativo final deve funcionar no LG K11+ sem precisar deixar o notebook ligado. O notebook serve somente para desenvolver, compilar, baixar e transferir o APK. Não usar servidor do notebook como dependência do app.
+## Objetivo confirmado
+O ULTRON PRO será instalado e executado no LG K11+. O notebook serve apenas para desenvolver, compilar e transferir o APK. O app não pode depender do notebook ligado, de servidor doméstico ou de API paga.
 
-## O que pode funcionar localmente
-- Interface, avatar vetorial animado, relógio, configurações, notas e tarefas: no próprio app.
-- Síntese de voz: primeiro testar a voz Android disponível no aparelho; como opção futura, avaliar sherpa-onnx com um modelo pequeno compatível.
-- Reconhecimento de fala: testar primeiro o serviço de reconhecimento disponível no Android; para modo offline real, avaliar sherpa-onnx com modelo pequeno e português. Não prometer funcionamento offline antes do teste no aparelho.
-- Cérebro: manter respostas locais e comandos simples. Avaliar um modelo quantizado muito pequeno somente depois de medir RAM livre, espaço e velocidade no LG K11+.
-- Internet: pesquisa web opcional quando houver Wi-Fi/dados. Sem conexão, informar que a pesquisa online não está disponível.
+## Equipe multiagente ("ULTRON SWARM")
+Quero uma equipe de agentes especializados trabalhando em conjunto. No K11+, a arquitetura será leve: agentes são módulos independentes que trocam mensagens e resultados; por padrão executam em turnos ou em pequenos grupos, sem tentar carregar vários LLMs grandes simultaneamente.
+
+1. **Comandante/Orquestrador** — recebe o pedido, escolhe agentes e distribui subtarefas.
+2. **Planejador** — divide pedidos grandes em etapas.
+3. **Pesquisador** — pesquisa fontes na internet quando houver conexão e devolve links/evidências.
+4. **Executor** — usa ferramentas locais autorizadas (notas, tarefas, relógio, alarmes, configurações).
+5. **Programador** — ajuda com código e explica alterações; não executa ações destrutivas sem confirmação.
+6. **Especialista de conhecimento** — organiza contexto e recupera memória local permitida.
+7. **Analista** — compara opções, detecta erros e inconsistências.
+8. **Revisor/Verificador** — confere fatos, permissões e resultado antes da resposta.
+9. **Comunicador** — transforma o resultado final em resposta clara e voz em português brasileiro.
+
+### Como trabalham juntos
+- O Orquestrador cria um plano e envia tarefas independentes aos agentes adequados.
+- Pesquisador e Analista podem trabalhar em paralelo quando houver internet e recursos.
+- Executor só recebe ações permitidas; mudanças importantes exigem confirmação do usuário.
+- Revisor verifica o resultado e pede correção quando encontra contradição.
+- Comunicador entrega uma resposta única, sem expor mensagens internas desnecessárias.
+- Cada agente terá limites de passos, tempo e memória para evitar travamentos.
+- O sistema registra quais agentes participaram e permite desligar agentes individualmente.
+
+**Importante:** vários agentes não significam vários modelos de IA pesados. No K11+, a primeira versão usa agentes leves baseados em regras/funções e compartilha um único motor de IA pequeno, caso um modelo local passe nos testes. Assim todos cooperam sem esgotar a RAM. Não prometer execução simultânea ilimitada.
 
 ## Projetos gratuitos encontrados para avaliação
 
 ### 1. sherpa-onnx — voz offline (candidato prioritário)
 - Código: https://github.com/k2-fsa/sherpa-onnx
-- O projeto documenta Android, Java/Kotlin, reconhecimento de fala local, TTS, detecção de atividade de voz e identificação de palavra-chave.
-- Há exemplos e APKs de demonstração para Android.
+- Documenta Android, Java/Kotlin, reconhecimento de fala local, TTS, detecção de voz e identificação de palavra-chave.
+- Há exemplos e APKs de demonstração Android.
 - Avaliar modelos pequenos em português e consumo real de memória antes de integrar.
-- Licença do código: Apache-2.0 (confirmar também a licença individual de cada modelo/voz).
+- Código Apache-2.0; verificar separadamente a licença de cada modelo/voz.
 
 ### 2. llama.cpp — possível motor de modelo local
 - Código: https://github.com/ggml-org/llama.cpp
-- Motor C/C++ para inferência de modelos GGUF, com suporte de compilação para Android.
-- Só testar modelos quantizados muito pequenos. Qwen3:4b não deve ser considerado compatível com o LG K11+ sem medição; pode exceder a memória disponível e ficar lento.
-- Licença do código: MIT. A licença do modelo baixado é separada.
+- Motor C/C++ para inferência de modelos GGUF, com suporte de compilação Android.
+- Testar apenas modelos quantizados pequenos após medir RAM e velocidade.
+- Qwen3:4b não deve ser considerado compatível com o K11+ sem medição.
+- Código MIT; licença do modelo é separada.
 
 ### 3. ExecuTorch — alternativa de inferência móvel
 - Código: https://github.com/pytorch/executorch
-- Runtime de IA para dispositivos móveis, incluindo Android.
-- É uma opção de engenharia mais complexa; não é a primeira integração para este app.
-- Licença do código: BSD.
+- Runtime de IA móvel com suporte Android.
+- Alternativa mais complexa; não é a primeira integração.
 
 ### 4. MLC-LLM — alternativa para pesquisa
 - Código: https://github.com/mlc-ai/mlc-llm
-- Projeto de compilação e execução de LLMs em dispositivos, incluindo Android.
+- Compilação e execução de LLMs em dispositivos, incluindo Android.
 - Avaliar compatibilidade do chipset e memória antes de considerar uso no K11+.
-- Não adicionar dependência até existir build e teste reproduzível no aparelho.
 
-### 5. Piper — vozes neurais
+### 5. Piper / modelos TTS — voz neural
 - Código: https://github.com/rhasspy/piper
-- Síntese neural local. Avaliar a licença do código e, principalmente, a licença de cada voz/modelo antes de distribuir.
-- Para integração Android, comparar com os exemplos TTS já mantidos no sherpa-onnx.
+- Avaliar licença do código e licença individual da voz/modelo.
+- Comparar integração Android com os exemplos TTS do sherpa-onnx.
 
-## Agentes
-Frameworks como LangGraph.js, CrewAI e Reactive Agents foram feitos principalmente para ambientes de execução com mais recursos. Não instalar esses frameworks no Android antigo sem necessidade. Para o K11+, começar com dois agentes leves implementados como módulos TypeScript no app:
-1. Planejador: classifica o pedido e cria uma tarefa curta.
-2. Executor: chama apenas ferramentas locais permitidas ou pesquisa online quando houver internet.
-3. Validador: confere a resposta e junta o resultado.
-Isso organiza o comportamento em agentes, mas não significa que três modelos de IA estejam rodando ao mesmo tempo. A primeira versão pode usar regras locais e um único modelo pequeno, se o hardware permitir.
+### 6. LangGraph.js — referência de orquestração
+- Código: https://github.com/langchain-ai/langgraphjs
+- Biblioteca MIT para fluxos com estado, agentes e aprovação humana.
+- Usar como referência de arquitetura; não adicionar ao app sem avaliar peso e compatibilidade Expo/React Native.
+
+## O que já funciona no app (conforme código atual)
+- Tela principal com avatar vetorial animado (não é ainda um modelo 3D real), relógio/data e estados.
+- Respostas locais simples.
+- Voz por meio do serviço disponível no Android.
+- Preferências locais, notas e tarefas.
+- Palavra de ativação contínua está desligada e ainda não implementada.
 
 ## Limites e segurança
-- Não assumir que o K11+ consegue executar Qwen3:4b. Medir modelo exato, RAM livre, armazenamento e tempo de resposta.
-- Não baixar modelos grandes automaticamente nem ocupar o armazenamento sem avisar.
-- Não ativar microfone contínuo nem palavra de ativação sem consentimento explícito.
+- Não assumir que o K11+ executa Qwen3:4b. Medir versão Android, RAM livre, armazenamento e tempo de resposta.
+- Não baixar modelos grandes automaticamente.
+- Não ativar microfone contínuo/wake word sem consentimento explícito.
 - Notas e memória ficam no aparelho por padrão.
-- Nunca incluir chaves, tokens ou senhas no APK ou no GitHub.
-- Recursos online precisam de internet; não chamar APIs pagas ou exigir cartão.
-- Cada modelo e voz pode ter licença própria, diferente da licença do motor.
+- Nunca incluir chaves, tokens ou senhas no APK/GitHub.
+- Pesquisa online depende de internet; offline, avisar claramente.
+- Cada modelo/voz pode ter licença própria, diferente da licença do motor.
 
 ## Próximas etapas técnicas
 1. Confirmar versão Android, RAM e armazenamento livres do LG K11+.
-2. Corrigir e testar o build Android atual no CI.
-3. Medir o APK e validar compatibilidade com a versão Android do K11+.
-4. Testar reconhecimento e síntese de voz em português.
-5. Só então experimentar um modelo local pequeno e medir RAM, velocidade, aquecimento e bateria.
-6. Implementar os dois agentes leves com testes unitários e permissões explícitas.
-7. Gerar APK instalável e testar transferência/instalação pelo notebook.
+2. Corrigir e testar build Android no CI e compatibilidade mínima.
+3. Testar voz PT-BR offline com sherpa-onnx em aparelho real.
+4. Implementar o orquestrador e os agentes leves com testes unitários.
+5. Medir um único modelo local pequeno antes de ativá-lo como cérebro compartilhado.
+6. Testar falha de agente, cancelamento, uso de memória e economia de bateria.
+7. Gerar APK e testar transferência/instalação pelo notebook.
 
-Este documento é uma avaliação técnica. Nenhuma destas bibliotecas foi integrada ou testada no LG K11+ ainda.
+Este documento é um plano de avaliação. Os projetos listados não foram integrados nem testados no LG K11+ ainda.
