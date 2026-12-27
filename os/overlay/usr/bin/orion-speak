@@ -1,5 +1,5 @@
 #!/bin/sh
-# Local Brazilian Portuguese speech output for ORION OS.
+# Warm, calm Brazilian Portuguese speech output for ORION OS.
 # Requires espeak-ng (preferred) or espeak with pt-br voice data.
 set -eu
 
@@ -8,10 +8,25 @@ if [ "$#" -lt 1 ]; then
     exit 2
 fi
 
+# Slightly slower pacing and a softer pitch make the default voice less abrupt.
+# These values can be tuned without editing this script.
+VOICE="${ORION_TTS_VOICE:-pt-br}"
+SPEED="${ORION_TTS_SPEED:-142}"
+PITCH="${ORION_TTS_PITCH:-48}"
+VOLUME="${ORION_TTS_VOLUME:-165}"
+GAP="${ORION_TTS_GAP:-4}"
+
+case "$SPEED:$PITCH:$VOLUME:$GAP" in
+    *[!0-9:]*)
+        echo "ORION voice settings must be numeric." >&2
+        exit 2
+        ;;
+esac
+
 if command -v espeak-ng >/dev/null 2>&1; then
-    exec espeak-ng -v pt-br -s 155 -- "$*"
+    exec espeak-ng -v "$VOICE" -s "$SPEED" -p "$PITCH" -a "$VOLUME" -g "$GAP" -- "$*"
 elif command -v espeak >/dev/null 2>&1; then
-    exec espeak -v pt-br -s 155 -- "$*"
+    exec espeak -v "$VOICE" -s "$SPEED" -p "$PITCH" -a "$VOLUME" -g "$GAP" -- "$*"
 else
     echo "ORION voice unavailable: install espeak-ng with Brazilian Portuguese voice data." >&2
     exit 127
