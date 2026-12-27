@@ -13,6 +13,12 @@ case "$1" in
         log "ORION bootstrap starting"
         log "System role: independent operating system prototype"
         log "Safety: voice capture and agent execution are disabled by default"
+        if command -v crond >/dev/null 2>&1 && [ -f /etc/crontabs/root ]; then
+            crond -c /etc/crontabs 2>/dev/null || true
+            log "Scheduled update checker enabled (download/stage only)"
+        else
+            log "Scheduled update checker unavailable; crond or root crontab missing"
+        fi
         log "Bootstrap complete"
         echo "ORION bootstrap: ready (local-only)"
         ;;
