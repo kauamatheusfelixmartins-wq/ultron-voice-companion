@@ -42,6 +42,15 @@ qemu-system-aarch64 \
 
 O primeiro marco só será aprovado quando houver log real mostrando kernel iniciado, root filesystem montado e login serial disponível.
 
+O fluxo automatizado do projeto usa `os/build-qemu.sh`:
+```bash
+BUILDROOT_DIR="$HOME/src/buildroot" os/build-qemu.sh build
+BUILDROOT_DIR="$HOME/src/buildroot" os/build-qemu.sh check
+BUILDROOT_DIR="$HOME/src/buildroot" os/build-qemu.sh run
+```
+O comando `check` valida a configuração do overlay, OpenSSL, kernel, root filesystem e presença do QEMU sem iniciar a máquina. O comando `run` repete essa pré-verificação antes de iniciar a VM. São aceitos `rootfs.ext4`, `rootfs.ext2` ou `rootfs.ext3`. Isso não substitui a confirmação de boot real.
+
+
 ## Atualizações automáticas
 - O ORION agenda uma verificação a cada 6 horas em `/etc/crontabs/root`.
 - Configure `base_url=https://SEU-SERVIDOR/orion` em `/etc/orion/update.conf`. O servidor deve publicar `manifest` e o pacote indicado por `archive`; o manifesto contém `version=`, `archive=` e `sha256=`.
