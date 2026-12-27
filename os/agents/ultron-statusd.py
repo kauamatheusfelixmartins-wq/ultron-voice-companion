@@ -20,7 +20,7 @@ def main():
     parser.add_argument("--orchestrator", type=pathlib.Path,
                         default=pathlib.Path(__file__).with_name("ultron-orchestrator.py"))
     parser.add_argument("--queue", type=pathlib.Path,
-                        default=pathlib.Path("/tmp/ultron/tasks.jsonl"))
+                        default=pathlib.Path("/tmp/orion/tasks.jsonl"))
     parser.add_argument("--output", type=pathlib.Path,
                         default=pathlib.Path("/tmp/ultron/status.json"))
     parser.add_argument("--interval", type=float, default=1.0)
@@ -37,7 +37,7 @@ def main():
         started = time.monotonic()
         code = refresh(args.orchestrator, args.queue, args.output)
         if code:
-            print("ultron-statusd: snapshot refresh failed", file=sys.stderr)
+            print("orion-statusd: snapshot refresh failed", file=sys.stderr)
         delay = max(0.0, args.interval - (time.monotonic() - started))
         time.sleep(delay)
 
