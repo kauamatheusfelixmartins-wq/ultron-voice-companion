@@ -1,0 +1,18 @@
+#!/bin/sh
+# Local Brazilian Portuguese speech output for ORION OS.
+# Requires espeak-ng (preferred) or espeak with pt-br voice data.
+set -eu
+
+if [ "$#" -lt 1 ]; then
+    echo "Usage: orion-speak MESSAGE..." >&2
+    exit 2
+fi
+
+if command -v espeak-ng >/dev/null 2>&1; then
+    exec espeak-ng -v pt-br -s 155 -- "$*"
+elif command -v espeak >/dev/null 2>&1; then
+    exec espeak -v pt-br -s 155 -- "$*"
+else
+    echo "ORION voice unavailable: install espeak-ng with Brazilian Portuguese voice data." >&2
+    exit 127
+fi
