@@ -35,6 +35,19 @@ class OrchestratorTests(unittest.TestCase):
             self.assertEqual(task["status"], "blocked")
             self.assertTrue(task["approval_required"])
 
+    def test_status_reports_queue_without_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            queue = pathlib.Path(tmp) / "tasks.jsonl"
+            added = self.run_cli(queue, "add", "--agent", "planner",
+                                 "--goal", "Prepare status test")
+            self.assertEqual(added.returncode, 0, added.stderr)
+            result = self.run_cli(queue, "status")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            status = json.loads(result.stdout)
+            self.assertEqual(status["total"], 1)
+            self.assertEqual(status["counts"]["queued"], 1)
+            self.assertFalse(status["execution_enabled"])
+
     def test_unknown_agent_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             queue = pathlib.Path(tmp) / "tasks.jsonl"
