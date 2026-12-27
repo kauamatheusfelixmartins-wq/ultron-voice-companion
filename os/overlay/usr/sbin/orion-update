@@ -78,15 +78,16 @@ if tar -tzf "$ARCHIVE" | awk '
     echo "Unsafe archive paths; update rejected." >&2
     exit 3
 fi
-if tar -tvzf "$ARCHIVE" | awk 'substr($1,1,1) == "l" || substr($1,1,1) == "h" { bad=1 } END { exit bad ? 0 : 1 }'; then
-    echo "Links are not allowed in update archives; update rejected." >&2
+if tar -tvzf "$ARCHIVE" | awk 'substr($1,1,1) !~ /^[-d]$/ { bad=1 } END { exit bad ? 0 : 1 }'; then
+    echo "Only regular files and directories are allowed in update archives; update rejected." >&2
     exit 3
 fi
 
 mkdir -p "$ROOT"
-TMP="$ROOT/.stage-$$"
 DEST="$ROOT/$VERSION"
-[ ! -e "$DEST" ] || { echo "Staging directory already exists: $DEST" >&2; exit 4; }
+[ ! -d "$DEST" ] || { echo "Version is already staged: $DEST"; exit 0; }
+[ ! -e "$DEST" ] || { echo "Staging destination exists but is not a directory." >&2; exit 4; }
+TMP="$ROOT/.stage-$"
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 mkdir -m 700 "$TMP"
 tar -xzf "$ARCHIVE" -C "$TMP"
