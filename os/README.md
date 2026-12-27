@@ -71,6 +71,14 @@ qemu-system-aarch64 \
 
 O teste inicial é considerado aprovado quando o kernel inicia, monta o root filesystem e apresenta o prompt de login no terminal. Registrar a saída serial e a configuração exata.
 
+## Primeiro serviço ULTRON (overlay)
+
+O repositório inclui `os/overlay/etc/init.d/S99ultron`, um serviço inicial compatível com BusyBox init. Ele apenas registra o estado local em `/var/log/ultron/boot.log`; não ativa microfone, rede, modelos ou execução de agentes.
+
+Ao configurar Buildroot, habilitar o overlay em `System configuration → Root filesystem overlay` com o caminho absoluto para `os/overlay`. Depois recompilar com `make -j1`. Confirmar no QEMU que o arquivo existe e que o serviço aparece no log. Esta integração ainda precisa ser executada e validada.
+
+Contrato dos agentes: `docs/ULTRON_MULTI_AGENT_CONTRACT.md`.
+
 ## Fases dentro da VM
 1. Boot e login estáveis.
 2. Nome do sistema, identificação visual e serviço de inicialização ULTRON.
