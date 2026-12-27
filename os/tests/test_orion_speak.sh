@@ -17,11 +17,11 @@ STUB
 chmod +x "$TMP/bin-ng/espeak-ng" "$TMP/bin-espeak/espeak"
 
 output=$(PATH="$TMP/bin-ng" ORION_TTS_VOICE=pt-br ORION_TTS_SPEED=142 "$SCRIPT" --check)
-printf '%s\\n' "$output" | grep -Fq "ORION voice engine: $TMP/bin-ng/espeak-ng"
-printf '%s\\n' "$output" | grep -Fq 'Voice: pt-br | speed: 142 | pitch: 48 | volume: 165 | gap: 4'
+printf '%s\n' "$output" | grep -Fq "ORION voice engine: $TMP/bin-ng/espeak-ng"
+printf '%s\n' "$output" | grep -Fq 'Voice: pt-br | speed: 142 | pitch: 48 | volume: 165 | gap: 4'
 
 output=$(PATH="$TMP/bin-espeak" "$SCRIPT" --check)
-printf '%s\\n' "$output" | grep -Fq "ORION voice engine: $TMP/bin-espeak/espeak"
+printf '%s\n' "$output" | grep -Fq "ORION voice engine: $TMP/bin-espeak/espeak"
 
 set +e
 PATH="$TMP/empty" "$SCRIPT" --check >"$TMP/missing.out" 2>&1
@@ -44,4 +44,4 @@ set -e
 test "$status" -eq 2
 grep -Fq 'Usage: orion-speak --check' "$TMP/args.out"
 
-printf 'ORION speech diagnostic tests passed.\\n'
+printf 'ORION speech diagnostic tests passed.\n'
