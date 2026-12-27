@@ -16,6 +16,9 @@ sh -n os/tools/install-update-public-key.sh
 grep -q 'openssl dgst -sha256 -verify' os/overlay/usr/sbin/orion-update-auto
 grep -q 'manifest.sig' os/overlay/usr/sbin/orion-update-auto
 grep -q "SDL_CreateWindow" os/gui/ultron-gui.c
+grep -q "SDL_SetWindowMinimumSize(window, 360, 600)" os/gui/ultron-gui.c
+grep -q "if (width < 700)" os/gui/ultron-gui.c
+grep -q "SDL_MOUSEBUTTONDOWN" os/gui/ultron-gui.c
 grep -q "SDL2_ttf" os/gui/Makefile
 grep -q "VOICE: PRESS V" os/gui/ultron-gui.c
 grep -q "espeak-ng" os/overlay/usr/bin/orion-speak
