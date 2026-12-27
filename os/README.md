@@ -56,7 +56,11 @@ Em uma máquina de confiança, gere uma chave RSA de 3072 bits e proteja a chave
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out orion-update-private.pem
 openssl pkey -in orion-update-private.pem -pubout -out update-signing.pub
 ```
-Instale somente `update-signing.pub` no ORION como `/etc/orion/update-signing.pub`. Mantenha `orion-update-private.pem` offline e fora do GitHub.
+Instale somente `update-signing.pub` na imagem preparada do ORION:
+```sh
+sh os/tools/install-update-public-key.sh update-signing.pub /caminho/para/rootfs
+```
+O script valida que o arquivo é uma chave pública PEM e a instala com permissão 0644 em `/etc/orion/update-signing.pub`. Mantenha `orion-update-private.pem` offline e fora do GitHub.
 Gere uma publicação com:
 ```sh
 sh os/tools/create-update-release.sh 0.2.0 orion-update.tar.gz orion-update-private.pem ./release-0.2.0
