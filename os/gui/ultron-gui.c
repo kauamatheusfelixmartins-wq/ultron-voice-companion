@@ -9,7 +9,7 @@
 #include <string.h>
 
 
-#define STATUS_PATH_DEFAULT "/tmp/ultron/status.json"
+#define STATUS_PATH_DEFAULT "/tmp/orion/status.json"
 
 static int json_number(const char *json, const char *key, int *value) {
     char needle[64];
@@ -149,7 +149,7 @@ int main(int argc, char **argv) {
         SDL_Color white = {238, 243, 250, 255};
         SDL_Color muted = {150, 166, 188, 255};
         SDL_Color cyan = {67, 210, 230, 255};
-        text(renderer, font, "U L T R O N", 28, 22, cyan);
+        text(renderer, font, "O R I O N", 28, 22, cyan);
         text(renderer, font, "PERSONAL AI OPERATING SYSTEM", 28, 56, muted);
         panel(renderer, 24, 100, width - 48, 112);
         text(renderer, font, "SYSTEM STATUS", 44, 118, cyan);
