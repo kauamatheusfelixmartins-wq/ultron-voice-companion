@@ -77,3 +77,13 @@ if ORION_VERSION_FILE="$TMP/current-version" ORION_UPDATE_ROOT="$TMP/link-stage"
     echo "Updater accepted an archive containing a symbolic link." >&2
     exit 1
 fi
+
+# Install only a valid public key into a prepared root filesystem.
+mkdir -p "$TMP/rootfs"
+sh os/tools/install-update-public-key.sh "$TMP/test-public.pem" "$TMP/rootfs"
+test -s "$TMP/rootfs/etc/orion/update-signing.pub"
+test "$(stat -c '%a' "$TMP/rootfs/etc/orion/update-signing.pub")" = "644"
+if sh os/tools/install-update-public-key.sh "$TMP/test-private.pem" "$TMP/rootfs" >/dev/null 2>&1; then
+    echo "Public-key installer accepted a private key as a public key." >&2
+    exit 1
+fi
