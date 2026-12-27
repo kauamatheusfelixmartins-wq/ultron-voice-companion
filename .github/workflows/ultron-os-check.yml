@@ -1,14 +1,14 @@
-name: ULTRON OS script and GUI checks
+name: ORION OS script and GUI checks
 
 on:
   push:
     paths:
       - "os/**"
-      - ".github/workflows/ultron-os-check.yml"
+      - ".github/workflows/orion-os-check.yml"
   pull_request:
     paths:
       - "os/**"
-      - ".github/workflows/ultron-os-check.yml"
+      - ".github/workflows/orion-os-check.yml"
 
 jobs:
   shell-and-gui-check:
