@@ -8,7 +8,7 @@ on:
   pull_request:
     paths:
       - "os/**"
-      - ".github/workflows/orion-os-check.yml"
+      - ".github/workflows/ultron-os-check.yml"
 
 jobs:
   shell-and-gui-check:
