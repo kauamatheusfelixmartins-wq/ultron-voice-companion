@@ -3,7 +3,7 @@ import * as Voice from "expo-speech";
 import * as Haptics from "expo-haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Easing, Pressable, ScrollView, Text, View } from "react-native";
+import { Animated, Easing, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
@@ -85,6 +85,7 @@ export default function UltronScreen() {
   const [phase, setPhaseState] = useState<Phase>("idle");
   const [heard, setHeard] = useState("");
   const [reply, setReply] = useState("");
+  const [typedInput, setTypedInput] = useState("");
   const [notice, setNotice] = useState("");
   const [primer, setPrimer] = useState(false);
   const [clock, setClock] = useState(() => new Date());
@@ -231,6 +232,16 @@ export default function UltronScreen() {
     listen();
   }, [listen, preferences.haptics, setPhase]);
 
+  const sendText = useCallback(() => {
+    const message = typedInput.trim();
+    if (!message) return;
+    setHeard(message);
+    setReply("");
+    setNotice("");
+    setTypedInput("");
+    respond(message);
+  }, [typedInput, respond]);
+
   const busy = phase !== "idle";
   const buttonLabel = phase === "listening" ? "Concluir" : busy ? "Parar" : "Falar com Ultron";
 
@@ -309,6 +320,22 @@ export default function UltronScreen() {
               Toque no botão e fale em português. Experimente: quanto é 12 vezes 8? Ou peça uma piada.
             </Text>
           )}
+        </View>
+        <View className="mt-5 w-full" style={{ maxWidth: 520 }}>
+          <Text className="mb-2 text-[13px] font-semibold text-muted-foreground">OU ESCREVA SUA MENSAGEM</Text>
+          <TextInput
+            value={typedInput}
+            onChangeText={setTypedInput}
+            placeholder="Digite para conversar com o Ultron..."
+            placeholderTextColor="#8A94A3"
+            returnKeyType="send"
+            onSubmitEditing={sendText}
+            accessibilityLabel="Mensagem para o Ultron"
+            className="min-h-[50px] rounded-xl border border-border bg-card px-4 py-3 text-[16px] text-foreground"
+          />
+          <Pressable onPress={sendText} accessibilityRole="button" disabled={!typedInput.trim()} className="mt-2 min-h-[46px] items-center justify-center rounded-xl border border-primary/60 active:opacity-70">
+            <Text className="font-semibold text-primary">Enviar mensagem</Text>
+          </Pressable>
         </View>
       </ScrollView>
 
