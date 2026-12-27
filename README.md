@@ -7,12 +7,11 @@ O notebook é apenas a estação temporária para desenvolver, compilar e transf
 ## Estado real
 - O repositório ainda contém um protótipo Expo/Android de interface e funções locais.
 - O protótipo não é o sistema operacional final e não substitui o Android.
-- A compatibilidade de um Linux próprio com o LG K11+ ainda não foi comprovada.
-- Não há imagem de sistema pronta para instalação no aparelho.
-- Nenhuma partição do aparelho deve ser apagada antes de existir backup e recuperação verificados.
+- O hardware final ainda não foi escolhido; não presumir LG K11+ nem outro aparelho.
+- Não existe imagem pronta para instalação em hardware físico.
 
 ## Plano técnico
-Leia [docs/ULTRON_OS_PLAN.md](docs/ORION_OS_PLAN.md) para a arquitetura, riscos de hardware, fases de desenvolvimento e critérios de instalação.
+Leia [docs/ORION_OS_PLAN.md](docs/ORION_OS_PLAN.md) para a arquitetura, riscos de hardware, fases de desenvolvimento e critérios de instalação.
 
 Leia [docs/ANDROID_ON_DEVICE_AI.md](docs/ANDROID_ON_DEVICE_AI.md) para os motores de voz/IA gratuitos avaliados e a equipe multiagente.
 
