@@ -72,13 +72,22 @@ def show_status(args):
         counts[status] = counts.get(status, 0) + 1
         agent = task.get("agent_id", "unknown")
         by_agent[agent] = by_agent.get(agent, 0) + 1
-    print(json.dumps({
+    snapshot = {
+        "schema_version": 1,
         "total": len(tasks),
         "counts": counts,
         "by_agent": by_agent,
         "queue_file": str(args.queue),
         "execution_enabled": False
-    }, ensure_ascii=False, indent=2))
+    }
+    rendered = json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n"
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        temp = args.output.with_suffix(args.output.suffix + ".tmp")
+        temp.write_text(rendered, encoding="utf-8")
+        temp.replace(args.output)
+    else:
+        print(rendered, end="")
 
 
 def show_tasks(args):
@@ -102,7 +111,9 @@ def main():
     add.set_defaults(func=add_task)
     listing = sub.add_parser("list", help="list queued tasks")
     listing.set_defaults(func=show_tasks)
-    status = sub.add_parser("status", help="show a JSON task summary")
+    status = sub.add_parser("status", help="show or write a JSON task summary")
+    status.add_argument("--output", type=pathlib.Path,
+                        help="atomically write the status snapshot to this file")
     status.set_defaults(func=show_status)
     args = parser.parse_args()
     try:
