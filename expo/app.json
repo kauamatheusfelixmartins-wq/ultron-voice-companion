@@ -1,17 +1,13 @@
 {
   "expo": {
     "name": "ORION",
-    "slug": "pd8b5610250754570baebc3f2b0ec3ec6",
+    "slug": "orion-assistant",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "scheme": "pd8b5610250754570baebc3f2b0ec3ec6",
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
+    "platforms": ["ios", "android", "web"],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -31,11 +27,9 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "O ULTRON usa o microfone para ouvir o que você fala e responder em voz alta.",
-          "speechRecognitionPermission": "O ULTRON transforma sua fala em texto para entender seu pedido.",
-          "androidSpeechServicePackages": [
-            "com.google.android.googlequicksearchbox"
-          ]
+          "microphonePermission": "O ORION usa o microfone somente quando você inicia uma interação por voz.",
+          "speechRecognitionPermission": "O ORION transforma sua fala em texto para entender seu pedido.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
         }
       ]
     ],
