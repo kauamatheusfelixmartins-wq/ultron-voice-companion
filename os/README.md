@@ -45,8 +45,10 @@ O primeiro marco só será aprovado quando houver log real mostrando kernel inic
 ## Atualizações automáticas
 - O ORION agenda uma verificação a cada 6 horas em `/etc/crontabs/root`.
 - Configure `base_url=https://SEU-SERVIDOR/orion` em `/etc/orion/update.conf`. O servidor deve publicar `manifest` e o pacote indicado por `archive`; o manifesto contém `version=`, `archive=` e `sha256=`.
-- O verificador exige HTTPS, confere SHA-256, rejeita nomes/caminhos perigosos e prepara o pacote em `/var/lib/orion/updates/<versão>`. URL vazia mantém a função desligada.
-- **Limite de segurança:** esta versão baixa e prepara, mas não instala nem reinicia. Instalação automática exige assinatura criptográfica do publicador, slots A/B, verificação de boot e rollback testado. HTTPS + SHA-256 não substituem assinatura.
+- O verificador exige HTTPS e assinatura digital destacada `manifest.sig` antes de confiar no manifesto. A chave pública confiável deve ser instalada em `/etc/orion/update-signing.pub`; a chave privada nunca deve ser colocada no dispositivo.
+- Depois da assinatura, confere SHA-256, rejeita nomes/caminhos perigosos e prepara o pacote em `/var/lib/orion/updates/<versão>`. URL vazia mantém a função desligada.
+- O Buildroot passa a incluir OpenSSL para validar a assinatura. O servidor deve publicar `manifest`, `manifest.sig` e o pacote. A assinatura protege a versão, o nome e o checksum do arquivo.
+- **Limite de segurança:** esta versão baixa e prepara, mas não instala nem reinicia. Instalação automática ainda exige slots A/B, verificação de boot e rollback testado. A assinatura do manifesto não substitui a validação completa do conteúdo e da plataforma.
 
 ## Serviço de inicialização
 O overlay contém `os/overlay/etc/init.d/S99ultron`. Ele registra o início em `/var/log/orion/boot.log`; não ativa microfone, rede, modelos ou agentes. Configure o caminho absoluto de `os/overlay` em Root filesystem overlay no Buildroot.
