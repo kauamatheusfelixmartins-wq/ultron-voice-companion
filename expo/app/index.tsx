@@ -105,13 +105,16 @@ export default function UltronScreen() {
     setPhaseState(next);
   }, []);
 
-  // The screen stays on for as long as ULTRON is open, on the charger or not.
+  // Respect the saved preference; do not keep the phone awake when the user turns it off.
   useEffect(() => {
-    activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
-    return () => {
-      deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
-      Voice.stop().catch(() => {});
-    };
+    if (!preferencesLoaded) return;
+    if (preferences.keepAwake) activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
+    else deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
+  }, [preferences.keepAwake, preferencesLoaded]);
+
+  useEffect(() => () => {
+    deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
+    Voice.stop().catch(() => {});
   }, []);
 
   const respond = useCallback(
@@ -129,7 +132,7 @@ export default function UltronScreen() {
         setPhase("idle");
       }
     },
-    [setPhase],
+    [preferences.voice, setPhase],
   );
 
   useSpeechRecognitionEvent("result", (event) => {
