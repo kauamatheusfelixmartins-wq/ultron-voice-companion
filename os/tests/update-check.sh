@@ -32,3 +32,17 @@ if ORION_VERSION_FILE="$TMP/current-version" sh "$SCRIPT" stage "$TMP/unsafe-man
     exit 1
 fi
 echo "ORION updater tests passed."
+
+# Auto-check stays off without a configured server.
+ORION_UPDATE_CONFIG="$TMP/no-config" ORION_UPDATE_LOCK="$TMP/lock" sh os/overlay/usr/sbin/orion-update-auto
+# Plain HTTP must be rejected before attempting any download.
+if ORION_UPDATE_BASE_URL="http://updates.invalid" ORION_UPDATE_LOCK="$TMP/http-lock" sh os/overlay/usr/sbin/orion-update-auto >/dev/null 2>&1; then
+    echo "Updater accepted an insecure HTTP source." >&2
+    exit 1
+fi
+# Reject a manifest that tries to name an archive outside the download directory.
+printf 'version=0.5.0\narchive=../escape.tar.gz\nsha256=%064d\n' 0 > "$TMP/path-manifest"
+if ORION_VERSION_FILE="$TMP/current-version" sh "$SCRIPT" check "$TMP/path-manifest" "$TMP/update.tar.gz" >/dev/null 2>&1; then
+    echo "Updater accepted a path-traversal archive name." >&2
+    exit 1
+fi
