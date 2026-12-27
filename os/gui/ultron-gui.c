@@ -202,15 +202,15 @@ int main(int argc, char **argv) {
             text(renderer, font, "LOCAL PREVIEW  |  SERVICES LIMITED", 18, 70, muted);
 
             panel(renderer, 16, 104, width - 32, 86);
-            text(renderer, font, "SYSTEM OVERVIEW", 30, 116, cyan);
-            text(renderer, font, "Core: prototype", 30, 151, white);
-            text(renderer, font, "AI runtime: not configured", 30, 169, muted);
+            text(renderer, font, "RESUMO DO SISTEMA", 30, 116, cyan);
+            text(renderer, font, "Nucleo: prototipo", 30, 151, white);
+            text(renderer, font, "IA: nao configurada", 30, 169, muted);
 
             int content_w = width - 32;
             int agent_y = 204;
             int agent_h = height >= 760 ? 210 : 125;
             panel(renderer, 16, agent_y, content_w, agent_h);
-            text(renderer, font, "AGENT NETWORK", 30, agent_y + 14, cyan);
+            text(renderer, font, "REDE DE AGENTES", 30, agent_y + 14, cyan);
             if (status_available) {
                 char line1[100], line2[100];
                 snprintf(line1, sizeof(line1), "Tasks %d | Queue %d | Blocked %d",
@@ -220,8 +220,8 @@ int main(int argc, char **argv) {
                 text(renderer, font, line1, 30, agent_y + 50, white);
                 text(renderer, font, line2, 30, agent_y + 80, white);
             } else {
-                text(renderer, font, "Task status unavailable", 30, agent_y + 52, white);
-                text(renderer, font, "Waiting for status service", 30, agent_y + 82, muted);
+                text(renderer, font, "Status indisponivel", 30, agent_y + 52, white);
+                text(renderer, font, "Aguardando servico", 30, agent_y + 82, muted);
             }
             if (height >= 760) {
                 text(renderer, font, "Commander / Planner / Researcher", 30, agent_y + 126, muted);
@@ -233,7 +233,7 @@ int main(int argc, char **argv) {
             int avatar_h = height - avatar_y - 78;
             if (avatar_h < 150) avatar_h = 150;
             panel(renderer, 16, avatar_y, content_w, avatar_h);
-            text(renderer, font, "ORION AVATAR", 30, avatar_y + 12, cyan);
+            text(renderer, font, "AVATAR ORION", 30, avatar_y + 12, cyan);
             draw_avatar(renderer, width / 2, avatar_y + (avatar_h > 210 ? 112 : 90));
             text(renderer, font, "2D identity preview - 3D model planned",
                  30, avatar_y + avatar_h - 48, muted);
@@ -245,7 +245,7 @@ int main(int argc, char **argv) {
             SDL_RenderFillRect(renderer, &voice);
             SDL_SetRenderDrawColor(renderer, 92, 220, 238, 255);
             SDL_RenderDrawRect(renderer, &voice);
-            text(renderer, font, "TAP TO HEAR ORION", width / 2 - 82, height - 46, white);
+            text(renderer, font, "TOQUE PARA OUVIR ORION", width / 2 - 82, height - 46, white);
         } else {
             text(renderer, font, "O R I O N   O S", 28, 20, cyan);
             text(renderer, font, "PERSONAL COMPUTING  /  SYSTEM CONSOLE", 28, 52, muted);
@@ -253,16 +253,16 @@ int main(int argc, char **argv) {
             text(renderer, font, "VOICE: PRESS V  |  EXIT: ESC", width - 355, 58, cyan);
 
             panel(renderer, 24, 92, width - 48, 104);
-            text(renderer, font, "SYSTEM OVERVIEW", 44, 108, cyan);
-            text(renderer, font, "Core: prototype", 44, 148, white);
-            text(renderer, font, "AI runtime: not configured", 250, 148, muted);
+            text(renderer, font, "RESUMO DO SISTEMA", 44, 108, cyan);
+            text(renderer, font, "Nucleo: prototipo", 44, 148, white);
+            text(renderer, font, "IA: nao configurada", 250, 148, muted);
             text(renderer, font, "Voice: press V to speak", 545, 148, muted);
 
             int left_w = (width - 68) / 2;
             int card_y = 216, card_h = height - 240;
             panel(renderer, 24, card_y, left_w, card_h);
             panel(renderer, 44 + left_w, card_y, left_w, card_h);
-            text(renderer, font, "AGENT NETWORK", 44, card_y + 18, cyan);
+            text(renderer, font, "REDE DE AGENTES", 44, card_y + 18, cyan);
             if (status_available) {
                 metric(renderer, font, 44, card_y + 58, "TOTAL TASKS", status_values[0]);
                 metric(renderer, font, 190, card_y + 58, "QUEUED", status_values[1]);
@@ -270,7 +270,7 @@ int main(int argc, char **argv) {
                 metric(renderer, font, 44, card_y + 126, "DONE", status_values[3]);
                 metric(renderer, font, 190, card_y + 126, "FAILED", status_values[4]);
             } else {
-                text(renderer, font, "Task status unavailable", 44, card_y + 65, white);
+                text(renderer, font, "Status indisponivel", 44, card_y + 65, white);
                 text(renderer, font, "Waiting for /tmp/orion/status.json", 44, card_y + 98, muted);
             }
             text(renderer, font, "Commander / Planner / Researcher", 44, card_y + 205, muted);
@@ -278,10 +278,10 @@ int main(int argc, char **argv) {
             text(renderer, font, "Memory / Verifier / Communicator", 44, card_y + 269, muted);
 
             int right_x = 64 + left_w;
-            text(renderer, font, "ORION AVATAR", right_x, card_y + 18, cyan);
+            text(renderer, font, "AVATAR ORION", right_x, card_y + 18, cyan);
             draw_avatar(renderer, right_x + left_w / 2 - 20, card_y + (card_h > 300 ? 150 : 112));
             text(renderer, font, "Visual identity preview", right_x, card_y + (card_h > 300 ? 258 : 205), white);
-            text(renderer, font, "2D preview - 3D model planned", right_x, card_y + (card_h > 300 ? 290 : 232), muted);
+            text(renderer, font, "Previa 2D - modelo 3D futuro", right_x, card_y + (card_h > 300 ? 290 : 232), muted);
             text(renderer, font, "Privacy: mic and network OFF", right_x, card_y + (card_h > 300 ? 322 : 259), muted);
         }
         SDL_RenderPresent(renderer);
