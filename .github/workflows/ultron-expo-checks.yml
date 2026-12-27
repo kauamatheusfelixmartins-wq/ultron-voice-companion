@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "expo/**"
+      - "local-server/**"
       - ".github/workflows/ultron-expo-checks.yml"
   push:
     branches:
@@ -11,6 +12,7 @@ on:
       - feat/ultron-settings-foundation
     paths:
       - "expo/**"
+      - "local-server/**"
       - ".github/workflows/ultron-expo-checks.yml"
 
 jobs:
@@ -27,6 +29,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check local bridge syntax
+        run: node --check ../local-server/server.mjs
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Typecheck
