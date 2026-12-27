@@ -1,4 +1,4 @@
-# ULTRON OS — interface gráfica e avatar
+# ORION OS — interface gráfica e avatar
 
 ## Direção visual
 A interface principal deve ser uma central de comando em tela cheia, com identidade própria:
