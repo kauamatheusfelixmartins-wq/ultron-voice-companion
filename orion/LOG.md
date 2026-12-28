@@ -254,3 +254,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Ainda não adicionei `expo-secure-store`: o projeto mantém `expo/bun.lock` e a inclusão correta exige atualizar o lockfile com o Bun, o que não é possível validar apenas editando o manifesto via GitHub. Evitei criar uma dependência sem lock consistente.
 - O token continua sem persistência e o cérebro online ainda não está conectado à tela. Próxima ação segura: atualizar dependência e lockfile juntos em ambiente Bun, validar typecheck/testes e então integrar configuração segura.
 - Validação desta alteração: arquivo relido após commit e identidade dos textos conferida. Nenhum teste, build APK ou instalação foi executado.
+
+
+## 2026-12-28 — Qualidade de raciocínio do cérebro online
+
+- Reforcei o prompt de sistema em `expo/lib/onlineBrain.ts`: o ULTRON deve identificar o objetivo, considerar o contexto, decompor problemas difíceis, conferir cálculos e contradições, distinguir fatos/estimativas/hipóteses e declarar limites sem inventar resultados.
+- Mantive a regra de não expor raciocínio privado detalhado; a resposta deve trazer conclusão e justificativa breve.
+- Ampliei `expo/lib/onlineBrain.test.ts` para verificar que as instruções essenciais de conferência, incerteza e privacidade são enviadas ao servidor.
+- Commits: `4a2f47c9dcd6a1b3943cc65afe80757eeac2ce39` (prompt), `d07f88156d8f009972dd53a618168e078a527d15` (teste).
+- A documentação oficial do Expo SDK 58 confirma `expo-secure-store ~58.0.4` e suporte do SDK a Android 7+. A dependência ainda não foi adicionada porque o lockfile Bun precisa ser regenerado junto com o manifesto.
+- Validação: alterações registradas no branch. Testes não executados; cérebro online ainda não integrado à interface; APK não gerado nem validado.
