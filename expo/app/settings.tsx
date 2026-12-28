@@ -7,6 +7,7 @@ import { getDeviceProfile } from "@/lib/deviceProfile";
 import { listSpecialistAgents } from "@/lib/agentRouter";
 import { assessLocalModel, localInferenceRuntime } from "@/lib/localInference";
 import { getDeviceHardwareFacts } from "@/lib/deviceHardware";
+import { listRegisteredModels, type LocalModelRecord } from "@/lib/modelManager";
 import { createUnavailableSmartHomeAdapter, type SmartHomeProtocol } from "@/lib/smartHome";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
@@ -49,9 +50,11 @@ export default function SettingsScreen() {
   const [runtimeStatus, setRuntimeStatus] = useState("Verificando runtime local…");
   const [hardwareStatus, setHardwareStatus] = useState("Lendo recursos do aparelho…");
   const [hardwareUnknown, setHardwareUnknown] = useState(deviceProfile.unknown);
+  const [registeredModels, setRegisteredModels] = useState<LocalModelRecord[]>([]);
   const [smartHomeStatus, setSmartHomeStatus] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    listRegisteredModels().then(setRegisteredModels).catch(() => setRegisteredModels([]));
     localInferenceRuntime.getStatus().then((status) => setRuntimeStatus(status.available ? `Disponível · ${status.engine ?? "motor local"}` : status.reason)).catch(() => setRuntimeStatus("Runtime local indisponível."));
     getDeviceHardwareFacts().then((facts) => {
       if (facts.platform !== "android") {
@@ -152,6 +155,9 @@ export default function SettingsScreen() {
           <Text className="mt-3 text-[12px] font-semibold text-foreground">Motor de IA local</Text>
           <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">{runtimeStatus}</Text>
           <Text className="mt-2 text-[12px] leading-5 text-muted-foreground">{hardwareStatus}</Text>
+          <Text className="mt-2 text-[12px] font-semibold text-foreground">Gerenciador de modelos</Text>
+          <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">{registeredModels.length === 0 ? "Nenhum modelo local registrado neste aparelho." : `${registeredModels.length} modelo(s) registrado(s): ${registeredModels.map((model) => model.displayName).join(", ")}.`}</Text>
+          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">O cadastro guarda somente metadados de arquivos locais; não baixa, copia, verifica pesos nem inicia inferência. A importação e a validação criptográfica do arquivo ainda serão implementadas.</Text>
           <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">A leitura nativa de RAM, ABI e armazenamento foi preparada para Android. Nenhum modelo será baixado automaticamente. O motor de inferência ainda precisa ser integrado e validado no aparelho.</Text>
         </View>
 
