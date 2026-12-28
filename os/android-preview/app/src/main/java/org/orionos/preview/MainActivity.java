@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
         info.setTextColor(Color.rgb(190,208,227)); info.setTextSize(15); info.setPadding(0,dp(8),0,dp(20)); panel.addView(info);
         endpoint = field(panel,"URL HTTPS da ponte (ex.: https://servidor/api/chat)");
         endpoint.setSingleLine(true);
+        endpoint.setText(getPreferences(MODE_PRIVATE).getString("bridge_url", ""));
         token = field(panel,"Token da ponte");
         token.setSingleLine(true);
         token.setInputType(129);
@@ -115,6 +116,7 @@ public class MainActivity extends Activity {
         if(!url.startsWith("https://") || secret.isEmpty()) {
             status.setText("Configure a URL HTTPS e o token do servidor de IA."); return;
         }
+        getPreferences(MODE_PRIVATE).edit().putString("bridge_url", url).apply();
         send.setEnabled(false); status.setText("Consultando servidor...");
         worker.execute(() -> {
             HttpURLConnection c=null;
