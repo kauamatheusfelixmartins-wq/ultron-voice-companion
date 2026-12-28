@@ -5,8 +5,6 @@ import { Alert, Linking, Platform, Pressable, ScrollView, Share, Switch, Text, T
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getDeviceProfile } from "@/lib/deviceProfile";
 import { listSpecialistAgents } from "@/lib/agentRouter";
-import { askOnlineBrain } from "@/lib/onlineBrain";
-import { setOnlineBrainConfig } from "@/lib/onlineBrainSession";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const KEY = "ultron.preferences.v1";
@@ -45,14 +43,9 @@ export default function SettingsScreen() {
   const [transferStatus, setTransferStatus] = useState("");
   const [deviceProfile] = useState(() => getDeviceProfile());
   const [agents] = useState(() => listSpecialistAgents());
-  const [brainEndpoint, setBrainEndpoint] = useState("");
-  const [brainToken, setBrainToken] = useState("");
-  const [brainConnecting, setBrainConnecting] = useState(false);
-  const [brainStatus, setBrainStatus] = useState("Desconectado · o ULTRON continua funcionando localmente.");
 
   useEffect(() => {
     AsyncStorage.getItem("ultron.weather.city.v1").then((city) => { if (city) setWeatherCity(city); }).catch(() => {});
-    AsyncStorage.getItem("ultron.online-brain.endpoint.v1").then((endpoint) => { if (endpoint) setBrainEndpoint(endpoint); }).catch(() => {});
     AsyncStorage.getItem(KEY).then((raw) => {
       if (raw) {
         try { setPrefs({ ...DEFAULTS, ...JSON.parse(raw) }); } catch { /* Keep safe defaults for invalid stored data. */ }
@@ -123,48 +116,25 @@ export default function SettingsScreen() {
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CÉREBRO DO APARELHO</Text>
         <View className="rounded-2xl border border-primary/30 bg-card p-4">
           <Text className="text-[15px] font-semibold text-foreground">ULTRON local-first</Text>
-          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">O próprio celular executa o aplicativo, guarda suas preferências e responde aos comandos básicos sem servidor externo. Recursos como clima e pesquisa precisam de internet. Um modelo de IA generativa totalmente offline ainda não está integrado; isso depende de hardware compatível e de uma implementação nativa futura.</Text>
+          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">Cada dispositivo compatível executa sua própria instância do ULTRON e guarda seus dados localmente. Recursos como clima e pesquisa precisam de internet. Um modelo generativo offline ainda depende de integração nativa e de hardware compatível; o notebook é apenas ferramenta de desenvolvimento e instalação.</Text>
         </View>
 
-        <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">MODELO GENERATIVO OPCIONAL</Text>
+        <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CASA INTELIGENTE · PREPARAÇÃO</Text>
         <View className="rounded-2xl border border-primary/30 bg-card p-4">
-          <Text className="text-[15px] font-semibold text-foreground">Conectar uma ponte Ollama compatível</Text>
-          <Text className="mt-2 text-[12px] leading-5 text-muted-foreground">Requer um servidor HTTPS com autenticação Bearer e rota /api/chat compatível. Não é uma API hospedada pelo projeto: você controla o servidor e o modelo. Deixe vazio para usar somente o cérebro local.</Text>
-          <Text className="mb-1 mt-3 text-[12px] font-semibold text-foreground">Endereço HTTPS</Text>
-          <TextInput value={brainEndpoint} onChangeText={setBrainEndpoint} autoCapitalize="none" keyboardType="url" placeholder="https://seu-servidor.example" placeholderTextColor="#82909B" className="rounded-xl border border-border bg-background px-3 py-3 text-foreground" />
-          <Text className="mb-1 mt-3 text-[12px] font-semibold text-foreground">Token de acesso</Text>
-          <TextInput value={brainToken} onChangeText={setBrainToken} autoCapitalize="none" secureTextEntry placeholder="Token fornecido pelo servidor" placeholderTextColor="#82909B" className="rounded-xl border border-border bg-background px-3 py-3 text-foreground" />
-          <Pressable accessibilityRole="button" disabled={brainConnecting} className="mt-3 items-center rounded-xl bg-primary px-4 py-3" onPress={async () => {
-            const endpoint = brainEndpoint.trim();
-            const token = brainToken.trim();
-            if (!endpoint.toLowerCase().startsWith("https://") || !token) { setBrainStatus("Informe um endereço HTTPS e um token."); return; }
-            setBrainConnecting(true);
-            setOnlineBrainConfig(null);
-            setBrainStatus("Testando a conexão com o modelo...");
-            try {
-              const config = { endpoint, token, model: "qwen3:0.6b" };
-              const result = await askOnlineBrain(config, [{ role: "user", content: "Responda apenas: ULTRON conectado." }]);
-              setOnlineBrainConfig(config);
-              await AsyncStorage.setItem("ultron.online-brain.endpoint.v1", endpoint);
-              setBrainToken("");
-              setBrainStatus("Conexão testada com sucesso · modelo " + result.model + ". Token válido somente nesta sessão.");
-            } catch (error) {
-              setOnlineBrainConfig(null);
-              setBrainStatus(error instanceof Error ? "Falha no teste: " + error.message : "Falha ao testar a conexão.");
-            } finally {
-              setBrainConnecting(false);
-            }
-          }}>
-            <Text className="font-semibold text-primary-foreground">{brainConnecting ? "Testando conexão..." : "Testar e conectar nesta sessão"}</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" className="mt-2 items-center rounded-xl border border-border px-4 py-3" onPress={() => {
-            setOnlineBrainConfig(null);
-            setBrainToken("");
-            setBrainStatus("Desconectado · respostas locais ativadas.");
-          }}>
-            <Text className="font-semibold text-foreground">Desconectar e usar modo local</Text>
-          </Pressable>
-          <Text accessibilityLiveRegion="polite" className="mt-2 text-[12px] text-muted-foreground">{brainStatus}</Text>
+          <Text className="text-[15px] font-semibold text-foreground">ULTRON Smart Home</Text>
+          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">Arquitetura planejada para descobrir, cadastrar e controlar aparelhos compatíveis a partir do próprio dispositivo ULTRON. Ainda não há integração de automação residencial ativa nesta versão.</Text>
+          {[
+            ["Matter", "Padrão prioritário para interoperabilidade local entre marcas."],
+            ["Wi-Fi e Bluetooth LE", "Rede local e configuração/pareamento quando o aparelho e o sistema permitirem."],
+            ["MQTT", "Integração opcional com sensores, controladores e plataformas compatíveis."],
+            ["Home Assistant", "Possível integração local para reunir aparelhos de diferentes fabricantes."],
+          ].map(([name, detail]) => (
+            <View key={name} className="border-t border-border py-3">
+              <Text className="text-[13px] font-semibold text-foreground">{name} · planejado</Text>
+              <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">{detail}</Text>
+            </View>
+          ))}
+          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">Nenhum aparelho é controlado ainda. A conexão exigirá compatibilidade real, autorização explícita, descoberta segura e confirmação para ações sensíveis como fechaduras, alarmes e portões. O notebook não será servidor obrigatório.</Text>
         </View>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">BACKUP E TRANSFERÊNCIA</Text>
