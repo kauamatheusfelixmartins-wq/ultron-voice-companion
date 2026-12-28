@@ -104,3 +104,14 @@ test("says what is scheduled and what is due", () => {
   expect(dueText(list[1] as Reminder)).toBe("Lembrete: Beber água.");
   expect(clearedReply(2)).toBe("Pronto. Apaguei 2 alarmes e lembretes.");
 });
+
+
+test("identifies itself as ORION in Brazilian Portuguese", () => {
+  expect(answerLocally("quem é você", at)).toBe("Eu sou o ORION, seu assistente de voz. Estou ouvindo você em português.");
+  expect(answerLocally("qual é seu nome", at)).toContain("ORION");
+});
+
+test("uses the ORION identity in greetings and goodbye", () => {
+  expect(answerLocally("oi", at)).toBe("Boa noite. ORION online. Como posso ajudar?");
+  expect(answerLocally("tchau", at)).toBe("Até logo. Vou ficar por aqui.");
+});
