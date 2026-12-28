@@ -13,6 +13,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.graphics.Color;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.*;
 import org.json.*;
 import java.net.*;
@@ -71,6 +72,12 @@ public class MainActivity extends Activity {
         token.setInputType(129);
         token.setSaveEnabled(false);
         message = field(panel,"Digite sua mensagem");
+        message.setSingleLine(false);
+        message.setImeOptions(EditorInfo.IME_ACTION_SEND);
+        message.setOnEditorActionListener((view, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEND) { submit(); return true; }
+            return false;
+        });
         send = new Button(this); send.setText("Enviar mensagem"); styleButton(send); panel.addView(send);
         mic = new Button(this); mic.setText("Falar com ORION"); styleButton(mic); panel.addView(mic);
         status = new TextView(this); status.setTextColor(Color.WHITE);
@@ -113,8 +120,16 @@ public class MainActivity extends Activity {
         final String url=endpoint.getText().toString().trim();
         final String secret=token.getText().toString().trim();
         if(text.isEmpty()) { status.setText("Digite ou fale primeiro."); return; }
-        if(!url.startsWith("https://") || secret.isEmpty()) {
-            status.setText("Configure a URL HTTPS e o token do servidor de IA."); return;
+        if (secret.isEmpty()) {
+            status.setText("Informe o token do servidor de IA."); return;
+        }
+        try {
+            URL parsed = new URL(url);
+            if (!"https".equalsIgnoreCase(parsed.getProtocol()) || parsed.getHost().isEmpty() || parsed.getUserInfo() != null) {
+                status.setText("Informe uma URL HTTPS válida, sem usuário ou senha no endereço."); return;
+            }
+        } catch (MalformedURLException e) {
+            status.setText("URL inválida. Informe o endereço HTTPS completo do servidor."); return;
         }
         getPreferences(MODE_PRIVATE).edit().putString("bridge_url", url).apply();
         send.setEnabled(false); status.setText("Consultando servidor...");
