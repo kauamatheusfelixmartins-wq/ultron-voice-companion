@@ -24,11 +24,23 @@ test("registers only metadata for a local GGUF file and persists it", async () =
   expect((await listRegisteredModels()).length).toBe(1);
 });
 
-test("rejects non-local and path traversal URIs", async () => {
-  const remote = await registerLocalModel({ ...model, fileUri: "https://example.org/model.gguf" });
-  expect(remote.ok).toBe(false);
-  const traversal = await registerLocalModel({ ...model, fileUri: "file:///data/files/../model.gguf" });
-  expect(traversal.ok).toBe(false);
+test("rejects non-local and path traversal URIs, including encoded traversal", async () => {
+  for (const fileUri of [
+    "https://example.org/model.gguf",
+    "file:///data/files/../model.gguf",
+    "file:///data/files/%2e%2e/model.gguf",
+    "file://remote-host/data/model.gguf",
+    "file:///data/model.gguf?download=1",
+  ]) {
+    const result = await registerLocalModel({ ...model, fileUri });
+    expect(result.ok).toBe(false);
+  }
+});
+
+test("requires a non-empty identity and finite positive file size", async () => {
+  expect((await registerLocalModel({ ...model, id: " " })).ok).toBe(false);
+  expect((await registerLocalModel({ ...model, displayName: " " })).ok).toBe(false);
+  expect((await registerLocalModel({ ...model, fileSizeMb: Number.POSITIVE_INFINITY })).ok).toBe(false);
 });
 
 test("requires license and source metadata", async () => {
