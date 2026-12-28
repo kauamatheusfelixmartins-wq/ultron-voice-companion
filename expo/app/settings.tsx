@@ -5,6 +5,8 @@ import { Alert, Linking, Platform, Pressable, ScrollView, Share, Switch, Text, T
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getDeviceProfile } from "@/lib/deviceProfile";
 import { listSpecialistAgents } from "@/lib/agentRouter";
+import { localInferenceRuntime } from "@/lib/localInference";
+import { createUnavailableSmartHomeAdapter, type SmartHomeProtocol } from "@/lib/smartHome";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const KEY = "ultron.preferences.v1";
@@ -43,8 +45,15 @@ export default function SettingsScreen() {
   const [transferStatus, setTransferStatus] = useState("");
   const [deviceProfile] = useState(() => getDeviceProfile());
   const [agents] = useState(() => listSpecialistAgents());
+  const [runtimeStatus, setRuntimeStatus] = useState("Verificando runtime local…");
+  const [smartHomeStatus, setSmartHomeStatus] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    localInferenceRuntime.getStatus().then((status) => setRuntimeStatus(status.available ? `Disponível · ${status.engine ?? "motor local"}` : status.reason)).catch(() => setRuntimeStatus("Runtime local indisponível."));
+    const protocols: SmartHomeProtocol[] = ["matter", "mqtt", "home-assistant"];
+    Promise.all(protocols.map(async (protocol) => [protocol, await createUnavailableSmartHomeAdapter(protocol).getStatus()] as const)).then((results) => {
+      setSmartHomeStatus(Object.fromEntries(results.map(([protocol, status]) => [protocol, status.reason])));
+    }).catch(() => setSmartHomeStatus({ status: "Não foi possível consultar os adaptadores." }));
     AsyncStorage.getItem("ultron.weather.city.v1").then((city) => { if (city) setWeatherCity(city); }).catch(() => {});
     AsyncStorage.getItem(KEY).then((raw) => {
       if (raw) {
@@ -116,7 +125,10 @@ export default function SettingsScreen() {
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CÉREBRO DO APARELHO</Text>
         <View className="rounded-2xl border border-primary/30 bg-card p-4">
           <Text className="text-[15px] font-semibold text-foreground">ULTRON local-first</Text>
-          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">Cada dispositivo compatível executa sua própria instância do ULTRON e guarda seus dados localmente. Recursos como clima e pesquisa precisam de internet. Um modelo generativo offline ainda depende de integração nativa e de hardware compatível; o notebook é apenas ferramenta de desenvolvimento e instalação.</Text>
+          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">Cada dispositivo compatível executa sua própria instância do ULTRON e guarda seus dados localmente. Recursos como clima e pesquisa precisam de internet. O notebook é apenas ferramenta de desenvolvimento e instalação.</Text>
+          <Text className="mt-3 text-[12px] font-semibold text-foreground">Motor de IA local</Text>
+          <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">{runtimeStatus}</Text>
+          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">O catálogo e a triagem de hardware foram iniciados, mas nenhum modelo será baixado automaticamente. A compatibilidade precisa ser medida e o runtime nativo ainda precisa ser integrado.</Text>
         </View>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CASA INTELIGENTE · PREPARAÇÃO</Text>
@@ -135,6 +147,9 @@ export default function SettingsScreen() {
             </View>
           ))}
           <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">Nenhum aparelho é controlado ainda. A conexão exigirá compatibilidade real, autorização explícita, descoberta segura e confirmação para ações sensíveis como fechaduras, alarmes e portões. O notebook não será servidor obrigatório.</Text>
+          {Object.entries(smartHomeStatus).map(([protocol, status]) => (
+            <Text key={protocol} className="mt-1 text-[11px] text-muted-foreground">{protocol.toUpperCase()}: {status}</Text>
+          ))}
         </View>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">BACKUP E TRANSFERÊNCIA</Text>
