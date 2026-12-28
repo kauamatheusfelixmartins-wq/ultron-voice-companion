@@ -31,8 +31,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "O ORION usa o microfone somente quando você inicia uma interação por voz.",
-          "speechRecognitionPermission": "O ORION transforma sua fala em texto para entender seu pedido.",
+          "microphonePermission": "O ULTRON usa o microfone somente quando você inicia uma interação por voz.",
+          "speechRecognitionPermission": "O ULTRON transforma sua fala em texto para entender seu pedido.",
           "androidSpeechServicePackages": [
             "com.google.android.googlequicksearchbox"
           ]
