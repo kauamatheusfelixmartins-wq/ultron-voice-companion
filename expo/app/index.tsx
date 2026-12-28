@@ -10,8 +10,6 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-na
 
 import { answerLocally } from "@/lib/brain";
 import { getCurrentWeather, type WeatherSnapshot } from "@/lib/weather";
-import { askOnlineBrain, type ChatMessage } from "@/lib/onlineBrain";
-import { getOnlineBrainConfig } from "@/lib/onlineBrainSession";
 import { Speech, useSpeechRecognitionEvent } from "@/lib/speech";
 import { useThemeColors } from "@/lib/theme";
 
@@ -143,7 +141,6 @@ export default function ULTRONScreen() {
 
   const phaseRef = useRef<Phase>("idle");
   const heardRef = useRef("");
-  const conversationRef = useRef<ChatMessage[]>([]);
 
   const setPhase = useCallback((next: Phase) => {
     phaseRef.current = next;
@@ -165,24 +162,9 @@ export default function ULTRONScreen() {
   const respond = useCallback(
     async (text: string) => {
       setPhase("thinking");
-      let answer = answerLocally(text);
-      const config = getOnlineBrainConfig();
-      const userMessage: ChatMessage = { role: "user", content: text };
-      if (config) {
-        try {
-          const history = [...conversationRef.current, userMessage];
-          const result = await askOnlineBrain(config, history);
-          answer = result.text;
-          conversationRef.current = [...history, { role: "assistant", content: answer }].slice(-20);
-          setNotice("");
-        } catch (error) {
-          const reason = error instanceof Error ? error.message : "Falha desconhecida na conexão.";
-          setNotice(`IA online indisponível; usei o modo local. ${reason}`);
-          conversationRef.current = [...conversationRef.current, userMessage].slice(-20);
-        }
-      } else {
-        conversationRef.current = [...conversationRef.current, userMessage].slice(-20);
-      }
+      // O núcleo padrão responde no próprio aparelho; não depende de servidor, token ou internet.
+      const answer = answerLocally(text);
+      setNotice("");
       setReply(answer);
       setPhase("speaking");
       const done = () => {
