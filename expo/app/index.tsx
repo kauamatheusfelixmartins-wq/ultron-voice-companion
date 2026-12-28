@@ -12,6 +12,7 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-na
 import { answerLocally, clearedReply, dueText, listReply, parseCommand, type Reminder } from "@/lib/brain";
 import { routeToAgent } from "@/lib/agentRouter";
 import { formatLocalMemory, parseLocalMemoryCommand, type LocalMemoryEntry } from "@/lib/localMemory";
+import { formatResearchResult, researchWeb } from "@/lib/researcher";
 import { getCurrentWeather, type WeatherSnapshot } from "@/lib/weather";
 import { Speech, useSpeechRecognitionEvent } from "@/lib/speech";
 import { useThemeColors } from "@/lib/theme";
@@ -183,7 +184,16 @@ export default function ULTRONScreen() {
       setActiveAgent(agent.name);
       setNotice("");
       let answer = answerLocally(text);
-      if (agent.id === "memory") {
+      if (agent.id === "researcher") {
+        try {
+          const result = await researchWeb(text);
+          answer = formatResearchResult(result);
+          if (result.warnings.length) setNotice("Pesquisa parcial: algumas fontes não responderam.");
+        } catch (error) {
+          answer = error instanceof Error ? error.message : "Não consegui concluir a pesquisa agora."; 
+          setNotice("O Pesquisador precisa de conexão com a internet.");
+        }
+      } else if (agent.id === "memory") {
         const command = parseLocalMemoryCommand(text);
         const raw = await AsyncStorage.getItem(LOCAL_MEMORY_KEY).catch(() => null);
         let entries: LocalMemoryEntry[] = [];
