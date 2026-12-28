@@ -1,34 +1,36 @@
-# ORION OS
+# ULTRON PRO
 
-**Nome do projeto:** ORION OS
+Assistente pessoal multiplataforma, local-first e extensível. O objetivo é funcionar de forma independente em celulares, tablets, computadores e, futuramente, em um dispositivo físico próprio.
 
-**Descrição:** Sistema operacional independente, com interface futurista e realista, avatar 3D, voz em português brasileiro, memória local e uma equipe de agentes de inteligência artificial gratuitos e de código aberto. O notebook é somente a estação temporária de desenvolvimento, compilação e transferência; o sistema final deverá funcionar no hardware próprio, sem depender do notebook.
+## Regra principal de arquitetura
 
-## Estado real
-- O repositório ainda contém um protótipo Expo/Android de interface e funções locais.
-- O protótipo não é o sistema operacional final e não substitui o Android.
-- O hardware final ainda será definido; não presumir LG K11+ nem outro aparelho.
-- Não existe imagem pronta para instalação em hardware físico.
-- A interface SDL2 é um protótipo visual; o avatar atual é 2D, não um modelo 3D.
+**O ULTRON roda no próprio dispositivo.** O notebook é somente ferramenta de desenvolvimento, configuração, compilação e transferência/instalação. Não é servidor, não hospeda o modelo e não precisa ficar ligado para o ULTRON funcionar.
 
-## Plano técnico
-Leia [docs/ORION_OS_PLAN.md](docs/ORION_OS_PLAN.md) para a arquitetura, riscos de hardware, fases de desenvolvimento e critérios de instalação.
+## Estado real do repositório
 
-Leia [docs/ANDROID_ON_DEVICE_AI.md](docs/ANDROID_ON_DEVICE_AI.md) para os motores gratuitos de voz/IA avaliados e a equipe multiagente.
+- O projeto contém atualmente um aplicativo Expo/React Native para Android, iOS e web.
+- Há interface adaptativa, perfil básico do dispositivo, roteamento determinístico de agentes, comandos locais, lembretes, memória explícita local e pesquisa/clima opcionais pela internet.
+- O roteador atual seleciona agentes de ferramentas/regras; ainda não são LLMs autônomos independentes.
+- Ainda não existe runtime de LLM nativo integrado nem geração generativa offline comprovada.
+- O painel de configurações documenta a preparação para casa inteligente, mas Matter, MQTT e Home Assistant ainda não estão conectados.
+- A antiga ponte Ollama permanece no repositório como ferramenta legada opcional e não é requisito do produto.
 
-## Direção visual
-- Identidade ORION OS, visual sci-fi elegante e legível.
-- Fundo escuro com textura procedural discreta, profundidade, brilho e painéis.
-- Avatar provisório com sombreamento e iluminação; modelo 3D real será uma etapa separada.
-- Interface adaptável a diferentes resoluções.
-- Não exibir recursos como ativos quando ainda forem apenas planejados.
+## Direção de produto
 
-## Princípios
-- Software gratuito e de código aberto sempre que possível.
-- Sem Lovable, Base44 ou APIs pagas como dependência.
-- Agentes leves coordenados por um orquestrador; modelos grandes não serão presumidos compatíveis com hardware limitado.
-- Dados locais por padrão, permissões explícitas e ações destrutivas com confirmação.
-- Só declarar o sistema instalável após teste de boot real e procedimento de restauração validado.
+- **Multiplataforma:** celulares, tablets, computadores e dispositivos próprios compatíveis.
+- **IA local:** modelo executado no próprio hardware quando capacidade, sistema e runtime forem compatíveis.
+- **Fallback:** recursos locais leves continuam disponíveis em aparelhos sem capacidade para LLM.
+- **Casa inteligente:** preparar integração com Matter, Wi-Fi/Ethernet, Bluetooth LE, MQTT e Home Assistant, priorizando controle local e autorização explícita.
+- **Privacidade:** memória e configurações locais por padrão; integrações online opcionais.
+- **Custo:** priorizar software e modelos gratuitos/open-weight; APIs pagas nunca são dependência obrigatória.
+- **Segurança:** permissões mínimas, dispositivos autorizados e confirmação para ações sensíveis.
 
-## Desenvolvimento
-As ferramentas de desenvolvimento e compilação serão escolhidas conforme a arquitetura do sistema. O fluxo Expo existente é apenas protótipo e não representa a cadeia final de build do ORION OS.
+## Documentação
+
+- [Arquitetura multiplataforma, IA local e casa inteligente](docs/ULTRON_MULTIPLATFORM_ARCHITECTURE.md)
+- [Estado e plano de integração do cérebro generativo local](docs/ULTRON_GENERATIVE_BRAIN_SETUP.md)
+- [Ponte Ollama legada (opcional)](bridge/README.md)
+
+## Limitações e validação
+
+A arquitetura e a interface ainda estão em desenvolvimento. Não declarar APK pronto, inferência local, compatibilidade universal ou controle de dispositivos inteligentes antes de compilar e testar em aparelhos e acessórios reais. Nenhum build APK, instalação física ou teste de integração Matter foi realizado nesta revisão.
