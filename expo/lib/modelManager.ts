@@ -22,13 +22,13 @@ export type ModelManagerResult =
   | { ok: false; reason: string; models: LocalModelRecord[] };
 
 function isSafeLocalFileUri(uri: string): boolean {
-  if (!uri.startsWith("file:///") || uri.includes("\\\\") || /[?#\\u0000-\\u001f]/.test(uri)) return false;
+  if (!uri.startsWith("file:///") || uri.includes("\\") || /[?#\u0000-\u001f\u007f]/.test(uri)) return false;
   try {
     const decodedPath = decodeURIComponent(uri.slice("file://".length));
     return decodedPath.startsWith("/")
-      && !decodedPath.includes("\\\\")
-      && !decodedPath.split("/").some((segment) => segment === "." || segment === "..")
-      && !decodedPath.includes("\\u0000");
+      && !decodedPath.includes("\\")
+      && !/[\u0000-\u001f\u007f]/.test(decodedPath)
+      && !decodedPath.split("/").some((segment) => segment === "." || segment === "..");
   } catch {
     return false;
   }
