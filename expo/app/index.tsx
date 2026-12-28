@@ -116,14 +116,14 @@ export default function ULTRONScreen() {
 
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
   const [weatherMessage, setWeatherMessage] = useState("Configure sua cidade nas configurações.");
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let active = true;
-    let interval: ReturnType<typeof setInterval> | undefined;
     const loadWeather = async () => {
       const city = await AsyncStorage.getItem("ultron.weather.city.v1").catch(() => null);
       if (!active) return;
       if (!city?.trim()) {
         setWeatherMessage("Configure sua cidade nas configurações.");
+        setWeather(null);
         return;
       }
       try {
@@ -137,24 +137,9 @@ export default function ULTRONScreen() {
       }
     };
     void loadWeather();
-    interval = setInterval(() => { void loadWeather(); }, 30 * 60 * 1000);
-    return () => { active = false; if (interval) clearInterval(interval); };
-  }, []);
-  const announcementDone = useRef(false);
-
-  // Announce the local date and time once per screen session, respecting the voice setting.
-  useEffect(() => {
-    if (!preferencesLoaded || announcementDone.current) return;
-    announcementDone.current = true;
-    if (!preferences.voice) return;
-    const weekday = clock.toLocaleDateString("pt-BR", { weekday: "long" });
-    const date = clock.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
-    const time = clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    Voice.speak(`Olá! Eu sou o ULTRON. Hoje é ${weekday}, ${date}. Agora são ${time}.`, {
-      language: "pt-BR",
-      rate: 0.92,
-    });
-  }, [preferencesLoaded, preferences.voice, clock]);
+    const interval = setInterval(() => { void loadWeather(); }, 30 * 60 * 1000);
+    return () => { active = false; clearInterval(interval); };
+  }, []));
 
   const phaseRef = useRef<Phase>("idle");
   const heardRef = useRef("");
