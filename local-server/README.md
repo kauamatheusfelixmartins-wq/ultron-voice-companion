@@ -19,7 +19,7 @@ Linux/macOS:
 export ULTRON_TOKEN="gere-um-token-longo-e-aleatorio"
 export ULTRON_TLS_CERT_FILE="/caminho/privado/fullchain.pem"
 export ULTRON_TLS_KEY_FILE="/caminho/privado/privkey.pem"
-export ULTRON_MODEL="qwen3:4b"
+export OLLAMA_MODEL="qwen3:4b"
 node local-server/server.mjs
 ```
 
