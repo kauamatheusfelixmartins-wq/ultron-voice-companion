@@ -48,6 +48,7 @@ export default function SettingsScreen() {
   const [agents] = useState(() => listSpecialistAgents());
   const [runtimeStatus, setRuntimeStatus] = useState("Verificando runtime local…");
   const [hardwareStatus, setHardwareStatus] = useState("Lendo recursos do aparelho…");
+  const [hardwareUnknown, setHardwareUnknown] = useState(deviceProfile.unknown);
   const [smartHomeStatus, setSmartHomeStatus] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -58,6 +59,15 @@ export default function SettingsScreen() {
         return;
       }
       const assessment = assessLocalModel(facts);
+      setHardwareUnknown([
+        ...(facts.abi === null ? ["Arquitetura/ABI do processador"] : []),
+        ...(facts.totalMemoryMb === null ? ["RAM total"] : []),
+        ...(facts.availableMemoryMb === null ? ["RAM disponível no momento"] : []),
+        ...(facts.freeStorageMb === null ? ["Armazenamento livre"] : []),
+        "Modelo exato do processador e desempenho por núcleo",
+        "GPU e aceleração de IA disponíveis para o runtime",
+        "Temperatura e desempenho sustentado durante inferência",
+      ]);
       const ram = facts.totalMemoryMb === null ? "RAM total não identificada" : `${(facts.totalMemoryMb / 1024).toFixed(1)} GB RAM total`;
       const available = facts.availableMemoryMb === null ? "RAM livre não identificada" : `${(facts.availableMemoryMb / 1024).toFixed(1)} GB disponíveis agora`;
       const storage = facts.freeStorageMb === null ? "armazenamento livre não identificado" : `${(facts.freeStorageMb / 1024).toFixed(1)} GB livres`;
@@ -231,7 +241,7 @@ export default function SettingsScreen() {
             <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">Não recomendado neste momento. {deviceProfile.strongerWarning}</Text>
           </View>
           <Text className="mt-3 text-[12px] font-semibold text-foreground">O que o sistema ainda não consegue medir</Text>
-          {deviceProfile.unknown.map((item) => <Text key={item} className="mt-1 text-[12px] text-muted-foreground">• {item}</Text>)}
+          {hardwareUnknown.map((item) => <Text key={item} className="mt-1 text-[12px] text-muted-foreground">• {item}</Text>)}
           <Text className="mt-3 text-[11px] leading-4 text-muted-foreground">A análise usa informações que o sistema operacional disponibiliza. Ela não instala modelos nem altera o desempenho do aparelho. Celulares e tablets recebem a mesma avaliação; a interface se adapta ao tamanho da tela.</Text>
         </View>
 
