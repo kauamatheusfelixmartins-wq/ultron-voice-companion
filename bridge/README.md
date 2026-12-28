@@ -1,65 +1,23 @@
-# ULTRON PRO — ponte Ollama
+# ULTRON — ponte Ollama legada (opcional)
 
-Serviço Node.js 20+ que adapta o aplicativo ULTRON ao endpoint local do Ollama. Modelo padrão: `qwen3:0.6b`, uma opção mais leve para computadores com pouca memória. O serviço não hospeda o modelo e não substitui a instalação do Ollama.
+> **Não é a arquitetura principal do ULTRON.** O notebook não deve hospedar o modelo, a ponte, uma API ou qualquer serviço necessário ao uso diário do aplicativo.
 
-## Instalar o Ollama no Windows
+Este diretório é mantido temporariamente para preservar o adaptador experimental e seus testes. Ele conecta um app a um Ollama executado em outro host, portanto contradiz o requisito de IA independente no celular/tablet. Não configure esta ponte como etapa de instalação do ULTRON.
 
-1. Baixe e instale em https://ollama.com/download/windows.
-2. Abra o PowerShell e execute:
+## Uso restrito
 
-```powershell
-ollama pull qwen3:0.6b
-ollama run qwen3:0.6b
-```
+Somente para desenvolvimento/diagnóstico temporário em ambiente controlado. Se alguém optar por testar, deverá administrar o host, TLS, autenticação, firewall e exposição de rede por conta própria. Nunca exponha a porta 11434 diretamente à internet e nunca coloque tokens no repositório.
 
-3. Digite uma mensagem para confirmar que respondeu; use `/bye` para sair.
-4. Confira a instalação com `ollama list`.
+## Limitações conhecidas
 
-## Preparar a ponte
+- Exige um host externo ligado e acessível.
+- Não instala nem executa modelo no celular ou tablet.
+- Não funciona offline se o host/servidor não estiver disponível.
+- Não é necessário para o funcionamento local básico do app.
+- A tela principal/configurações do ULTRON não oferece mais essa conexão como caminho padrão.
 
-Instale Node.js 20 ou mais recente em https://nodejs.org/.
+## Caminho recomendado
 
-No PowerShell, entre na pasta `bridge` do repositório e configure as variáveis desta sessão:
+A IA generativa deve ser integrada dentro de cada dispositivo compatível por runtime nativo. Consulte [docs/ULTRON_MULTIPLATFORM_ARCHITECTURE.md](../docs/ULTRON_MULTIPLATFORM_ARCHITECTURE.md) e [docs/ULTRON_GENERATIVE_BRAIN_SETUP.md](../docs/ULTRON_GENERATIVE_BRAIN_SETUP.md).
 
-```powershell
-$env:ULTRON_BRIDGE_TOKEN = [guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()
-$env:OLLAMA_URL = "http://127.0.0.1:11434"
-$env:OLLAMA_MODEL = "qwen3:0.6b"
-$env:HOST = "127.0.0.1"
-$env:PORT = "8787"
-node server.mjs
-```
-
-Guarde o token gerado no PowerShell para inserir no app. Não o publique nem o envie em capturas de tela. Mantenha essa janela aberta enquanto usar a ponte.
-
-Em outro PowerShell, teste localmente:
-
-Como variáveis de ambiente são específicas de cada janela, copie o token impresso na primeira janela e use-o diretamente no comando abaixo:
-
-```powershell
-$headers = @{ Authorization = "Bearer COLE_AQUI_O_TOKEN" }
-$body = @{
-  model = "qwen3:0.6b"
-  messages = @(@{ role = "user"; content = "Responda apenas: ULTRON conectado." })
-} | ConvertTo-Json -Depth 5
-Invoke-RestMethod -Uri "http://127.0.0.1:8787/api/chat" -Method Post -Headers $headers -ContentType "application/json" -Body $body
-```
-
-A resposta deve conter `text` e `model`.
-
-## Conectar o celular
-
-O app exige HTTPS válido e token Bearer. O endereço local HTTP acima serve somente para testar a ponte no computador. Para conectar o celular, publique a porta 8787 por um proxy/túnel HTTPS confiável, com autenticação e limites de tráfego, e informe no ULTRON o endereço HTTPS resultante e o token. Nunca exponha a porta 11434 do Ollama à internet.
-
-## Segurança
-
-- A ponte escuta em `127.0.0.1` por padrão.
-- Exige token com pelo menos 32 caracteres.
-- Aceita somente o modelo configurado, limita o corpo e as mensagens, e aplica timeout de 90 segundos.
-- Não registra prompts nem tokens.
-- Configure TLS, firewall, allowlist CORS para builds web e rate limit no proxy antes de permitir acesso externo.
-- O token do aplicativo fica apenas na memória da sessão.
-
-## Limites
-
-A ponte depende do computador ligado e conectado enquanto o ULTRON usa o modelo remoto. Isso não instala um modelo dentro do celular nem oferece IA generativa offline. A instalação do Ollama e do modelo deve ser feita no Windows do usuário; não foi executada remotamente.
+Nenhum serviço foi iniciado e nenhum modelo foi instalado por esta documentação.
