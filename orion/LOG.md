@@ -322,3 +322,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Limitação importante: esta primeira versão não mede RAM disponível, CPU, GPU, espaço livre nem temperatura. Portanto, não calcula capacidade real de inferência nem escolhe um modelo LLM automaticamente. Não afirma que um tablet específico é compatível sem conhecer o modelo e suas especificações.
 - Não foram adicionadas dependências. Nenhum modelo foi baixado, nenhuma permissão nova foi solicitada e nenhuma configuração do aparelho foi alterada.
 - Validação: arquivos gravados no GitHub e commit confirmado; typecheck, lint, export web, build APK e testes em aparelho não foram executados nesta sessão. Compatibilidade em Android 7.1.2/API 25 e em tablets permanece por validar em build real.
+
+
+## 2026-12-28 — Primeira equipe de agentes no aplicativo ULTRON PRO
+
+- Criado `expo/lib/agentRouter.ts`: um roteador central classifica pedidos e seleciona Comandante, Analista, Planejador, Pesquisador, Memória ou Comunicador.
+- A tela principal identifica qual agente foi selecionado para a resposta.
+- Configurações agora lista a equipe, missão, capacidade e estado real de cada agente. Pesquisador e Memória aparecem como limitados porque pesquisa web e memória conversacional ainda não estão conectadas ao fluxo do cérebro.
+- O roteador não cria um LLM nem simula raciocínio generativo: a resposta continua usando `answerLocally`. Esta etapa implementa encaminhamento determinístico e transparente para preparar a arquitetura multiagente.
+- Nenhuma API paga, servidor externo, modelo ou dependência nova foi adicionada. O fluxo continua local-first.
+- Validação desta etapa: arquivos e commits conferidos pela API do GitHub. Typecheck, lint, testes, export web e APK não foram executados; não declarar build funcional até obter resultados reais.
