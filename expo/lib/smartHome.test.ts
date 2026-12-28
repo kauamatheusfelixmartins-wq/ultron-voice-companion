@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createUnavailableSmartHomeAdapter, validateSmartHomeCommand, type SmartHomeDevice } from "./smartHome";
 
-const device: SmartHomeDevice = {
+const lamp: SmartHomeDevice = {
   id: "lamp-1",
   name: "Lâmpada da sala",
   protocol: "matter",
@@ -9,17 +9,34 @@ const device: SmartHomeDevice = {
   authorized: true,
 };
 
-test("blocks sensitive actions until the user confirms", () => {
-  expect(validateSmartHomeCommand(device, {
-    deviceId: "lamp-1", capability: "power", value: false, risk: "sensitive", confirmedByUser: false,
+const lock: SmartHomeDevice = {
+  id: "lock-1",
+  name: "Fechadura da porta",
+  protocol: "matter",
+  capabilities: ["lock", "unlock"],
+  authorized: true,
+};
+
+test("requires confirmation for sensitive actions even when caller labels them normal", () => {
+  expect(validateSmartHomeCommand(lock, {
+    deviceId: "lock-1", capability: "unlock", value: true, risk: "normal", confirmedByUser: false,
   })).toContain("confirmação explícita");
+  expect(validateSmartHomeCommand(lock, {
+    deviceId: "lock-1", capability: "unlock", value: true, risk: "normal", confirmedByUser: true,
+  })).toBeNull();
+});
+
+test("allows a normal authorized lamp command without sensitive confirmation", () => {
+  expect(validateSmartHomeCommand(lamp, {
+    deviceId: "lamp-1", capability: "power", value: false, risk: "normal", confirmedByUser: false,
+  })).toBeNull();
 });
 
 test("blocks devices without explicit authorization and unknown capabilities", () => {
-  expect(validateSmartHomeCommand({ ...device, authorized: false }, {
+  expect(validateSmartHomeCommand({ ...lamp, authorized: false }, {
     deviceId: "lamp-1", capability: "power", value: false, risk: "normal", confirmedByUser: false,
   })).toContain("não foi autorizado");
-  expect(validateSmartHomeCommand(device, {
+  expect(validateSmartHomeCommand(lamp, {
     deviceId: "lamp-1", capability: "unlock", value: true, risk: "normal", confirmedByUser: false,
   })).toContain("não anuncia");
 });
