@@ -30,7 +30,7 @@ export function routeToAgent(request: string): AgentInfo {
   if (/\b(quanto|calcula|calcule|soma|vezes|dividido|por cento|raiz quadrada|multiplica)\b/.test(text)) return AGENTS[1]!;
   if (/\b(alarme|despertador|lembrete|me lembra|me avisa|agenda|planeja|organiza)\b/.test(text)) return AGENTS[2]!;
   if (/\b(pesquisa|pesquise|procura|procure|noticia|fontes|preco|quanto custa|compare)\b/.test(text)) return AGENTS[3]!;
-  if (/\b(lembra de mim|o que eu falei|minhas preferencias|minhas notas|minhas tarefas)\b/.test(text)) return AGENTS[4]!;
+  if (/\b(lembra de mim|o que eu falei|minhas preferencias|minhas notas|minhas tarefas|guarde|guarda|salve na memoria|lembre que|o que voce lembra|o que lembra|esqueca|apague da memoria)\b/.test(text)) return AGENTS[4]!;
   if (/\b(ola|oi|bom dia|boa tarde|boa noite|obrigado|obrigada|tchau|quem e voce)\b/.test(text)) return AGENTS[5]!;
   return AGENTS[0]!;
 }
