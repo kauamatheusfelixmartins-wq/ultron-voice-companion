@@ -13,7 +13,7 @@ const AGENTS: AgentInfo[] = [
   { id: "analyst", name: "Analista", mission: "Resolver cálculos e perguntas objetivas locais", capability: "Cálculos e respostas determinísticas", status: "active" },
   { id: "planner", name: "Planejador", mission: "Organizar alarmes, lembretes e próximos passos", capability: "Interpretação de comandos e planejamento simples", status: "active" },
   { id: "researcher", name: "Pesquisador", mission: "Localizar informações e comparar fontes", capability: "Pesquisa web ainda não conectada ao cérebro", status: "limited" },
-  { id: "memory", name: "Memória", mission: "Acessar informações salvas localmente", capability: "Preferências e dados locais existentes; memória conversacional ainda limitada", status: "limited" },
+  { id: "memory", name: "Memória", mission: "Acessar informações salvas localmente", capability: "Memória explícita persistida neste aparelho; sem gravação automática", status: "active" },
   { id: "communicator", name: "Comunicador", mission: "Formular e apresentar a resposta em português", capability: "Respostas locais e voz do sistema", status: "active" },
 ];
 
