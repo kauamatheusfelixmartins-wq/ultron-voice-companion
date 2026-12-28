@@ -11,3 +11,5 @@ android {
         versionName '0.1-preview'
     }
 }
+
+// Android 7.1.2 compatibility: API 25. Keep in sync with APK verification in CI.
