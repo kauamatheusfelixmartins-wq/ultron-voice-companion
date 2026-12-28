@@ -477,3 +477,16 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Documentada alternativa Arm AI Chat (`com.arm:ai-chat:0.1.0`, Apache-2.0/Maven Central) baseada em llama.cpp; o tutorial de app de exemplo solicita minSdk 33, por isso não foi escolhida como runtime universal do ULTRON que ainda declara minSdk 25.
 - Referências oficiais consultadas: Expo Modules API v1 (funções nativas via `expo-modules-core`), Expo SDK 58 e versões de SecureStore (pesquisa para possível integração segura futura), llama.cpp Android e Google Home Commissioning API para Matter.
 - Nenhuma dependência nova foi instalada, nenhum lockfile alterado, e nenhum serviço de casa inteligente foi conectado. O coletor Kotlin e o Gradle ainda não foram compilados; todos os testes seguem pendentes.
+
+
+## 2026-12-28 — Gerenciador inicial de modelos e plano de integrações reais
+
+- Criado `expo/lib/modelManager.ts`: cadastro/listagem/remoção de metadados de modelos GGUF locais em AsyncStorage, com validação do candidato, formato, URI file:// sem segmentos `..`, tamanho informado e URLs HTTPS de licença/origem.
+- Criado `expo/lib/modelManager.test.ts` com casos para cadastro, persistência, rejeição de URI remota/path traversal, exigência de licença/origem, remoção de metadados e bloqueio quando o modelo não existe no cadastro. Testes não executados.
+- Configurações agora lista nomes de modelos registrados e explica que isso ainda não importa, verifica, carrega nem executa pesos. Não mostra caminhos privados.
+- Documentadas decisões técnicas e pré-requisitos para llama.cpp Android, Google Home APIs/Matter, MQTT com TLS e Home Assistant REST/WebSocket.
+- Matter: documentação Google Home APIs pede Android 10+ e hub compatível; Thread também requer Thread Border Router. A integração não pode ser tratada como universal em Android API 25–29 nem como adaptador Matter independente.
+- MQTT: Eclipse Paho Android documenta MQTT 3.1/3.1.1/5.0 e TLS/SSL. Antes de uso real, implementar verificação de certificado/hostname, credenciais seguras, ACL, allowlist de tópicos e controle de reconexão.
+- Home Assistant: arquitetura futura exige token pessoal por instalação, armazenado em secure storage, URL validada e entidades explicitamente autorizadas; não foi criado conector sem armazenamento seguro disponível.
+- llama.cpp: documentação atual confirma Android NDK arm64-v8a com Android API 28 e fluxo GGUF no app privado. Próximo passo de implementação é trazer o código nativo como dependência versionada/submódulo com licença e build reproduzível; não foi copiado código externo nem criada biblioteca nativa incompleta nesta etapa.
+- Validação: commits e conteúdo foram confirmados pela API do GitHub. Nenhum teste, typecheck, Gradle, prebuild, APK ou teste físico foi executado. Nenhuma GitHub Action foi disparada.
