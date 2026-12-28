@@ -27,16 +27,16 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(24,32,24,24);
+        panel.setPadding(dp(20),dp(28),dp(20),dp(24));
         panel.setBackgroundColor(Color.rgb(8,18,32));
         scroll.setBackgroundColor(Color.rgb(8,18,32));
         scroll.addView(panel);
         TextView title = new TextView(this);
-        title.setText("ORION OS"); title.setTextSize(30); title.setTextColor(Color.CYAN);
+        title.setText("✦  ORION OS"); title.setTextSize(32); title.setTextColor(Color.rgb(96,220,255)); title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         panel.addView(title);
         TextView info = new TextView(this);
         info.setText("Assistente • prévia Android\nIA exige servidor remoto configurado. Voz usa o reconhecedor do Android.");
-        info.setTextColor(Color.WHITE); panel.addView(info);
+        info.setTextColor(Color.rgb(190,208,227)); info.setTextSize(15); info.setPadding(0,dp(8),0,dp(20)); panel.addView(info);
         endpoint = field(panel,"URL HTTPS da ponte (ex.: https://servidor/api/chat)");
         endpoint.setSingleLine(true);
         token = field(panel,"Token da ponte");
@@ -44,10 +44,10 @@ public class MainActivity extends Activity {
         token.setInputType(129);
         token.setSaveEnabled(false);
         message = field(panel,"Digite sua mensagem");
-        send = new Button(this); send.setText("Enviar"); panel.addView(send);
-        mic = new Button(this); mic.setText("Falar por toque"); panel.addView(mic);
+        send = new Button(this); send.setText("Enviar mensagem"); styleButton(send); panel.addView(send);
+        mic = new Button(this); mic.setText("Falar com ORION"); styleButton(mic); panel.addView(mic);
         status = new TextView(this); status.setTextColor(Color.WHITE);
-        status.setText("Pronto. Sem servidor conectado."); panel.addView(status);
+        status.setText("Pronto. Sem servidor conectado."); status.setPadding(dp(14),dp(14),dp(14),dp(14)); status.setBackground(round(Color.rgb(20,38,57))); panel.addView(status);
         send.setOnClickListener(v -> submit());
         mic.setOnClickListener(v -> {
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -58,9 +58,19 @@ public class MainActivity extends Activity {
         });
         setContentView(scroll);
     }
+    private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
+    private android.graphics.drawable.GradientDrawable round(int color) {
+        android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();
+        d.setColor(color); d.setCornerRadius(dp(14)); return d;
+    }
+    private void styleButton(Button b) {
+        b.setAllCaps(false); b.setTextColor(Color.WHITE); b.setBackground(round(Color.rgb(24,91,128)));
+        b.setMinHeight(dp(48));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,dp(6),0,dp(6)); b.setLayoutParams(p);
+    }
     private EditText field(LinearLayout panel,String hint) {
         EditText e = new EditText(this); e.setHint(hint);
-        e.setTextColor(Color.WHITE); e.setHintTextColor(Color.LTGRAY);
+        e.setTextColor(Color.WHITE); e.setHintTextColor(Color.rgb(165,185,205)); e.setBackground(round(Color.rgb(20,38,57))); e.setPadding(dp(14),dp(12),dp(14),dp(12));
         panel.addView(e); return e;
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
