@@ -379,3 +379,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Ajustada a prioridade do roteador: pedidos de pesquisa e comparação, inclusive perguntas como “quanto custa...”, são encaminhados ao Pesquisador antes da regra genérica de cálculos. Cálculos matemáticos continuam no Analista.
 - Criados testes Bun para comandos e normalização da memória (`localMemory.test.ts`) e para prioridade/identificação de agentes (`agentRouter.test.ts`).
 - Validação: alterações e arquivos conferidos pelo GitHub; os testes foram escritos, mas não executados. Typecheck, lint, build, APK e validação em aparelho continuam pendentes.
+
+
+## 2026-12-28 — Conexão opcional do cérebro generativo
+
+- Revalidei a branch `feat/ultron-settings-foundation` no HEAD `83fe49c6549bbf48a42528ba874e8670d5a83506` antes das alterações e reli o cliente `onlineBrain.ts`, a sessão em memória, as telas e os contratos existentes.
+- Conectei o cliente generativo já existente ao fluxo principal apenas para conversa geral, cálculos e comunicação. Os comandos de memória, lembretes e pesquisa continuam passando pelos seus agentes especializados.
+- Adicionei em Configurações uma conexão explicitamente opcional com uma ponte HTTPS compatível com `/api/chat` e autenticação Bearer. O endpoint pode ser lembrado localmente; o token fica somente na memória da sessão, é apagado do campo após conectar e precisa ser informado novamente após reiniciar.
+- O modo local continua sendo o padrão e o fallback quando a ponte falha. Não foi adicionada API paga, chave embutida, dependência ou serviço hospedado. O servidor HTTPS e o modelo Ollama precisam ser providenciados e administrados pelo usuário.
+- Limite: a conexão não foi testada contra um servidor real. O cliente envia apenas a mensagem atual, sem histórico de conversas nem memórias locais nesta primeira integração.
+- Validação: revisão estática dos arquivos e commits via API GitHub. Testes, typecheck, lint, export, build APK e teste físico não foram executados.
