@@ -22,6 +22,7 @@ test("routes smart home requests to the limited home specialist", () => {
   expect(routeToAgent("ULTRON, apague a luz da sala").id).toBe("home");
   expect(routeToAgent("ligue a tomada inteligente").id).toBe("home");
   expect(routeToAgent("quero conectar Matter").id).toBe("home");
+  expect(routeToAgent("abra o portão").id).toBe("home");
 });
 
 test("marks smart home as limited until real protocol adapters exist", async () => {
