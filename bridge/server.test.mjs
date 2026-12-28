@@ -20,7 +20,7 @@ test("bridge rejects unauthorized requests and adapts Ollama responses", async (
     let body = "";
     for await (const chunk of request) body += chunk;
     const parsed = JSON.parse(body);
-    assert.equal(parsed.model, "qwen3:4b");
+    assert.equal(parsed.model, "qwen3:0.6b");
     assert.equal(parsed.stream, false);
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify({ message: { content: " ULTRON conectado. " } }));
@@ -31,7 +31,7 @@ test("bridge rejects unauthorized requests and adapts Ollama responses", async (
   const child = spawn(process.execPath, ["server.mjs"], {
     cwd: new URL(".", import.meta.url),
     env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ULTRON_BRIDGE_TOKEN: token,
-      OLLAMA_URL: `http://127.0.0.1:${upstreamPort}`, OLLAMA_MODEL: "qwen3:4b" },
+      OLLAMA_URL: `http://127.0.0.1:${upstreamPort}`, OLLAMA_MODEL: "qwen3:0.6b" },
     stdio: "ignore",
   });
   t.after(() => { child.kill(); upstream.close(); });
@@ -50,8 +50,8 @@ test("bridge rejects unauthorized requests and adapts Ollama responses", async (
 
   const accepted = await fetch(`http://127.0.0.1:${port}/api/chat`, {
     method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ model: "qwen3:4b", messages: [{ role: "user", content: "hello" }] }),
+    body: JSON.stringify({ model: "qwen3:0.6b", messages: [{ role: "user", content: "hello" }] }),
   });
   assert.equal(accepted.status, 200);
-  assert.deepEqual(await accepted.json(), { text: "ULTRON conectado.", model: "qwen3:4b" });
+  assert.deepEqual(await accepted.json(), { text: "ULTRON conectado.", model: "qwen3:0.6b" });
 });
