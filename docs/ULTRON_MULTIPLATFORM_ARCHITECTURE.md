@@ -31,7 +31,7 @@ Cada plataforma terá um adaptador de runtime próprio, escolhido após validar 
 
 ### Compatibilidade Expo do módulo nativo
 
-O app atualmente usa Expo SDK 58.1.4 e React Native 0.88.2. O tutorial oficial consultado para Expo Modules API 2.0 informa requisito SDK 59 ou posterior. Portanto, não copiar diretamente o tutorial/API 2.0 neste projeto sem planejar e validar uma atualização do SDK; a implementação Android deve usar uma integração comprovadamente compatível com SDK 58 ou atualizar o SDK em mudança separada, com testes. Nenhuma atualização de SDK foi feita nesta etapa.
+O app atualmente usa Expo SDK 58.1.4 e React Native 0.88.2. O módulo de hardware foi escrito com a API v1/ModuleDefinition (`expo-modules-core`), que é a linha compatível com módulos locais em SDK 56–58. A API 2.0 usa outra DSL e requer SDK 59 ou posterior; não foi usada nem houve atualização de SDK.
 
 ### Contrato de runtime
 
@@ -84,6 +84,7 @@ Ainda não estão implementados: runtime LLM nativo, gerenciador/baixador de mod
 ## Referências técnicas
 
 - llama.cpp Android: https://github.com/ggml-org/llama.cpp/blob/master/docs/android.md
+- Arm AI Chat (alternativa de runtime Android baseada em llama.cpp, Apache-2.0, publicada como `com.arm:ai-chat:0.1.0` no Maven Central): https://github.com/arm/ai-chat — o tutorial de app de exemplo pede minSdk 33, então não foi escolhida como runtime universal para o minSdk 25 do ULTRON.
 - llama.cpp build / Android NDK: https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md
 - Expo config plugins: https://docs.expo.dev/config-plugins/introduction/
 - Expo native module + config plugin: https://docs.expo.dev/modules/config-plugin-and-native-module-tutorial/
