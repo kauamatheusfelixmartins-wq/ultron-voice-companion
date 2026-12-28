@@ -32,6 +32,16 @@ export interface SmartHomeAdapter {
   execute(command: SmartHomeCommand): Promise<void>;
 }
 
+function normalizeSecurityText(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/** Derive risk from the device and requested capability; never trust caller-supplied risk. */
+export function isSensitiveSmartHomeAction(device: SmartHomeDevice, capability: string): boolean {
+  const context = normalizeSecurityText([device.name, ...device.capabilities, capability].join(" "));
+  return /\b(lock|unlock|door|gate|garage|alarm|security|fechadura|tranca|destrancar|portao|garagem|alarme|seguranca)\b/.test(context);
+}
+
 export function validateSmartHomeCommand(
   device: SmartHomeDevice | undefined,
   command: SmartHomeCommand,
@@ -40,7 +50,7 @@ export function validateSmartHomeCommand(
   if (!device.authorized) return "Dispositivo ainda não foi autorizado pelo usuário.";
   if (device.id !== command.deviceId) return "O comando não corresponde ao dispositivo selecionado.";
   if (!device.capabilities.includes(command.capability)) return "Este dispositivo não anuncia essa capacidade.";
-  if (command.risk === "sensitive" && !command.confirmedByUser) {
+  if (isSensitiveSmartHomeAction(device, command.capability) && !command.confirmedByUser) {
     return "Esta ação exige confirmação explícita do usuário.";
   }
   return null;
