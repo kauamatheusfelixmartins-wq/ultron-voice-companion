@@ -490,3 +490,14 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Home Assistant: arquitetura futura exige token pessoal por instalação, armazenado em secure storage, URL validada e entidades explicitamente autorizadas; não foi criado conector sem armazenamento seguro disponível.
 - llama.cpp: documentação atual confirma Android NDK arm64-v8a com Android API 28 e fluxo GGUF no app privado. Próximo passo de implementação é trazer o código nativo como dependência versionada/submódulo com licença e build reproduzível; não foi copiado código externo nem criada biblioteca nativa incompleta nesta etapa.
 - Validação: commits e conteúdo foram confirmados pela API do GitHub. Nenhum teste, typecheck, Gradle, prebuild, APK ou teste físico foi executado. Nenhuma GitHub Action foi disparada.
+
+
+## 2026-12-28 — Validação reforçada dos caminhos de modelos
+
+- Revalidado o HEAD da branch antes das alterações: `378679cd8d4c6736f9ab4406d76ee4b88ad79f1c`.
+- Endurecida a validação de URI do gerenciador: agora exige caminho absoluto `file:///`, rejeita host remoto, query/fragmento, caracteres de controle, barras invertidas e segmentos `.`/`..`, inclusive quando codificados na URI.
+- Cadastro agora rejeita identificador/nome vazios e tamanho não finito; leitura do armazenamento também descarta registros com campos inválidos ou tamanho/data não finitos.
+- Adicionados casos de teste para traversal codificado, host remoto, query string e metadados inválidos.
+- Commits de implementação e testes: `0c5efbb86067e4be9eaeee49ceffac45fc427016` e `ab86eda7e0e228b8347d1fa07c5a7583ef9daa00`.
+- A integração llama.cpp, importação real de arquivos e runtime continuam pendentes; o gerenciador segue sendo somente metadados.
+- Validação: arquivos gravados via GitHub Contents API e conteúdo consultado. Não executei Bun tests, typecheck, lint, Gradle, prebuild, APK ou teste físico. Nenhuma GitHub Action foi disparada.
