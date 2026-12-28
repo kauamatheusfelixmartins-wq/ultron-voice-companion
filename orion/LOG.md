@@ -264,3 +264,15 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Commits: `4a2f47c9dcd6a1b3943cc65afe80757eeac2ce39` (prompt), `d07f88156d8f009972dd53a618168e078a527d15` (teste).
 - A documentação oficial do Expo SDK 58 confirma `expo-secure-store ~58.0.4` e suporte do SDK a Android 7+. A dependência ainda não foi adicionada porque o lockfile Bun precisa ser regenerado junto com o manifesto.
 - Validação: alterações registradas no branch. Testes não executados; cérebro online ainda não integrado à interface; APK não gerado nem validado.
+
+
+## 2026-12-28 — Primeira integração do cérebro online na conversa
+
+- Criei `expo/lib/onlineBrainSession.ts` para manter a configuração ativa somente em memória; o token não é gravado no AsyncStorage.
+- Adicionei em `expo/app/settings.tsx` campos para endereço HTTPS e token, conexão/desconexão e estado visível. O endereço (não secreto) pode ser lembrado no AsyncStorage; o token é apagado do campo após conectar e precisa ser informado novamente após reiniciar o app.
+- Integrei `expo/app/index.tsx` com `askOnlineBrain`: quando configurado, envia o histórico recente ao servidor; em falha, responde pelo cérebro local e informa que houve fallback.
+- Mantive HTTPS obrigatório e o modelo padrão `qwen3:4b`.
+- Corrigi o import de `TextInput` usado na nova configuração.
+- Referência de compatibilidade: documentação oficial Expo SecureStore recomenda `~58.0.4`; SDK 58 suporta Android 7+. A dependência SecureStore ainda não foi adicionada porque não foi possível regenerar o lockfile Bun neste ambiente.
+- Commits: `2e3828402c1d0173c3976832649200dc4f6a722f` (sessão em memória), `7fc3e8474f2255baf395c4ce8d51b18794c5f84d` (configuração), `68d83c4c3270091cd7e899aca630cf3893c07a31` (integração), `7725760671b4a4d933f49ed9450ef2647e9cef53` (import).
+- Limitações: o token não persiste após reiniciar; não há teste executado, typecheck, build, APK ou teste real contra servidor. A integração é registrada no código, mas ainda não está validada em execução.
