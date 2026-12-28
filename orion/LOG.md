@@ -415,3 +415,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Corrigido o guia de geração do segredo após revisão do Markdown.
 - Limites: nenhum Ollama foi instalado ou iniciado; nenhum host HTTPS, DNS, certificado ou token real foi provisionado. A ponte ainda precisa ser instalada no computador/servidor do usuário e publicada atrás de proxy TLS. O celular não executa Qwen3:4b localmente nesta implementação.
 - Validação: arquivos e commits conferidos pela API do GitHub. Os testes Node, typecheck, lint, export web e build APK não foram executados. Não disparei GitHub Actions para evitar consumo adicional de minutos/créditos. Nenhum APK foi gerado.
+
+
+## 2026-12-28 — Instalação Windows e modelo leve
+
+- Ajustado o modelo padrão da ponte e da tela de conexão para `qwen3:0.6b`, em vez de `qwen3:4b`, para reduzir a exigência de memória na máquina de configuração.
+- Atualizados `bridge/server.mjs`, `bridge/.env.example`, `bridge/server.test.mjs`, `expo/app/settings.tsx` e `expo/lib/onlineBrain.ts` para usar o mesmo identificador de modelo.
+- Reescritos `bridge/README.md` e `docs/ULTRON_GENERATIVE_BRAIN_SETUP.md` com passos Windows/PowerShell para instalar Ollama, baixar o modelo, conversar com ele, validar a API e iniciar/testar a ponte.
+- O teste do app continua exigindo HTTPS válido; o endpoint HTTP local é apenas para validar Ollama/ponte no computador. Não expor a porta 11434.
+- Limite operacional: não tenho acesso remoto ao Windows do usuário; portanto Ollama/Node/modelo não foram instalados no PC. Nenhum túnel HTTPS foi provisionado, nenhum aparelho foi conectado e nenhum APK foi gerado.
+- Validação: arquivos e commits conferidos via GitHub API. Testes Node, typecheck, lint e build não executados. Não foi disparado GitHub Actions.
