@@ -405,3 +405,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - O guia esclarece que o endpoint padrão HTTP do Ollama não atende diretamente ao contrato do app sem um adaptador, que o endpoint pode ser salvo mas o token é apenas de sessão, e que o modo local não equivale a um LLM offline.
 - Documenta limites atuais: modelo remoto opcional, sem histórico/memórias enviados, sem APK validado e sem teste em aparelho.
 - Validação: conteúdo e commit conferidos pela API GitHub. Nenhum servidor Ollama real foi conectado; testes automatizados, typecheck, lint e build não foram executados.
+
+
+## 2026-12-28 — Ponte Ollama segura para o cérebro generativo
+
+- Criado `bridge/server.mjs`, serviço Node.js 20+ que adapta o contrato `POST /api/chat` do aplicativo à API `/api/chat` do Ollama, com resposta `{ text, model }`.
+- Segurança implementada no adaptador: token Bearer obrigatório com comparação de tempo constante, segredo mínimo de 32 caracteres, modelo permitido por configuração, limite de corpo e mensagens, timeout de 90 segundos, CORS por allowlist opcional, sem registrar prompts ou credenciais e bind em loopback por padrão.
+- Criados `bridge/.env.example`, `bridge/README.md` com instruções de instalação/HTTPS/teste e `bridge/server.test.mjs` com teste de autenticação e adaptação da resposta.
+- Corrigido o guia de geração do segredo após revisão do Markdown.
+- Limites: nenhum Ollama foi instalado ou iniciado; nenhum host HTTPS, DNS, certificado ou token real foi provisionado. A ponte ainda precisa ser instalada no computador/servidor do usuário e publicada atrás de proxy TLS. O celular não executa Qwen3:4b localmente nesta implementação.
+- Validação: arquivos e commits conferidos pela API do GitHub. Os testes Node, typecheck, lint, export web e build APK não foram executados. Não disparei GitHub Actions para evitar consumo adicional de minutos/créditos. Nenhum APK foi gerado.
