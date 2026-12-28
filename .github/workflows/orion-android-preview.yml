@@ -18,19 +18,41 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Record build toolchain
+        run: |
+          mkdir -p diagnostics
+          java -version 2>&1 | tee diagnostics/java-version.txt
+          gradle --version 2>&1 | tee diagnostics/gradle-version.txt
+          sdkmanager --version 2>&1 | tee diagnostics/sdkmanager-version.txt
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Build preview
+      - name: Build preview with diagnostics
         working-directory: os/android-preview
-        run: gradle assembleDebug
-      - name: Verify APK signature and manifest
         run: |
+          gradle --no-daemon --stacktrace --info assembleDebug 2>&1 | tee "$GITHUB_WORKSPACE/diagnostics/gradle-build.log"
+      - name: Verify APK signature, package and minimum SDK
+        run: |
+          set -euo pipefail
           APK=os/android-preview/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -n 12
-          sha256sum "$APK"
-      - uses: actions/upload-artifact@v4
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee diagnostics/apk-badging.txt
+          grep -F "package: name='org.orionos.preview'" diagnostics/apk-badging.txt
+          grep -F "sdkVersion:'25'" diagnostics/apk-badging.txt
+          sha256sum "$APK" | tee diagnostics/apk-sha256.txt
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
         with:
           name: ORION-Android-preview
           path: os/android-preview/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ORION-Android-build-diagnostics
+          path: diagnostics/
+          if-no-files-found: warn
