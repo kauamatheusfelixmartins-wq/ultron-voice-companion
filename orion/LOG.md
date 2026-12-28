@@ -182,3 +182,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - O token de autenticação não é salvo; continua apenas no campo em memória durante o uso.
 - Verificação por leitura do código: leitura e gravação da chave `bridge_url` presentes; nenhuma gravação do token adicionada. Não houve compilação Gradle, geração/validação de APK ou teste no LG K11+.
 - Sem instalação física, merge ou alteração no dispositivo.
+
+
+## 2026-12-28 — Entrada por teclado e validação do endereço HTTPS
+
+- Commit de implementação: `d3ce8fd0fafe677f2895ef17951f8c3f470b6f8d`.
+- O campo de mensagem aceita texto em várias linhas e permite enviar pelo botão de ação do teclado quando o IME disponibiliza `IME_ACTION_SEND`.
+- A URL da ponte é validada antes da requisição: exige esquema HTTPS, host presente e rejeita credenciais embutidas no endereço. Mensagens de erro distinguem token ausente de URL inválida.
+- Verificação por leitura do código: listener de ação do teclado e validação com `URL`/protocolo/host/userInfo presentes. Compilação Gradle, testes de interface, APK e execução no LG K11+ não foram validados.
+- Sem instalação física, merge ou alteração no dispositivo.
