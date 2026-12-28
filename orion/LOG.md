@@ -501,3 +501,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Commits de implementação e testes: `0c5efbb86067e4be9eaeee49ceffac45fc427016` e `ab86eda7e0e228b8347d1fa07c5a7583ef9daa00`.
 - A integração llama.cpp, importação real de arquivos e runtime continuam pendentes; o gerenciador segue sendo somente metadados.
 - Validação: arquivos gravados via GitHub Contents API e conteúdo consultado. Não executei Bun tests, typecheck, lint, Gradle, prebuild, APK ou teste físico. Nenhuma GitHub Action foi disparada.
+
+
+## 2026-12-28 — Correções de roteamento, validação e CI
+
+- Corrigida a expressão regular do roteador Casa Inteligente: agora usa limites de palavra reais para reconhecer pedidos como luz, tomada, portão e Matter.
+- Corrigida a validação de URI de modelos locais: rejeita barras invertidas simples, controles ASCII, query/fragmento, traversal literal/codificado e sequências percent-encoding inválidas.
+- Endurecida a validação Smart Home: o risco sensível é derivado do nome/contexto do dispositivo e da capacidade solicitada, sem confiar no campo de risco informado pelo chamador; fechaduras, portões, garagens e alarmes exigem confirmação explícita.
+- Acrescentados testes para roteamento de portão, URI com controles/escape inválido e tentativa de executar desbloqueio rotulado incorretamente como ação normal.
+- Incluído script `test` e execução dos testes Bun no workflow; a instalação CI passa a usar o lockfile Bun com `--frozen-lockfile`, em vez de ignorá-lo com `npm install`.
+- Validação desta atualização: conteúdo enviado e conferido via GitHub API. Não executei Bun tests, typecheck, lint, export web, Gradle, prebuild ou APK. Não disparei Actions; a conta havia reportado bloqueio de billing/spending limit. Adaptadores Matter/MQTT/Home Assistant e runtime LLM continuam indisponíveis e não são declarados prontos.
