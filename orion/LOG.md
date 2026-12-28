@@ -141,3 +141,9 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Commit da configuração: `b84217f06aa1190cdb75846bb383a5390e2e241c`.
 - Ainda não comprovado: compatibilidade de todas as dependências com API 25, compilação APK, instalação no LG K11+ e atualização sobre uma instalação anterior. O build anterior não disponibilizou logs nem artefato; nenhuma causa foi presumida.
 - Nenhuma alteração no aparelho, nenhum merge e nenhuma instalação foram realizados.
+
+
+## Android preview — verificação
+- Branch: feat/ultron-settings-foundation. Gradle declara minSdk 25 (Android 7.1); não comprova instalação no aparelho.
+- Workflow atualizado para permitir disparo manual e ajustar a etapa de licenças. Commit a2906f59e3b5f6b2105dc8f3191dc142dbd6fd24.
+- Consulta de runs push desse commit não retornou execução. APK ainda não verificado; sem instalação física ou merge.
