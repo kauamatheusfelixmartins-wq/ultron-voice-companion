@@ -31,6 +31,10 @@ test("rejects non-local and path traversal URIs, including encoded traversal", a
     "file:///data/files/%2e%2e/model.gguf",
     "file://remote-host/data/model.gguf",
     "file:///data/model.gguf?download=1",
+    "file:///data/files/%00model.gguf",
+    "file:///data/files/%2f..%2fmodel.gguf",
+    "file:///data\\\\model.gguf",
+    "file:///data/files/%ZZ.gguf",
   ]) {
     const result = await registerLocalModel({ ...model, fileUri });
     expect(result.ok).toBe(false);
