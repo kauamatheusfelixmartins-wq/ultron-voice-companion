@@ -56,7 +56,8 @@ export async function listRegisteredModels(): Promise<LocalModelRecord[]> {
 }
 
 /**
- * Registers metadata for a model file already imported into app-private storage.
+ * Registers metadata for a local model file. The caller must place it in
+ * app-private storage before registration. This function does not verify that.
  * It does not copy, download, inspect, load, or execute model weights.
  */
 export async function registerLocalModel(input: Omit<LocalModelRecord, "registeredAt" | "state">): Promise<ModelManagerResult> {
@@ -84,15 +85,13 @@ export async function forgetRegisteredModel(id: string): Promise<LocalModelRecor
 export async function assessRegisteredModel(
   modelId: string,
   hardware: DeviceHardwareFacts,
-): Promise<{ record: LocalModelRecord | null; eligibleToLoad: boolean; reasons: string[] }> {
+): Promise<{ record: LocalModelRecord | null; hardwareEligible: boolean; reasons: string[] }> {
   const record = (await listRegisteredModels()).find((item) => item.id === modelId) ?? null;
-  if (!record) return { record: null, eligibleToLoad: false, reasons: ["Modelo não está registrado neste aparelho."] };
+  if (!record) return { record: null, hardwareEligible: false, reasons: ["Modelo não está registrado neste aparelho."] };
   const assessment = assessLocalModel(hardware);
   const candidate = MODEL_CANDIDATES.find((item) => item.id === record.candidateId);
   const reasons = [...assessment.reasons];
   if (!candidate) reasons.push("Candidato não encontrado no catálogo.");
-  if (candidate && record.fileSizeMb > hardware.freeStorageMb! && hardware.freeStorageMb !== null) {
-    reasons.push("O espaço livre atual é menor que o tamanho informado do arquivo.");
-  }
-  return { record, eligibleToLoad: assessment.eligibleToAttempt && Boolean(candidate) && reasons.length === 1, reasons };
+  if (assessment.eligibleToAttempt) reasons.push("Hardware atende à triagem inicial; arquivo e runtime ainda precisam de validação antes de carregar.");
+  return { record, hardwareEligible: assessment.eligibleToAttempt && Boolean(candidate), reasons };
 }
