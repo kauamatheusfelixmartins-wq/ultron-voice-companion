@@ -47,5 +47,5 @@ test("does not mark a model loadable when no model record exists", async () => {
     platform: "android", androidApi: 34, abi: "arm64-v8a",
     totalMemoryMb: 6144, availableMemoryMb: 3072, freeStorageMb: 4096,
   });
-  expect(result.eligibleToLoad).toBe(false);
+  expect(result.hardwareEligible).toBe(false);
 });
