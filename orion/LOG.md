@@ -309,3 +309,14 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Limite importante: `answerLocally` é um conjunto de comandos e respostas por regras, não um modelo generativo offline. Não há LLM local nativo integrado nesta revisão.
 - Validação nesta sessão: conferência estrutural dos arquivos e das substituições antes do commit via API GitHub. Não foi possível executar TypeScript, lint, testes, export Expo ou build APK neste ambiente. Nenhuma instalação física ou execução no LG K11+ foi feita.
 - Próxima validação necessária: executar typecheck/lint/testes e então retomar a investigação do build Android; não declarar APK pronto até obter artefato e inspecionar assinatura e minSdk.
+
+
+## 2026-12-28 — Perfil adaptativo de dispositivo
+
+- Branch: `feat/ultron-settings-foundation`. Revisão anterior à implementação: `c5f2a15aeb92e7534172a5cf24a33c283c292107`.
+- Adicionado `expo/lib/deviceProfile.ts`: identifica plataforma, versão do sistema, modelo quando exposto pelo sistema, dimensões da tela e classifica o formato como celular, tablet ou navegador/computador.
+- A tela Configurações agora apresenta a recomendação de uso, os grupos de recursos indicados e uma opção mais forte marcada explicitamente como não recomendada quando faltam dados.
+- O perfil é conservador: Android API 25–27 recebe recomendação básica; Android 11/API 30 ou superior pode avaliar agentes leves e só considerar modelo local pequeno após confirmar memória e armazenamento. Tablet e celular usam a mesma análise de capacidade; a interface identifica o formato pela menor dimensão da tela em dp.
+- Limitação importante: esta primeira versão não mede RAM disponível, CPU, GPU, espaço livre nem temperatura. Portanto, não calcula capacidade real de inferência nem escolhe um modelo LLM automaticamente. Não afirma que um tablet específico é compatível sem conhecer o modelo e suas especificações.
+- Não foram adicionadas dependências. Nenhum modelo foi baixado, nenhuma permissão nova foi solicitada e nenhuma configuração do aparelho foi alterada.
+- Validação: arquivos gravados no GitHub e commit confirmado; typecheck, lint, export web, build APK e testes em aparelho não foram executados nesta sessão. Compatibilidade em Android 7.1.2/API 25 e em tablets permanece por validar em build real.
