@@ -1,14 +1,15 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as Voice from "expo-speech";
 import * as Haptics from "expo-haptics";
+import * as Notifications from "expo-notifications";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Easing, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Animated, Easing, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 
-import { answerLocally } from "@/lib/brain";
+import { answerLocally, clearedReply, dueText, listReply, parseCommand, type Reminder } from "@/lib/brain";
 import { routeToAgent } from "@/lib/agentRouter";
 import { getCurrentWeather, type WeatherSnapshot } from "@/lib/weather";
 import { Speech, useSpeechRecognitionEvent } from "@/lib/speech";
@@ -18,6 +19,8 @@ type Phase = "idle" | "listening" | "thinking" | "speaking";
 
 const KEEP_AWAKE_TAG = "ultron";
 const PREFERENCES_KEY = "ultron.preferences.v1";
+const REMINDERS_KEY = "ultron.reminders.v1";
+type StoredReminder = Reminder & { notificationId?: string };
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const DEFAULT_PREFERENCES: Preferences = { voice: true, haptics: true, keepAwake: true, wakeWord: false };
 const STATUS: Record<Phase, string> = {
@@ -167,8 +170,65 @@ export default function ULTRONScreen() {
       // O núcleo padrão responde no próprio aparelho; não depende de servidor, token ou internet.
       const agent = routeToAgent(text);
       setActiveAgent(agent.name);
-      const answer = answerLocally(text);
-      setNotice("");
+      let answer = answerLocally(text);
+      if (agent.id === "planner") {
+        const command = parseCommand(text);
+        if (command?.type === "unclear") {
+          answer = command.reply;
+        } else if (command?.type === "list") {
+          const raw = await AsyncStorage.getItem(REMINDERS_KEY).catch(() => null);
+          let reminders: StoredReminder[] = [];
+          try { reminders = raw ? JSON.parse(raw) as StoredReminder[] : []; } catch { reminders = []; }
+          answer = listReply(reminders);
+        } else if (command?.type === "clear") {
+          const raw = await AsyncStorage.getItem(REMINDERS_KEY).catch(() => null);
+          let reminders: StoredReminder[] = [];
+          try { reminders = raw ? JSON.parse(raw) as StoredReminder[] : []; } catch { reminders = []; }
+          if (Platform.OS !== "web") {
+            await Promise.all(reminders.map((item) => item.notificationId
+              ? Notifications.cancelScheduledNotificationAsync(item.notificationId).catch(() => {})
+              : Promise.resolve()));
+          }
+          await AsyncStorage.setItem(REMINDERS_KEY, "[]");
+          answer = clearedReply(reminders.length);
+        } else if (command?.type === "create") {
+          const raw = await AsyncStorage.getItem(REMINDERS_KEY).catch(() => null);
+          let reminders: StoredReminder[] = [];
+          try { reminders = raw ? JSON.parse(raw) as StoredReminder[] : []; } catch { reminders = []; }
+          const reminder: StoredReminder = {
+            id: `reminder-${Date.now()}`,
+            kind: command.kind,
+            label: command.label,
+            at: command.at.getTime(),
+          };
+          if (Platform.OS !== "web" && command.at.getTime() > Date.now()) {
+            try {
+              let permission = await Notifications.getPermissionsAsync();
+              if (!permission.granted) permission = await Notifications.requestPermissionsAsync();
+              if (permission.granted) {
+                if (Platform.OS === "android") {
+                  await Notifications.setNotificationChannelAsync("ultron-reminders", {
+                    name: "Alarmes e lembretes do ULTRON",
+                    importance: Notifications.AndroidImportance.HIGH,
+                  });
+                }
+                reminder.notificationId = await Notifications.scheduleNotificationAsync({
+                  content: { title: reminder.kind === "alarm" ? "Alarme do ULTRON" : "Lembrete do ULTRON", body: reminder.label || dueText(reminder) },
+                  trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: command.at, ...(Platform.OS === "android" ? { channelId: "ultron-reminders" } : {}) },
+                });
+              }
+            } catch {
+              setNotice("O lembrete foi salvo, mas não consegui agendar a notificação neste aparelho.");
+            }
+          }
+          reminders.push(reminder);
+          await AsyncStorage.setItem(REMINDERS_KEY, JSON.stringify(reminders));
+          answer = command.reply;
+          if (Platform.OS === "web") setNotice("Lembrete salvo neste navegador; notificações agendadas não estão disponíveis nesta versão.");
+          else if (!reminder.notificationId) setNotice("Lembrete salvo. Permita notificações para receber o aviso no horário.");
+        }
+      }
+      setNotice((current) => current);
       setReply(answer);
       setPhase("speaking");
       const done = () => {
