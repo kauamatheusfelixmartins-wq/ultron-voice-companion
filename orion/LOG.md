@@ -296,3 +296,5 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Não foi implementado login Google: o repositório não contém fluxo OAuth nem Client ID OAuth configurado. Não inventei credenciais nem apresentei uma tela falsa como autenticação real. Para habilitar o login real, ainda será necessário criar/configurar o OAuth Client ID no Google Cloud e definir os redirects autorizados.
 - Não foi implementada sincronização automática na nuvem. O backup atual é manual: compartilhar do celular para o notebook e importar no novo aparelho. A conexão online continua dependendo de um servidor HTTPS acessível pela rede, certificado confiável e token válido.
 - Dependências e lockfile não foram alterados. Testes de unidade foram adicionados para o serviço meteorológico, mas não executados nesta sessão; typecheck, lint, APK e validação em aparelho também não foram executados.
+
+- Ajuste posterior: a consulta meteorológica agora é reexecutada quando a tela inicial volta ao foco, para refletir a cidade salva nas configurações sem exigir reinício do aplicativo. Commit: `1631df9ad9cee4ce2fb816d8ffeb896efbbb1a3e`.
