@@ -209,3 +209,11 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Verificação por leitura após a gravação: não restam ocorrências de “Ultron”/“ULTRON”/“ultron” no arquivo `expo/lib/brain.ts`.
 - Não foi executado typecheck, lint ou teste automatizado. A integração com o modelo Ollama ainda não está ligada à tela Expo; a ponte existente exige URL HTTPS, token e certificado confiável, e o app Expo ainda não tem fluxo seguro de configuração/armazenamento do token. Não foi inserido token no código nem em armazenamento inseguro.
 - Sem merge, instalação física ou alteração no dispositivo.
+
+
+## 2026-12-28 — Testes de identidade e saudação ORION
+
+- Commit de testes: `b2653d8cf3b90e15e4d038f4bb8864e9c7b48990` (`expo/lib/brain.test.ts`).
+- Adicionei cobertura automatizada para a resposta “quem é você”, reconhecimento do nome ORION, saudação e despedida em português.
+- Os testes foram escritos com base no comportamento atual de `answerLocally` e no horário fixo já usado pelo arquivo de testes. A execução da suíte ainda depende de um runner disponível; não declaro os testes aprovados.
+- Nenhuma regra de produção foi alterada nesta etapa.
