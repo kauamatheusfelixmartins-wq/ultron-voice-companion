@@ -4,7 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || "127.0.0.1";
 const OLLAMA_URL = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
-const DEFAULT_MODEL = process.env.OLLAMA_MODEL || "qwen3:4b";
+const DEFAULT_MODEL = process.env.OLLAMA_MODEL || "qwen3:0.6b";
 const ACCESS_TOKEN = process.env.ULTRON_BRIDGE_TOKEN || "";
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "").split(",").map((v) => v.trim()).filter(Boolean);
 const MAX_BODY_BYTES = 128 * 1024;
