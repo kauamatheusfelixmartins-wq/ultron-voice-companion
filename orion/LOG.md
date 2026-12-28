@@ -358,3 +358,15 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Limitações: memória textual simples, sem inferência, busca semântica, sincronização, criptografia própria ou recuperação automática em respostas gerais. A exclusão atua sobre correspondência textual normalizada.
 - O agente Pesquisador continua limitado; não foi apresentada como concluída nenhuma pesquisa web dentro do app. A integração de pesquisa precisa de um mecanismo de busca e apresentação de fontes.
 - Validação: alterações conferidas via GitHub. Testes unitários, typecheck, lint, export web, build Android e testes em aparelho não foram executados.
+
+
+## 2026-12-28 — Pesquisador conectado a fontes gratuitas
+
+- Criado `expo/lib/researcher.ts`: consulta a API MediaWiki da Wikipédia em português e o catálogo acadêmico OpenAlex, sem chave ou assinatura obrigatória.
+- As consultas rodam em paralelo, com limite de 9 segundos por fonte, validação básica do JSON, limite de consulta de 240 caracteres, deduplicação por URL e tolerância a falha parcial.
+- O resultado apresenta título, trecho disponível, provedor e link de cada fonte. O aplicativo informa quando apenas uma das fontes respondeu.
+- O agente Pesquisador foi marcado como ativo no registro e conectado ao fluxo principal de respostas. Pedidos classificados como pesquisa passam a chamar as fontes pela internet; o restante do app mantém o cérebro local.
+- Criado `expo/lib/researcher.test.ts` cobrindo resultados das duas fontes, falha parcial, consulta inválida e indisponibilidade total. Os testes foram escritos, mas não executados.
+- Limites importantes: isto é busca em enciclopédia e catálogo acadêmico, não um mecanismo de busca geral da web; não há síntese generativa, leitura integral automática dos artigos, notícias em tempo real ou avaliação automática de credibilidade. O ULTRON apresenta as referências para consulta, sem inventar que verificou o conteúdo completo.
+- As APIs são serviços externos e exigem internet; a função de pesquisa não envia a memória local do usuário. OpenAlex oferece uso básico sem chave e a Wikimedia documenta a API de busca e CORS.
+- Validação: código e registro conferidos no GitHub. Typecheck, lint, testes Bun, export web, APK e chamadas reais a partir do aplicativo não foram executados.
