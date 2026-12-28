@@ -90,3 +90,27 @@ Ainda não estão implementados: runtime LLM nativo, gerenciador/baixador de mod
 - Expo native module + config plugin: https://docs.expo.dev/modules/config-plugin-and-native-module-tutorial/
 - Matter FAQ (CSA): https://csa-iot.org/all-solutions/matter/matter-faq/
 - Matter no Home Assistant: https://www.home-assistant.io/connectivity/matter/
+
+
+## Gerenciador de modelos locais — primeira etapa
+
+`expo/lib/modelManager.ts` mantém somente metadados locais de modelos cadastrados: nome, candidato do catálogo, URI local, tamanho informado, formato, licença, origem e data de cadastro. Os metadados são persistidos em AsyncStorage. O registro rejeita URLs remotas, caminhos com segmentos `..`, formato fora do candidato e cadastros sem URLs HTTPS de licença e origem.
+
+**Limitação intencional:** esta etapa não importa/copia o arquivo, não verifica se o arquivo existe, não calcula hash, não baixa pesos, não carrega o modelo e não chama o runtime. O estado `registered` significa apenas que os metadados foram cadastrados. A tela Configurações exibe os cadastros locais sem revelar caminhos privados. A validação de integridade, importação por seletor de documentos e carregamento nativo são etapas futuras.
+
+## Integrações de casa inteligente — decisões técnicas antes dos adaptadores reais
+
+- **Matter no Android:** a rota preferida a investigar é Google Home APIs / Commissioning API, mas não é uma implementação Matter independente. A documentação exige Android 10+ para desenvolvimento/teste das Home APIs e um hub Google compatível; Thread requer hub com Thread Border Router. A API pode iniciar commissioning no próprio app, mediante UX e permissões. Por isso não será habilitada em Android antigo nem apresentada como descoberta/controle local genérico sem os requisitos.
+- **MQTT:** o adaptador futuro deve usar TLS, validar certificado/hostname, autenticação, ACL do broker, allowlist de tópicos e comandos, reconexão com limites e armazenamento seguro de credenciais. Não aceitar `tcp://`/porta sem TLS como padrão nem registrar tokens/senhas em logs.
+- **Home Assistant:** integração futura via REST para ações pontuais e WebSocket para eventos/estado em tempo real. Requer URL informada pelo usuário, validação de HTTPS ou rede local explicitamente autorizada, token guardado em armazenamento seguro do sistema e lista de entidades autorizadas. Nunca embutir token no app nem usar notebook como host.
+- **Teste real Matter:** exige Android 10+, conta/projeto Google Home Developer, hub compatível, rede Wi-Fi e dispositivo Matter; para Thread também TBR. Sem esses itens, só é possível testar contratos e UI, não commissioning ou controle físico.
+- **Testes de hardware:** nenhum aparelho real foi conectado nesta etapa. A compilação do módulo nativo, instalação, inferência e testes de protocolos permanecem pendentes.
+
+Referências oficiais:
+- llama.cpp Android: https://github.com/ggml-org/llama.cpp/blob/master/docs/android.md
+- llama.cpp Android NDK build: https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md
+- Expo local modules/autolinking: https://docs.expo.dev/modules/autolinking/
+- Google Home APIs Android prerequisites: https://developers.home.google.com/apis/android/sdk
+- Google Home Commissioning API: https://developers.home.google.com/apis/android/commissioning
+- Home Assistant REST API: https://developers.home-assistant.io/docs/api/rest/
+- Eclipse Paho Android MQTT: https://eclipse.dev/paho/clients/android/
