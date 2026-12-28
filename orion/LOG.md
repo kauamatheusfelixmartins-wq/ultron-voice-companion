@@ -511,3 +511,10 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Acrescentados testes para roteamento de portão, URI com controles/escape inválido e tentativa de executar desbloqueio rotulado incorretamente como ação normal.
 - Incluído script `test` e execução dos testes Bun no workflow; a instalação CI passa a usar o lockfile Bun com `--frozen-lockfile`, em vez de ignorá-lo com `npm install`.
 - Validação desta atualização: conteúdo enviado e conferido via GitHub API. Não executei Bun tests, typecheck, lint, export web, Gradle, prebuild ou APK. Não disparei Actions; a conta havia reportado bloqueio de billing/spending limit. Adaptadores Matter/MQTT/Home Assistant e runtime LLM continuam indisponíveis e não são declarados prontos.
+
+## 2026-12-28 — Resultado das execuções automáticas após a revisão
+
+- As atualizações na branch dispararam automaticamente os workflows associados ao PR. As execuções mais recentes foram 52412590245 (ULTRON Expo checks) e 52412590398 (ORION OS script and GUI checks); ambas terminaram com falha antes de disponibilizar etapas ou logs.
+- Os jobs do workflow Expo foram 162128050769 e 162128050965; ambos sem etapas/logs acessíveis. O workflow de sistema também não forneceu etapas/logs.
+- A consulta de artefatos da execução Expo retornou lista vazia. Nenhum APK foi produzido ou validado.
+- Não atribuo uma causa técnica nova sem log; o bloqueio de billing/spending limit já havia sido observado anteriormente na conta.
