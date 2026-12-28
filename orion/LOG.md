@@ -425,3 +425,17 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - O teste do app continua exigindo HTTPS válido; o endpoint HTTP local é apenas para validar Ollama/ponte no computador. Não expor a porta 11434.
 - Limite operacional: não tenho acesso remoto ao Windows do usuário; portanto Ollama/Node/modelo não foram instalados no PC. Nenhum túnel HTTPS foi provisionado, nenhum aparelho foi conectado e nenhum APK foi gerado.
 - Validação: arquivos e commits conferidos via GitHub API. Testes Node, typecheck, lint e build não executados. Não foi disparado GitHub Actions.
+
+
+## 2026-12-28 — Correção da arquitetura multiplataforma e preparação Smart Home
+
+- Correção de direção confirmada: ULTRON deve executar no próprio celular, tablet, computador ou dispositivo compatível. O notebook é somente estação de desenvolvimento, configuração, compilação e transferência; não é servidor, host de modelo ou requisito operacional.
+- Revalidada a branch `feat/ultron-settings-foundation` no HEAD `936581ee977b135486edabe19c83880a6b47d009` antes desta rodada.
+- Atualizada a tela `expo/app/settings.tsx`: removida a interface de conexão da ponte Ollama como caminho principal; o painel do cérebro agora descreve execução por dispositivo; adicionada seção ULTRON Smart Home com Matter, Wi-Fi/Bluetooth LE, MQTT e Home Assistant identificados explicitamente como planejados, ainda não conectados.
+- Criado `docs/ULTRON_MULTIPLATFORM_ARCHITECTURE.md` com arquitetura local-first, plano de runtime nativo por plataforma, protocolos de casa inteligente, segurança, limitações e próximas etapas.
+- Atualizado `docs/ULTRON_GENERATIVE_BRAIN_SETUP.md` para substituir o tutorial de Ollama no Windows pelo plano de inferência local no aparelho.
+- Atualizado `bridge/README.md`: a ponte Ollama foi marcada como legado opcional de desenvolvimento, não como caminho recomendado ou obrigatório. Código e testes da ponte foram preservados, sem remoção destrutiva.
+- Atualizado o README principal para restaurar a identidade ULTRON PRO e descrever os objetivos multiplataforma, IA no próprio dispositivo e integração futura de casa inteligente.
+- Pesquisa técnica usada para orientar a decisão: documentação oficial do llama.cpp descreve integração Android e compilação NDK com exemplo Android API 28; a compatibilidade final depende de build nativo e validação por aparelho. A documentação Expo confirma que módulos nativos e config plugins podem estender projetos Expo. A CSA descreve Matter sobre Wi-Fi, Thread e Ethernet, com Bluetooth LE frequentemente usado no comissionamento.
+- Limitações não resolvidas: nenhum runtime LLM nativo foi integrado; nenhum modelo foi baixado; Matter, MQTT e Home Assistant não foram implementados; nenhuma descoberta/ação real de dispositivo inteligente está disponível. O app ainda declara Android minSdk 25, enquanto a referência de compilação Android do llama.cpp consultada usa API 28; essa diferença precisa ser resolvida tecnicamente sem quebrar o perfil básico.
+- Validação: alterações gravadas via GitHub Contents API e commits confirmados. Não executei typecheck, lint, testes, export web, build APK, instalação física ou testes com dispositivos inteligentes. Não disparei GitHub Actions para evitar consumo de créditos.
