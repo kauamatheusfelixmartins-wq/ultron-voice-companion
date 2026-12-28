@@ -217,3 +217,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Adicionei cobertura automatizada para a resposta “quem é você”, reconhecimento do nome ORION, saudação e despedida em português.
 - Os testes foram escritos com base no comportamento atual de `answerLocally` e no horário fixo já usado pelo arquivo de testes. A execução da suíte ainda depende de um runner disponível; não declaro os testes aprovados.
 - Nenhuma regra de produção foi alterada nesta etapa.
+
+
+## 2026-12-28 — Retorno da identidade ULTRON
+
+- Commits de identidade: `58c0632ad1f922108d5f29c6dd1ae7b85d1cd77d`, `42ee6ded540236beba32439dfcd0eee993cb0302`, `fea26c7ebcf5a8f0f0cf118f81f6fafa15b9ab58`, `d8daae21d2679cda58dca8f4c29a82af4940b061` e `83741b49064df27ea3457f33431eb67252adba53`.
+- Restaurei o nome visível ULTRON na tela principal, configurações, respostas faladas do cérebro local, testes de identidade e nome do aplicativo Expo. As chaves internas de preferências foram preservadas.
+- O servidor local existente foi inspecionado: ele já encaminha mensagens para Ollama `/api/chat`, usa o modelo padrão `qwen3:4b`, exige token Bearer e HTTPS TLS 1.2 ou superior, e limita tamanho e quantidade de mensagens.
+- A tela Expo ainda responde apenas por `answerLocally`; ela não chama essa ponte. Portanto, raciocínio generativo ainda não está ligado ao aplicativo. Não inseri token no bundle nem em AsyncStorage. A próxima etapa é criar configuração segura no cliente e conectar o fluxo de conversa à ponte, preservando fallback local.
+- Verificação desta etapa por leitura das alterações gravadas no GitHub. Typecheck, testes, build e APK não foram executados; sem merge ou instalação física.
