@@ -11,6 +11,8 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-na
 
 import { answerLocally, clearedReply, dueText, listReply, parseCommand, type Reminder } from "@/lib/brain";
 import { routeToAgent } from "@/lib/agentRouter";
+import { askOnlineBrain } from "@/lib/onlineBrain";
+import { getOnlineBrainConfig } from "@/lib/onlineBrainSession";
 import { formatLocalMemory, normalizeMemoryText, parseLocalMemoryCommand, type LocalMemoryEntry } from "@/lib/localMemory";
 import { formatResearchResult, researchWeb } from "@/lib/researcher";
 import { getCurrentWeather, type WeatherSnapshot } from "@/lib/weather";
@@ -276,6 +278,20 @@ export default function ULTRONScreen() {
           answer = command.reply;
           if (Platform.OS === "web") setNotice("Lembrete salvo neste navegador; notificações agendadas não estão disponíveis nesta versão.");
           else if (!reminder.notificationId) setNotice("Lembrete salvo. Permita notificações para receber o aviso no horário.");
+        }
+      }
+
+      // O modelo generativo é opcional; comandos especializados continuam locais.
+      if (["commander", "analyst", "communicator"].includes(agent.id)) {
+        const onlineConfig = getOnlineBrainConfig();
+        if (onlineConfig) {
+          try {
+            const generated = await askOnlineBrain(onlineConfig, [{ role: "user", content: text }]);
+            answer = generated.text;
+            setNotice("Resposta generativa · " + generated.model);
+          } catch {
+            setNotice("IA online indisponível; usei a resposta local.");
+          }
         }
       }
       setReply(answer);
