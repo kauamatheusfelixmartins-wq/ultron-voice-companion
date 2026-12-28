@@ -453,3 +453,16 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Nota de compatibilidade importante: o app usa Expo SDK 58.1.4; o tutorial atual consultado para Expo Modules API 2.0 declara requisito SDK 59 ou posterior. A integração nativa deve usar uma abordagem compatível com SDK 58 ou passar por atualização planejada e validada do SDK; não foi adicionada dependência nativa prematuramente.
 - Referências consultadas: documentação oficial llama.cpp Android e build Android NDK (arm64-v8a, exemplo com Android API 28); tutorial oficial Expo de módulo nativo/config plugin (requisito SDK 59+ para API 2.0); documentação Android Home APIs para comissionamento Matter.
 - Validação: arquivos relidos pela API do GitHub e commits confirmados. Bun tests, typecheck, lint, prebuild, APK e testes em hardware não foram executados. Nenhuma GitHub Action foi disparada.
+
+
+## 2026-12-28 — Coletor nativo de hardware Android
+
+- Criado módulo local Expo em `expo/modules/ultron-device-info`, com registro de autolinking, Gradle Android e Kotlin usando Expo Modules API v1/ModuleDefinition.
+- O método nativo `getHardwareFacts` coleta API Android, ABI primária, RAM física total, RAM disponível no momento e armazenamento disponível no diretório privado do aplicativo. Usa APIs do Android sem solicitar permissões perigosas.
+- Criado `expo/lib/deviceHardware.ts` para consultar o módulo e retornar valores desconhecidos de forma segura quando estiver no Expo Go, web, iOS ou quando o módulo nativo não estiver instalado.
+- Conectada a leitura nativa à tela Configurações. O painel mostra RAM total/disponível e espaço livre quando coletados, e separa CPU detalhada, GPU, temperatura e desempenho sustentado como capacidades ainda desconhecidas.
+- Atualizada a triagem do candidato Qwen3 0.6B Instruct GGUF Q4 para exigir Android API 28+, arm64-v8a, 4 GB RAM total, 2 GB RAM disponível no momento e 2 GB de armazenamento livre. Esses limites são filtros heurísticos iniciais, não garantia de execução; o modelo não é baixado e a inferência ainda não existe.
+- Corrigida a avaliação de elegibilidade para não marcar como bloqueado um aparelho que atenda aos filtros apenas porque uma mensagem informativa foi acrescentada.
+- Teste adicional criado para bloquear tentativa quando a RAM disponível estiver abaixo do limite. Testes não foram executados.
+- Pesquisa técnica: documentação oficial Expo indica módulos locais desde SDK 56, com API v1 padrão em SDK 56–58 e API 2.0 em SDK 59+; por isso o módulo usa API v1 sem alterar o SDK. A documentação llama.cpp confirma caminho Android NDK arm64-v8a e exemplo de compilação com Android API 28. A Arm publica AI Chat para inferência GGUF no dispositivo, mas seu tutorial de app exemplo pede minSdk 33; não foi adicionada dependência porque isso limitaria aparelhos Android 28–32 e exige avaliação separada.
+- Validação: código e configurações foram relidos pela API do GitHub. Não foi possível compilar Kotlin/Gradle, rodar typecheck/lint/Bun tests, executar prebuild, gerar APK ou testar em aparelho. Nenhuma GitHub Action foi disparada.
