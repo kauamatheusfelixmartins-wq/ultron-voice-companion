@@ -245,3 +245,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Os testes foram adicionados, mas não executados nesta sessão. Não declarar aprovação de testes nem typecheck.
 - A integração à tela permanece pendente. A revisão do servidor confirmou HTTPS obrigatório, token Bearer, corpo `{ messages, model? }` e resposta `{ text, model, done }`.
 - Antes de integrar e persistir configurações, é necessário adicionar e validar armazenamento seguro compatível com Expo SDK 58 e Android minSdk 25. Não armazenar token em AsyncStorage nem embutir segredo no app.
+
+
+## 2026-12-28 — Permissões de voz com identidade ULTRON
+
+- Corrigi `expo/app.json` para que os textos de permissão de microfone e reconhecimento de fala identifiquem ULTRON, não ORION (commit `a8745297633bb45da4a2cd4cd9ac5a13497f695c`).
+- Consultei a documentação oficial do Expo SDK 58: `expo-secure-store` recomendado em `~58.0.4`; o SDK 58 declara suporte a Android 7+ e, portanto, a plataforma-base inclui o Android 7.1.2 do LG K11+. Fontes: documentação SDK 58 e tabela oficial de suporte Android.
+- Ainda não adicionei `expo-secure-store`: o projeto mantém `expo/bun.lock` e a inclusão correta exige atualizar o lockfile com o Bun, o que não é possível validar apenas editando o manifesto via GitHub. Evitei criar uma dependência sem lock consistente.
+- O token continua sem persistência e o cérebro online ainda não está conectado à tela. Próxima ação segura: atualizar dependência e lockfile juntos em ambiente Bun, validar typecheck/testes e então integrar configuração segura.
+- Validação desta alteração: arquivo relido após commit e identidade dos textos conferida. Nenhum teste, build APK ou instalação foi executado.
