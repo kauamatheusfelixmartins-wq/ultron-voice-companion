@@ -20,6 +20,9 @@ test("sends an authenticated request to the HTTPS chat endpoint", async () => {
   expect(new Headers(requestInit?.headers).get("authorization")).toBe("Bearer secret");
   const body = JSON.parse(String(requestInit?.body));
   expect(body.messages[0].role).toBe("system");
+  expect(body.messages[0].content).toContain("confira cálculos");
+  expect(body.messages[0].content).toContain("Diferencie fatos confirmados, estimativas e hipóteses");
+  expect(body.messages[0].content).toContain("Não revele raciocínio privado detalhado");
   expect(body.messages.at(-1)).toEqual(history[0]);
   expect(reply.text).toContain("atmosfera");
   expect(reply.model).toBe("qwen3:4b");
