@@ -68,15 +68,15 @@ export default function SettingsScreen() {
         <Pressable onPress={() => router.back()} accessibilityRole="button" className="mb-6 self-start rounded-full bg-secondary px-4 py-2">
           <Text className="text-[14px] font-semibold text-foreground">‹ Voltar</Text>
         </Pressable>
-        <Text className="text-[12px] font-semibold tracking-[3px] text-primary">ULTRON PRO</Text>
+        <Text className="text-[12px] font-semibold tracking-[3px] text-primary">ORION PRO</Text>
         <Text accessibilityRole="header" className="mt-2 text-[32px] font-light text-foreground">Configurações</Text>
         <Text className="mt-2 text-[15px] leading-6 text-muted-foreground">Personalize o assistente. Suas preferências ficam salvas neste aparelho.</Text>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">VOZ E EXPERIÊNCIA</Text>
         <SettingRow title="Resposta por voz" detail="Ler as respostas em português brasileiro." value={prefs.voice} onChange={(v) => update("voice", v)} />
         <SettingRow title="Vibração" detail="Permitir retorno tátil quando disponível." value={prefs.haptics} onChange={(v) => update("haptics", v)} />
-        <SettingRow title="Manter tela ligada" detail="Preferência para manter a tela ativa enquanto usa o ULTRON." value={prefs.keepAwake} onChange={(v) => update("keepAwake", v)} />
-        <SettingRow title="Ativação pela palavra ULTRON" detail="Ainda não disponível. O microfone não fica ouvindo em segundo plano." value={false} onChange={() => {}} disabled />
+        <SettingRow title="Manter tela ligada" detail="Preferência para manter a tela ativa enquanto usa o ORION." value={prefs.keepAwake} onChange={(v) => update("keepAwake", v)} />
+        <SettingRow title="Ativação pela palavra ORION" detail="Ainda não disponível. O microfone não fica ouvindo em segundo plano." value={false} onChange={() => {}} disabled />
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">DISPOSITIVO</Text>
         <SystemRow title="Wi-Fi" detail="Abrir o painel de redes sem fio do Android." onPress={() => openAndroidPanel("android.settings.WIFI_SETTINGS")} />
@@ -84,11 +84,11 @@ export default function SettingsScreen() {
         <SystemRow title="Som" detail="Ajustar volume e sons do aparelho." onPress={() => openAndroidPanel("android.settings.SOUND_SETTINGS")} />
         <SystemRow title="Tela" detail="Ajustar brilho e tempo para desligar a tela." onPress={() => openAndroidPanel("android.settings.DISPLAY_SETTINGS")} />
         <SystemRow title="Bateria e energia" detail="Consultar bateria e economia de energia." onPress={() => openAndroidPanel("android.settings.BATTERY_SAVER_SETTINGS")} />
-        <SystemRow title="Permissões do aplicativo" detail="Gerenciar microfone, notificações e outras permissões do ULTRON." onPress={openAppSettings} />
+        <SystemRow title="Permissões do aplicativo" detail="Gerenciar microfone, notificações e outras permissões do ORION." onPress={openAppSettings} />
 
         <View className="mt-8 rounded-2xl border border-border bg-card p-4">
           <Text className="text-[15px] font-semibold text-foreground">Controle seguro</Text>
-          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">O ULTRON abre os painéis oficiais do Android. O próprio sistema controla as alterações e pode mostrar uma confirmação. A ativação por palavra ainda não está implementada.</Text>
+          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">O ORION abre os painéis oficiais do Android. O próprio sistema controla as alterações e pode mostrar uma confirmação. A ativação por palavra ainda não está implementada.</Text>
           {!loaded ? <Text className="mt-2 text-[12px] text-muted-foreground">Carregando preferências…</Text> : null}
         </View>
       </ScrollView>
