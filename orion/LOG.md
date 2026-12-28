@@ -286,3 +286,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - A tela agora informa explicitamente que o clima ainda não está conectado; nenhuma temperatura ou condição meteorológica foi inventada. A localização e a previsão real ficam para a próxima etapa, que exige integração de localização e fonte meteorológica.
 - Não adicionei dependências, não alterei IDs de aplicativo, login, armazenamento, permissões ou servidor.
 - Validação: conteúdo e pontos de inserção conferidos estaticamente via GitHub. Typecheck, lint, execução, fala real, previsão do tempo e APK não foram executados nesta etapa.
+
+
+## 2026-12-28 — Clima online e transferência manual de dados
+
+- Branch de trabalho: `feat/ultron-settings-foundation`. Foram lidos os arquivos atuais de tela inicial, configurações, notas, cliente online, servidor local e dependências antes da alteração.
+- Clima: criado cliente sem dependência adicional usando geocodificação e previsão atual da Open-Meteo. A cidade é escolhida nas configurações; não foi solicitada permissão de GPS. A tela inicial apresenta temperatura, sensação térmica, umidade, vento e descrição, com atualização a cada 30 minutos.
+- Transferência: adicionados exportação por compartilhamento do sistema e importação por colagem de JSON. O backup inclui preferências, notas/tarefas, cidade e endpoint; não inclui token do cérebro online nem credenciais. A importação valida versão e estrutura antes de gravar as chaves permitidas.
+- Não foi implementado login Google: o repositório não contém fluxo OAuth nem Client ID OAuth configurado. Não inventei credenciais nem apresentei uma tela falsa como autenticação real. Para habilitar o login real, ainda será necessário criar/configurar o OAuth Client ID no Google Cloud e definir os redirects autorizados.
+- Não foi implementada sincronização automática na nuvem. O backup atual é manual: compartilhar do celular para o notebook e importar no novo aparelho. A conexão online continua dependendo de um servidor HTTPS acessível pela rede, certificado confiável e token válido.
+- Dependências e lockfile não foram alterados. Testes de unidade foram adicionados para o serviço meteorológico, mas não executados nesta sessão; typecheck, lint, APK e validação em aparelho também não foram executados.
