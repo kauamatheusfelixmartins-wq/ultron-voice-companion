@@ -3,6 +3,7 @@ import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Linking, Platform, Pressable, ScrollView, Share, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { getDeviceProfile } from "@/lib/deviceProfile";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const KEY = "ultron.preferences.v1";
@@ -39,6 +40,7 @@ export default function SettingsScreen() {
   const [weatherCity, setWeatherCity] = useState("Deodápolis, MS");
   const [transferText, setTransferText] = useState("");
   const [transferStatus, setTransferStatus] = useState("");
+  const [deviceProfile] = useState(() => getDeviceProfile());
 
   useEffect(() => {
     AsyncStorage.getItem("ultron.weather.city.v1").then((city) => { if (city) setWeatherCity(city); }).catch(() => {});
@@ -146,6 +148,27 @@ export default function SettingsScreen() {
           <Text className="font-semibold text-primary">Restaurar neste aparelho</Text>
         </Pressable>
         {transferStatus ? <Text accessibilityLiveRegion="polite" className="mt-2 text-[12px] text-muted-foreground">{transferStatus}</Text> : null}
+
+        <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">ANÁLISE AUTOMÁTICA DO APARELHO</Text>
+        <View className="rounded-2xl border border-primary/40 bg-card p-4">
+          <Text className="text-[15px] font-semibold text-foreground">{deviceProfile.name}</Text>
+          <Text className="mt-1 text-[12px] text-muted-foreground">{deviceProfile.platform.toUpperCase()} · Sistema {deviceProfile.osVersion} · {deviceProfile.formFactor === "tablet" ? "Tablet" : deviceProfile.formFactor === "phone" ? "Celular" : deviceProfile.formFactor === "computer" ? "Computador/navegador" : "Formato não identificado"}</Text>
+          <Text className="mt-1 text-[12px] text-muted-foreground">{deviceProfile.screen}{deviceProfile.androidApi !== null ? ` · Android API ${deviceProfile.androidApi}` : ""}</Text>
+          <View className="mt-3 rounded-xl bg-secondary p-3">
+            <Text className="text-[13px] font-bold text-foreground">Recomendado: {deviceProfile.recommendation}</Text>
+            <Text className="mt-2 text-[12px] font-semibold text-foreground">{deviceProfile.recommendedWorkloads.length} grupos de recursos indicados</Text>
+            {deviceProfile.recommendedWorkloads.map((item, index) => (
+              <Text key={item} className="mt-1 text-[12px] leading-5 text-muted-foreground">{index + 1}. {item}</Text>
+            ))}
+          </View>
+          <View className="mt-3 rounded-xl border border-border p-3">
+            <Text className="text-[13px] font-semibold text-foreground">Opção mais forte: {deviceProfile.strongerOption}</Text>
+            <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">Não recomendado neste momento. {deviceProfile.strongerWarning}</Text>
+          </View>
+          <Text className="mt-3 text-[12px] font-semibold text-foreground">O que o sistema ainda não consegue medir</Text>
+          {deviceProfile.unknown.map((item) => <Text key={item} className="mt-1 text-[12px] text-muted-foreground">• {item}</Text>)}
+          <Text className="mt-3 text-[11px] leading-4 text-muted-foreground">A análise usa informações que o sistema operacional disponibiliza. Ela não instala modelos nem altera o desempenho do aparelho. Celulares e tablets recebem a mesma avaliação; a interface se adapta ao tamanho da tela.</Text>
+        </View>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">DISPOSITIVO</Text>
         <SystemRow title="Wi-Fi" detail="Abrir o painel de redes sem fio do Android." onPress={() => openAndroidPanel("android.settings.WIFI_SETTINGS")} />
