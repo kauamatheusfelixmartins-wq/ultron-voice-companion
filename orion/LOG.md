@@ -370,3 +370,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Limites importantes: isto é busca em enciclopédia e catálogo acadêmico, não um mecanismo de busca geral da web; não há síntese generativa, leitura integral automática dos artigos, notícias em tempo real ou avaliação automática de credibilidade. O ULTRON apresenta as referências para consulta, sem inventar que verificou o conteúdo completo.
 - As APIs são serviços externos e exigem internet; a função de pesquisa não envia a memória local do usuário. OpenAlex oferece uso básico sem chave e a Wikimedia documenta a API de busca e CORS.
 - Validação: código e registro conferidos no GitHub. Typecheck, lint, testes Bun, export web, APK e chamadas reais a partir do aplicativo não foram executados.
+
+
+## 2026-12-28 — Consistência da memória e roteamento de agentes
+
+- Extraída e exportada `normalizeMemoryText()` em `expo/lib/localMemory.ts`, usando normalização Unicode, remoção de acentos, minúsculas e espaços externos.
+- O app agora usa a mesma normalização para detectar memórias duplicadas e localizar itens a esquecer. Isso corrige a diferença anterior entre o parser (sem acentos) e a comparação no armazenamento (com acentos).
+- Ajustada a prioridade do roteador: pedidos de pesquisa e comparação, inclusive perguntas como “quanto custa...”, são encaminhados ao Pesquisador antes da regra genérica de cálculos. Cálculos matemáticos continuam no Analista.
+- Criados testes Bun para comandos e normalização da memória (`localMemory.test.ts`) e para prioridade/identificação de agentes (`agentRouter.test.ts`).
+- Validação: alterações e arquivos conferidos pelo GitHub; os testes foram escritos, mas não executados. Typecheck, lint, build, APK e validação em aparelho continuam pendentes.
