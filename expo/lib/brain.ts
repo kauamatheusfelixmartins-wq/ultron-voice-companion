@@ -1,4 +1,4 @@
-// What ORION can answer on the phone itself, without any server.
+// What ULTRON can answer on the phone itself, without any server.
 
 const WEEKDAYS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 const MONTHS = [
@@ -170,7 +170,7 @@ function countdown(days: number, name: string): string {
   return `Faltam ${days} dias para ${name}.`;
 }
 
-/** Returns ORION's spoken answer to what was heard, in Brazilian Portuguese. */
+/** Returns ULTRON's spoken answer to what was heard, in Brazilian Portuguese. */
 export function answerLocally(heard: string, now: Date = new Date(), random: () => number = Math.random): string {
   const text = normalize(heard);
   const numbers = mathText(heard);
@@ -217,7 +217,7 @@ export function answerLocally(heard: string, now: Date = new Date(), random: () 
   if (echo?.[1]) return echo[1].charAt(0).toUpperCase() + echo[1].slice(1);
 
   if (/\b(quem e voce|seu nome|como voce se chama|o que voce e)\b/.test(text)) {
-    return "Eu sou o ORION, seu assistente de voz. Estou ouvindo você em português.";
+    return "Eu sou o ULTRON, seu assistente de voz. Estou ouvindo você em português.";
   }
   if (/\b(quem te (criou|fez)|seu criador)\b/.test(text)) {
     return "Fui criado para ser o seu assistente de voz, aqui mesmo no seu celular.";
@@ -229,9 +229,9 @@ export function answerLocally(heard: string, now: Date = new Date(), random: () 
     return "Tudo funcionando por aqui. E com você, tudo bem?";
   }
   if (/\b(obrigad[oa]|valeu)\b/.test(text)) return "Disponha. Estou aqui quando precisar.";
-  if (/\b(tchau|ate logo|ate mais|boa noite orion)\b/.test(text)) return "Até logo. Vou ficar por aqui.";
+  if (/\b(tchau|ate logo|ate mais|boa noite ultron)\b/.test(text)) return "Até logo. Vou ficar por aqui.";
   if (/\b(ola|oi|bom dia|boa tarde|boa noite|e ai)\b/.test(text)) {
-    return `${greeting(hour)}. ORION online. Como posso ajudar?`;
+    return `${greeting(hour)}. ULTRON online. Como posso ajudar?`;
   }
   return "Essa eu não sei responder. Posso criar alarmes e lembretes, fazer contas, dizer a hora e a data, sortear números, contar piadas e curiosidades.";
 }
@@ -267,7 +267,7 @@ const TO = "\\b(?:(?:para|pra) )?(?:as |a |ao |pras )?";
 const ALARM_WORDS = /\b(?:alarme|despertador|me acord[ae]|acord[ae] me|me despert[ae])\b/;
 const REMINDER_WORDS = /\b(?:lembrete|me lembr[ae]r?|lembr[ae] me|me avis[ae]r?|avis[ae] me|lembr[ae]r)\b/;
 const COMMAND_WORDS = new Set(
-  "cria criar crie coloca colocar coloque programa programar programe define defina definir ajusta ajuste ajustar adiciona adicione adicionar marca marque marcar faz faca fazer bota bote botar poe ponha um uma novo nova quero queria por favor orion pode voce me o a para pra de que eu".split(
+  "cria criar crie coloca colocar coloque programa programar programe define defina definir ajusta ajuste ajustar adiciona adicione adicionar marca marque marcar faz faca fazer bota bote botar poe ponha um uma novo nova quero queria por favor ultron pode voce me o a para pra de que eu".split(
     " ",
   ),
 );
@@ -404,7 +404,7 @@ export function reminderName(reminder: Pick<Reminder, "kind" | "label">): string
   return reminder.label || (reminder.kind === "alarm" ? "Alarme" : "Lembrete");
 }
 
-/** What ORION says when the time of an alarm or reminder comes. */
+/** What ULTRON says when the time of an alarm or reminder comes. */
 export function dueText(reminder: Reminder): string {
   const time = clock(new Date(reminder.at));
   if (reminder.kind === "alarm") return reminder.label ? `Alarme das ${time}: ${reminder.label}.` : `Alarme das ${time}.`;
