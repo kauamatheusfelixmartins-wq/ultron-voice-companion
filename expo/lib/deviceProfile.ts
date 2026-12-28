@@ -25,10 +25,10 @@ type NativeDeviceConstants = {
 export function getDeviceProfile(): DeviceProfile {
   const { width, height } = Dimensions.get("screen");
   const shortestSide = Math.min(width, height);
-  const formFactor = Platform.OS === "web"
-    ? "computer"
-    : shortestSide >= 600 ? "tablet" : Platform.OS === "android" || Platform.OS === "ios" ? "phone" : "unknown";
-  const constants = Platform.constants as unknown as NativeDeviceConstants;
+  const formFactor = shortestSide >= 600
+    ? "tablet"
+    : Platform.OS === "web" ? "computer" : Platform.OS === "android" || Platform.OS === "ios" ? "phone" : "unknown";
+  const constants = (Platform.constants ?? {}) as unknown as NativeDeviceConstants;
   const model = [constants.Brand, constants.Manufacturer, constants.Model].filter(Boolean).join(" ").trim();
   const osVersion = String(Platform.Version ?? constants.Release ?? "desconhecida");
   const androidApi = Platform.OS === "android" && typeof Platform.Version === "number"
