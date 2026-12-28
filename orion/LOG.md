@@ -173,3 +173,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - O callback de atualização é removido em `onDestroy` para não continuar após o encerramento da Activity.
 - Verificação realizada por leitura do código gravado: imports de data/hora, formatação `pt-BR`, atualização periódica e remoção do callback estão presentes. Compilação Gradle, APK, execução no LG K11+ e funcionamento visual ainda não foram validados.
 - Sem instalação física, merge ou alteração no dispositivo.
+
+
+## 2026-12-28 — Persistência segura do endereço da ponte
+
+- Commit de implementação: `61483569fefa1aeadc264ea257d7474f87b3bdf2`.
+- A prévia Android agora recupera o endereço HTTPS da ponte salvo nas preferências privadas do aplicativo e grava o endereço informado ao iniciar uma consulta.
+- O token de autenticação não é salvo; continua apenas no campo em memória durante o uso.
+- Verificação por leitura do código: leitura e gravação da chave `bridge_url` presentes; nenhuma gravação do token adicionada. Não houve compilação Gradle, geração/validação de APK ou teste no LG K11+.
+- Sem instalação física, merge ou alteração no dispositivo.
