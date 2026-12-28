@@ -298,3 +298,14 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Dependências e lockfile não foram alterados. Testes de unidade foram adicionados para o serviço meteorológico, mas não executados nesta sessão; typecheck, lint, APK e validação em aparelho também não foram executados.
 
 - Ajuste posterior: a consulta meteorológica agora é reexecutada quando a tela inicial volta ao foco, para refletir a cidade salva nas configurações sem exigir reinício do aplicativo. Commit: `1631df9ad9cee4ce2fb816d8ffeb896efbbb1a3e`.
+
+
+## 2026-12-28 — Núcleo padrão local-first do ULTRON
+
+- Revisão inicial confirmada na branch `feat/ultron-settings-foundation`, HEAD `4a51a5627d003ccdc92c4db1d67909caef4b7b78`; PR #2 permanece aberto, draft e sem merge.
+- A tela principal deixou de chamar automaticamente o cliente de cérebro remoto. O fluxo padrão usa `answerLocally` no próprio aparelho, sem endpoint HTTPS, token ou servidor externo.
+- A tela de configurações removeu a configuração de ponte Ollama obrigatória e passou a explicar o funcionamento local e os limites atuais. O backup manual continua incluindo preferências, notas/tarefas e cidade, sem credenciais.
+- Não removi `local-server/` nem os módulos `onlineBrain`: ainda existem no repositório, mas não são dependência do fluxo padrão após esta alteração. A remoção exige auditoria separada de referências e histórico.
+- Limite importante: `answerLocally` é um conjunto de comandos e respostas por regras, não um modelo generativo offline. Não há LLM local nativo integrado nesta revisão.
+- Validação nesta sessão: conferência estrutural dos arquivos e das substituições antes do commit via API GitHub. Não foi possível executar TypeScript, lint, testes, export Expo ou build APK neste ambiente. Nenhuma instalação física ou execução no LG K11+ foi feita.
+- Próxima validação necessária: executar typecheck/lint/testes e então retomar a investigação do build Android; não declarar APK pronto até obter artefato e inspecionar assinatura e minSdk.
