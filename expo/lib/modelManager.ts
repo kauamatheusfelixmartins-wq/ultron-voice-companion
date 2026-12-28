@@ -22,24 +22,31 @@ export type ModelManagerResult =
   | { ok: false; reason: string; models: LocalModelRecord[] };
 
 function isSafeLocalFileUri(uri: string): boolean {
-  return uri.startsWith("file://") && !uri.includes("\\") && !uri.split("/").includes("..");
+  if (!uri.startsWith("file:///") || uri.includes("\\\\") || /[?#\\u0000-\\u001f]/.test(uri)) return false;
+  try {
+    const decodedPath = decodeURIComponent(uri.slice("file://".length));
+    return decodedPath.startsWith("/")
+      && !decodedPath.includes("\\\\")
+      && !decodedPath.split("/").some((segment) => segment === "." || segment === "..")
+      && !decodedPath.includes("\\u0000");
+  } catch {
+    return false;
+  }
 }
 
 function isValidRecord(value: unknown): value is LocalModelRecord {
   if (!value || typeof value !== "object") return false;
   const record = value as Partial<LocalModelRecord>;
-  return typeof record.id === "string"
+  return typeof record.id === "string" && record.id.trim().length > 0
     && typeof record.candidateId === "string"
-    && typeof record.displayName === "string"
-    && typeof record.fileUri === "string"
-    && isSafeLocalFileUri(record.fileUri)
-    && typeof record.fileSizeMb === "number"
-    && record.fileSizeMb > 0
+    && typeof record.displayName === "string" && record.displayName.trim().length > 0
+    && typeof record.fileUri === "string" && isSafeLocalFileUri(record.fileUri)
+    && typeof record.fileSizeMb === "number" && Number.isFinite(record.fileSizeMb) && record.fileSizeMb > 0
     && record.format === "GGUF"
-    && typeof record.licenseName === "string"
-    && typeof record.licenseUrl === "string"
-    && typeof record.sourceUrl === "string"
-    && typeof record.registeredAt === "number"
+    && typeof record.licenseName === "string" && record.licenseName.trim().length > 0
+    && typeof record.licenseUrl === "string" && record.licenseUrl.startsWith("https://")
+    && typeof record.sourceUrl === "string" && record.sourceUrl.startsWith("https://")
+    && typeof record.registeredAt === "number" && Number.isFinite(record.registeredAt)
     && record.state === "registered";
 }
 
@@ -64,7 +71,8 @@ export async function registerLocalModel(input: Omit<LocalModelRecord, "register
   const current = await listRegisteredModels();
   const candidate = MODEL_CANDIDATES.find((item) => item.id === input.candidateId);
   if (!candidate) return { ok: false, reason: "Modelo fora do catálogo aprovado.", models: current };
-  if (!isSafeLocalFileUri(input.fileUri)) return { ok: false, reason: "O arquivo precisa estar em um caminho file:// local e sem segmentos de travessia.", models: current };
+  if (!input.id.trim() || !input.displayName.trim()) return { ok: false, reason: "Identificador e nome do modelo são obrigatórios.", models: current };
+  if (!isSafeLocalFileUri(input.fileUri)) return { ok: false, reason: "O arquivo precisa estar em um caminho file:// local válido e sem segmentos de travessia.", models: current };
   if (!Number.isFinite(input.fileSizeMb) || input.fileSizeMb <= 0) return { ok: false, reason: "Tamanho do arquivo inválido.", models: current };
   if (input.format !== candidate.format) return { ok: false, reason: "Formato do arquivo incompatível com o candidato.", models: current };
   if (!input.licenseName.trim() || !input.licenseUrl.startsWith("https://") || !input.sourceUrl.startsWith("https://")) {
