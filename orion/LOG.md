@@ -147,3 +147,10 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Branch: feat/ultron-settings-foundation. Gradle declara minSdk 25 (Android 7.1); não comprova instalação no aparelho.
 - Workflow atualizado para permitir disparo manual e ajustar a etapa de licenças. Commit a2906f59e3b5f6b2105dc8f3191dc142dbd6fd24.
 - Consulta de runs push desse commit não retornou execução. APK ainda não verificado; sem instalação física ou merge.
+
+
+## 2026-12-28 — Investigação da falha do build Android
+- Run `52371088601` (commit `c791a4fdffe1d4bbaa7fe2616d4708daf85765de`) terminou em failure em 7 segundos.
+- A API de jobs retornou `runner_id: 0`, `runner_name` vazio e `steps: []`; portanto nenhum passo Gradle/Android chegou a executar. O endpoint de logs retornou BlobNotFound e não há diagnóstico de compilação disponível.
+- Isso indica falha antes da inicialização do runner; não há evidência de erro no código Java/Gradle. Não foi possível confirmar pelo endpoint disponível se a causa é limite de minutos/faturamento ou outra restrição de Actions.
+- Nenhuma alteração de código foi feita para mascarar a falha. APK novo não gerado nem validado.
