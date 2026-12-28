@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Alert, Linking, Platform, Pressable, ScrollView, Share, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getDeviceProfile } from "@/lib/deviceProfile";
+import { listSpecialistAgents } from "@/lib/agentRouter";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const KEY = "ultron.preferences.v1";
@@ -41,6 +42,7 @@ export default function SettingsScreen() {
   const [transferText, setTransferText] = useState("");
   const [transferStatus, setTransferStatus] = useState("");
   const [deviceProfile] = useState(() => getDeviceProfile());
+  const [agents] = useState(() => listSpecialistAgents());
 
   useEffect(() => {
     AsyncStorage.getItem("ultron.weather.city.v1").then((city) => { if (city) setWeatherCity(city); }).catch(() => {});
@@ -94,6 +96,22 @@ export default function SettingsScreen() {
         }}>
           <Text className="font-semibold text-primary">Salvar cidade do clima</Text>
         </Pressable>
+
+        <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">EQUIPE DE AGENTES</Text>
+        <View className="rounded-2xl border border-border bg-card p-4">
+          <Text className="text-[13px] leading-5 text-muted-foreground">Um ULTRON central encaminha cada pedido ao especialista adequado. Os agentes ativos usam recursos locais; os limitados aparecem identificados sem fingir que já estão conectados.</Text>
+          {agents.map((agent) => (
+            <View key={agent.id} className="border-t border-border py-3">
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="text-[14px] font-semibold text-foreground">{agent.name}</Text>
+                <Text className={agent.status === "active" ? "text-[11px] font-semibold text-primary" : "text-[11px] font-semibold text-muted-foreground"}>{agent.status === "active" ? "ATIVO" : "LIMITADO"}</Text>
+              </View>
+              <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">{agent.mission}</Text>
+              <Text className="mt-1 text-[11px] leading-4 text-muted-foreground">Capacidade: {agent.capability}</Text>
+            </View>
+          ))}
+          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">Esta é uma equipe inicial de agentes de ferramentas e regras. Ainda não há um modelo generativo único conectado nem execução autônoma geral.</Text>
+        </View>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CÉREBRO DO APARELHO</Text>
         <View className="rounded-2xl border border-primary/30 bg-card p-4">
