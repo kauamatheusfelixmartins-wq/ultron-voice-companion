@@ -164,3 +164,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Esta é uma integração com a síntese de voz instalada no aparelho, não uma voz humana nem funcionamento offline garantido. A disponibilidade da voz portuguesa depende dos dados instalados no Android.
 - Validação de compilação ainda pendente: o último workflow Android consultado (run `52371088601`) falhou antes de disponibilizar logs e não publicou artefatos. A nova alteração dispara uma execução pelo gatilho de caminho; não se declara APK ou teste Android aprovado até obter evidência.
 - Sem instalação física, merge ou alteração no dispositivo.
+
+
+## 2026-12-28 — Data e hora na prévia Android
+
+- Commit de implementação: `4f2f07ce2654ada56dca65d486df9f68bab00df6`.
+- A tela da prévia Android agora mostra data e hora usando o relógio do aparelho, com formatação em português do Brasil; o texto é atualizado a cada 30 segundos.
+- O callback de atualização é removido em `onDestroy` para não continuar após o encerramento da Activity.
+- Verificação realizada por leitura do código gravado: imports de data/hora, formatação `pt-BR`, atualização periódica e remoção do callback estão presentes. Compilação Gradle, APK, execução no LG K11+ e funcionamento visual ainda não foram validados.
+- Sem instalação física, merge ou alteração no dispositivo.
