@@ -5,6 +5,7 @@ import { Alert, Linking, Platform, Pressable, ScrollView, Share, Switch, Text, T
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getDeviceProfile } from "@/lib/deviceProfile";
 import { listSpecialistAgents } from "@/lib/agentRouter";
+import { askOnlineBrain } from "@/lib/onlineBrain";
 import { setOnlineBrainConfig } from "@/lib/onlineBrainSession";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
@@ -46,6 +47,7 @@ export default function SettingsScreen() {
   const [agents] = useState(() => listSpecialistAgents());
   const [brainEndpoint, setBrainEndpoint] = useState("");
   const [brainToken, setBrainToken] = useState("");
+  const [brainConnecting, setBrainConnecting] = useState(false);
   const [brainStatus, setBrainStatus] = useState("Desconectado · o ULTRON continua funcionando localmente.");
 
   useEffect(() => {
@@ -132,16 +134,28 @@ export default function SettingsScreen() {
           <TextInput value={brainEndpoint} onChangeText={setBrainEndpoint} autoCapitalize="none" keyboardType="url" placeholder="https://seu-servidor.example" placeholderTextColor="#82909B" className="rounded-xl border border-border bg-background px-3 py-3 text-foreground" />
           <Text className="mb-1 mt-3 text-[12px] font-semibold text-foreground">Token de acesso</Text>
           <TextInput value={brainToken} onChangeText={setBrainToken} autoCapitalize="none" secureTextEntry placeholder="Token fornecido pelo servidor" placeholderTextColor="#82909B" className="rounded-xl border border-border bg-background px-3 py-3 text-foreground" />
-          <Pressable accessibilityRole="button" className="mt-3 items-center rounded-xl bg-primary px-4 py-3" onPress={() => {
+          <Pressable accessibilityRole="button" disabled={brainConnecting} className="mt-3 items-center rounded-xl bg-primary px-4 py-3" onPress={async () => {
             const endpoint = brainEndpoint.trim();
             const token = brainToken.trim();
             if (!endpoint.toLowerCase().startsWith("https://") || !token) { setBrainStatus("Informe um endereço HTTPS e um token."); return; }
-            setOnlineBrainConfig({ endpoint, token, model: "qwen3:4b" });
-            AsyncStorage.setItem("ultron.online-brain.endpoint.v1", endpoint).catch(() => {});
-            setBrainToken("");
-            setBrainStatus("Conectado nesta sessão. O token fica somente na memória e será solicitado novamente ao reiniciar o app.");
+            setBrainConnecting(true);
+            setOnlineBrainConfig(null);
+            setBrainStatus("Testando a conexão com o modelo...");
+            try {
+              const config = { endpoint, token, model: "qwen3:4b" };
+              const result = await askOnlineBrain(config, [{ role: "user", content: "Responda apenas: ULTRON conectado." }]);
+              setOnlineBrainConfig(config);
+              await AsyncStorage.setItem("ultron.online-brain.endpoint.v1", endpoint);
+              setBrainToken("");
+              setBrainStatus("Conexão testada com sucesso · modelo " + result.model + ". Token válido somente nesta sessão.");
+            } catch (error) {
+              setOnlineBrainConfig(null);
+              setBrainStatus(error instanceof Error ? "Falha no teste: " + error.message : "Falha ao testar a conexão.");
+            } finally {
+              setBrainConnecting(false);
+            }
           }}>
-            <Text className="font-semibold text-primary-foreground">Conectar nesta sessão</Text>
+            <Text className="font-semibold text-primary-foreground">{brainConnecting ? "Testando conexão..." : "Testar e conectar nesta sessão"}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" className="mt-2 items-center rounded-xl border border-border px-4 py-3" onPress={() => {
             setOnlineBrainConfig(null);
