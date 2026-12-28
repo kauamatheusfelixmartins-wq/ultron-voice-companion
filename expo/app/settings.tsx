@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { getOnlineBrainConfig, setOnlineBrainConfig } from "@/lib/onlineBrainSession";
-import { Linking, Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
