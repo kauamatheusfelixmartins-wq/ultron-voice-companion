@@ -389,3 +389,11 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - O modo local continua sendo o padrão e o fallback quando a ponte falha. Não foi adicionada API paga, chave embutida, dependência ou serviço hospedado. O servidor HTTPS e o modelo Ollama precisam ser providenciados e administrados pelo usuário.
 - Limite: a conexão não foi testada contra um servidor real. O cliente envia apenas a mensagem atual, sem histórico de conversas nem memórias locais nesta primeira integração.
 - Validação: revisão estática dos arquivos e commits via API GitHub. Testes, typecheck, lint, export, build APK e teste físico não foram executados.
+
+
+## 2026-12-28 — Verificação real da ponte generativa
+
+- A tela de configuração agora testa a ponte HTTPS com uma solicitação curta antes de ativar o provedor. Só marca a conexão como ativa depois de receber uma resposta válida do contrato ULTRON (`text` e modelo opcional).
+- Se o teste falhar, a configuração ativa é limpa e o app permanece no modo local; a tela mostra o erro retornado pelo cliente. O botão impede tentativas duplicadas enquanto a chamada está em andamento.
+- O teste exige servidor acessível, token Bearer válido e resposta no formato da ponte ULTRON; não basta apontar diretamente para a API HTTP padrão do Ollama sem um adaptador compatível.
+- Validação realizada: inspeção estática do handler e conferência do commit pelo GitHub. Não executei testes automatizados, typecheck, lint, build ou teste com servidor real.
