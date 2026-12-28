@@ -9,6 +9,7 @@ import { router, useFocusEffect } from "expo-router";
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 
 import { answerLocally } from "@/lib/brain";
+import { routeToAgent } from "@/lib/agentRouter";
 import { getCurrentWeather, type WeatherSnapshot } from "@/lib/weather";
 import { Speech, useSpeechRecognitionEvent } from "@/lib/speech";
 import { useThemeColors } from "@/lib/theme";
@@ -86,6 +87,7 @@ export default function ULTRONScreen() {
   const [phase, setPhaseState] = useState<Phase>("idle");
   const [heard, setHeard] = useState("");
   const [reply, setReply] = useState("");
+  const [activeAgent, setActiveAgent] = useState("");
   const [typedInput, setTypedInput] = useState("");
   const [notice, setNotice] = useState("");
   const [primer, setPrimer] = useState(false);
@@ -163,6 +165,8 @@ export default function ULTRONScreen() {
     async (text: string) => {
       setPhase("thinking");
       // O núcleo padrão responde no próprio aparelho; não depende de servidor, token ou internet.
+      const agent = routeToAgent(text);
+      setActiveAgent(agent.name);
       const answer = answerLocally(text);
       setNotice("");
       setReply(answer);
@@ -350,7 +354,7 @@ export default function ULTRONScreen() {
               ) : null}
               {reply ? (
                 <View className="mt-inset">
-                  <Text className="text-[13px] text-primary">ULTRON</Text>
+                  <Text className="text-[13px] text-primary">ULTRON · Agente: {activeAgent || "Comunicador"}</Text>
                   <Text className="mt-inline text-[22px] leading-[30px] text-foreground" accessibilityLiveRegion="polite">
                     {reply}
                   </Text>
