@@ -112,6 +112,22 @@ export default function ULTRONScreen() {
     const timer = setInterval(() => setClock(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
+  const announcementDone = useRef(false);
+
+  // Announce the local date and time once per screen session, respecting the voice setting.
+  useEffect(() => {
+    if (!preferencesLoaded || announcementDone.current) return;
+    announcementDone.current = true;
+    if (!preferences.voice) return;
+    const weekday = clock.toLocaleDateString("pt-BR", { weekday: "long" });
+    const date = clock.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+    const time = clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    Voice.speak(`Olá! Eu sou o ULTRON. Hoje é ${weekday}, ${date}. Agora são ${time}.`, {
+      language: "pt-BR",
+      rate: 0.92,
+    });
+  }, [preferencesLoaded, preferences.voice, clock]);
+
   const phaseRef = useRef<Phase>("idle");
   const heardRef = useRef("");
   const conversationRef = useRef<ChatMessage[]>([]);
@@ -279,9 +295,14 @@ export default function ULTRONScreen() {
       >
         <Pressable onPress={() => router.push("/notes")} accessibilityRole="button" className="mb-3 self-end rounded-full border border-primary/50 px-4 py-2 active:opacity-60"><Text className="text-[13px] font-semibold text-primary">▤ Notas e tarefas</Text></Pressable>
         <Pressable onPress={() => router.push("/settings")} accessibilityRole="button" className="mb-4 self-end rounded-full border border-primary px-4 py-2 active:opacity-60"><Text className="text-[13px] font-semibold text-primary">⚙ Configurações</Text></Pressable>
-        <View className="mb-5 w-full items-center rounded-2xl border border-primary/30 bg-card px-4 py-3">
-          <Text className="text-[30px] font-light tracking-[2px] text-foreground">{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>
-          <Text className="mt-1 text-[13px] capitalize text-muted-foreground">{clock.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</Text>
+        <View className="mb-5 w-full rounded-2xl border border-primary/30 bg-card px-4 py-3">
+          <View className="items-center">
+            <Text className="text-[30px] font-light tracking-[2px] text-foreground">{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>
+            <Text className="mt-1 text-[13px] capitalize text-muted-foreground">{clock.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</Text>
+          </View>
+          <View className="mt-3 flex-row items-center justify-center border-t border-border pt-3">
+            <Text className="text-[13px] text-muted-foreground">☁ Clima: localização ainda não conectada</Text>
+          </View>
         </View>
 
         <View className="mt-group items-center">
