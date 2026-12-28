@@ -31,7 +31,7 @@ Cada plataforma terá um adaptador de runtime próprio, escolhido após validar 
 
 ### Contrato de runtime
 
-A camada TypeScript deve depender de uma interface de alto nível (estado, disponibilidade, carregar/descarregar modelo, gerar resposta, cancelar e liberar recursos), não de APIs específicas de um único motor. O módulo nativo implementa o contrato por plataforma. Esta interface ainda precisa ser implementada; esta decisão não significa que já exista inferência nativa.
+A camada TypeScript agora define o contrato de alto nível em `expo/lib/localInference.ts` (estado, carregar/descarregar modelo, gerar resposta e cancelar via AbortSignal). O adaptador atual responde explicitamente que o runtime nativo não está integrado; ele não simula geração. O mesmo arquivo inclui triagem preliminar de um candidato Qwen3 0.6B GGUF Q4: Android API 28+, ABI arm64-v8a, 4 GB de RAM total e 2 GB livres. Esses números são filtros conservadores iniciais, não garantia de desempenho, e nenhum modelo é baixado automaticamente. Medições reais do hardware ainda não foram ligadas ao perfil do aparelho.
 
 ## Casa inteligente: ULTRON Smart Home
 
@@ -64,9 +64,9 @@ Zigbee e Z-Wave exigem rádio/hub ou ponte compatível; não são habilitados ap
 
 ## Estado real nesta revisão
 
-Já existe um app Expo multiplataforma com interface, roteamento determinístico de agentes, recursos locais, memória explícita e pesquisa/clima opcionais pela internet. A tela Configurações agora apresenta o plano Smart Home e deixa claro que ainda não há integração residencial ativa.
+Já existe um app Expo multiplataforma com interface, roteamento determinístico de agentes, recursos locais, memória explícita e pesquisa/clima opcionais pela internet. A tela Configurações agora apresenta o estado do runtime e dos adaptadores Smart Home. `expo/lib/smartHome.ts` define os contratos de descoberta, pareamento e execução, valida autorização/capacidade e exige confirmação para ações sensíveis. Os adaptadores Matter/MQTT/Home Assistant atuais são stubs indisponíveis; não descobrem nem controlam aparelhos. O roteador também encaminha intenções domésticas ao agente Casa Inteligente, marcado como limitado.
 
-Ainda não estão implementados: runtime LLM nativo, gerenciador de modelos, controlador Matter, cliente MQTT, integração Home Assistant, descoberta/pareamento de dispositivos, sincronização entre instalações ou controle remoto seguro. Não há APK validado nesta revisão.
+Ainda não estão implementados: runtime LLM nativo, gerenciador/baixador de modelos, leitura nativa confiável de RAM/ABI/armazenamento, controlador Matter, cliente MQTT, integração Home Assistant, descoberta/pareamento real, sincronização entre instalações ou controle remoto seguro. Não há APK validado nesta revisão.
 
 ## Próximas etapas técnicas
 
