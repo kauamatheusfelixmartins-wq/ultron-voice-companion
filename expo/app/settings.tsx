@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { getOnlineBrainConfig, setOnlineBrainConfig } from "@/lib/onlineBrainSession";
-import { Linking, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { Alert, Linking, Platform, Pressable, ScrollView, Share, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
@@ -41,9 +41,13 @@ export default function SettingsScreen() {
   const [onlineEndpoint, setOnlineEndpoint] = useState("");
   const [onlineToken, setOnlineToken] = useState("");
   const [onlineStatus, setOnlineStatus] = useState("Não configurado nesta sessão.");
+  const [weatherCity, setWeatherCity] = useState("Deodápolis, MS");
+  const [transferText, setTransferText] = useState("");
+  const [transferStatus, setTransferStatus] = useState("");
 
   useEffect(() => {
     AsyncStorage.getItem(ONLINE_ENDPOINT_KEY).then((endpoint) => { if (endpoint) setOnlineEndpoint(endpoint); }).catch(() => {});
+    AsyncStorage.getItem("ultron.weather.city.v1").then((city) => { if (city) setWeatherCity(city); }).catch(() => {});
     const active = getOnlineBrainConfig();
     if (active) { setOnlineEndpoint(active.endpoint); setOnlineStatus("Cérebro online configurado nesta sessão."); }
     AsyncStorage.getItem(KEY).then((raw) => {
@@ -86,6 +90,17 @@ export default function SettingsScreen() {
         <SettingRow title="Manter tela ligada" detail="Preferência para manter a tela ativa enquanto usa o ULTRON." value={prefs.keepAwake} onChange={(v) => update("keepAwake", v)} />
         <SettingRow title="Ativação pela palavra ULTRON" detail="Ainda não disponível. O microfone não fica ouvindo em segundo plano." value={false} onChange={() => {}} disabled />
 
+        <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CLIMA E LOCALIZAÇÃO</Text>
+        <Text className="mb-2 text-[13px] leading-5 text-muted-foreground">Informe sua cidade. O ULTRON consulta a previsão atual pela internet sem precisar ativar o GPS.</Text>
+        <TextInput value={weatherCity} onChangeText={setWeatherCity} placeholder="Ex.: Deodápolis, MS" placeholderTextColor="#82909B" className="mb-2 rounded-xl border border-border bg-card px-3 py-3 text-foreground" />
+        <Pressable accessibilityRole="button" className="items-center rounded-xl border border-primary/60 px-4 py-3" onPress={() => {
+          const city = weatherCity.trim();
+          if (city.length < 2) { setTransferStatus("Informe uma cidade válida."); return; }
+          AsyncStorage.setItem("ultron.weather.city.v1", city).then(() => setTransferStatus("Cidade salva. O clima será atualizado na tela inicial.")).catch(() => setTransferStatus("Não consegui salvar a cidade."));
+        }}>
+          <Text className="font-semibold text-primary">Salvar cidade do clima</Text>
+        </Pressable>
+
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CÉREBRO ONLINE</Text>
         <Text className="mb-3 text-[13px] leading-5 text-muted-foreground">Conecte sua ponte HTTPS com Ollama. O token fica somente na memória desta sessão e será solicitado novamente quando o aplicativo reiniciar.</Text>
         <Text className="mb-1 text-[13px] font-semibold text-foreground">Endereço HTTPS do servidor</Text>
@@ -111,6 +126,54 @@ export default function SettingsScreen() {
           <Text className="text-[13px] font-semibold text-muted-foreground">Desconectar cérebro online</Text>
         </Pressable>
         <Text accessibilityLiveRegion="polite" className="text-[12px] text-muted-foreground">{onlineStatus}</Text>
+
+        <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">BACKUP E TRANSFERÊNCIA</Text>
+        <Text className="mb-3 text-[13px] leading-5 text-muted-foreground">Exporte suas preferências, cidade, notas e tarefas para compartilhar com o notebook. O token do servidor e credenciais não entram no backup.</Text>
+        <Pressable accessibilityRole="button" className="mb-3 items-center rounded-xl bg-primary px-4 py-3" onPress={async () => {
+          try {
+            const keys = [KEY, "ultron.notes-and-tasks.v1", "ultron.weather.city.v1", ONLINE_ENDPOINT_KEY];
+            const values = await AsyncStorage.multiGet(keys);
+            const backup = { format: "ultron-backup", version: 1, createdAt: new Date().toISOString(), data: Object.fromEntries(values) };
+            const result = await Share.share({ title: "Backup ULTRON", message: JSON.stringify(backup, null, 2) });
+            setTransferStatus(result.action === Share.sharedAction ? "Backup preparado para compartilhar." : "Compartilhamento cancelado.");
+          } catch { setTransferStatus("Não foi possível preparar o backup."); }
+        }}>
+          <Text className="font-semibold text-primary-foreground">Exportar backup para notebook</Text>
+        </Pressable>
+        <Text className="mb-1 text-[13px] font-semibold text-foreground">Importar backup (cole o conteúdo JSON)</Text>
+        <TextInput value={transferText} onChangeText={setTransferText} multiline autoCapitalize="none" placeholder="Cole aqui o backup exportado..." placeholderTextColor="#82909B" className="mb-2 min-h-[110px] rounded-xl border border-border bg-card px-3 py-3 text-foreground" />
+        <Pressable accessibilityRole="button" className="items-center rounded-xl border border-primary/60 px-4 py-3" onPress={() => {
+          try {
+            const parsed = JSON.parse(transferText) as { format?: string; version?: number; data?: Record<string, string | null> };
+            if (parsed.format !== "ultron-backup" || parsed.version !== 1 || !parsed.data || typeof parsed.data !== "object") throw new Error("Formato de backup inválido.");
+            const allowed = [KEY, "ultron.notes-and-tasks.v1", "ultron.weather.city.v1", ONLINE_ENDPOINT_KEY];
+            const pairs: [string, string][] = [];
+            for (const key of allowed) {
+              const value = parsed.data[key];
+              if (typeof value === "string") {
+                if (key === KEY) {
+                  const prefs = JSON.parse(value);
+                  if (!prefs || typeof prefs !== "object" || typeof prefs.voice !== "boolean" || typeof prefs.haptics !== "boolean" || typeof prefs.keepAwake !== "boolean" || typeof prefs.wakeWord !== "boolean") throw new Error("Preferências inválidas no backup.");
+                }
+                if (key === "ultron.notes-and-tasks.v1") {
+                  const notes = JSON.parse(value);
+                  if (!Array.isArray(notes) || notes.some((item) => !item || typeof item.id !== "string" || !["note", "task"].includes(item.kind) || typeof item.title !== "string" || typeof item.done !== "boolean" || typeof item.createdAt !== "number")) throw new Error("Notas ou tarefas inválidas no backup.");
+                }
+                pairs.push([key, value]);
+              }
+            }
+            void AsyncStorage.multiSet(pairs).then(() => {
+              setTransferStatus("Backup importado. Volte à tela inicial para atualizar os dados.");
+              const city = parsed.data?.["ultron.weather.city.v1"];
+              if (typeof city === "string") setWeatherCity(city);
+            }).catch(() => setTransferStatus("Falha ao gravar o backup neste aparelho."));
+          } catch (error) {
+            setTransferStatus(error instanceof Error ? error.message : "Backup inválido.");
+          }
+        }}>
+          <Text className="font-semibold text-primary">Restaurar neste aparelho</Text>
+        </Pressable>
+        {transferStatus ? <Text accessibilityLiveRegion="polite" className="mt-2 text-[12px] text-muted-foreground">{transferStatus}</Text> : null}
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">DISPOSITIVO</Text>
         <SystemRow title="Wi-Fi" detail="Abrir o painel de redes sem fio do Android." onPress={() => openAndroidPanel("android.settings.WIFI_SETTINGS")} />
