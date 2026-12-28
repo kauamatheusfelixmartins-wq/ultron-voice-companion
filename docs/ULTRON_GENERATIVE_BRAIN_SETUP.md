@@ -1,53 +1,84 @@
-# Como usar o cérebro generativo do ULTRON PRO
+# ULTRON PRO — instalar o modelo gratuito no Windows
 
-## Estado real
+## Modelo recomendado para começar
 
-O aplicativo já contém o cliente e a tela de configuração para um provedor generativo opcional. Isso **não significa que exista um modelo hospedado pelo projeto** ou que o app já venha com um modelo offline instalado.
+Use `qwen3:0.6b` neste computador se ele tiver somente 4 GB de RAM. O arquivo do modelo tem aproximadamente 523 MB, mas o Windows, o Ollama e o próprio modelo também consomem memória durante a execução. O modelo 4B exige muito mais recursos e não é a escolha inicial recomendada para esse hardware.
 
-Para obter respostas generativas, é necessário ter:
-- um servidor que execute Ollama e tenha um modelo instalado (a configuração atual seleciona `qwen3:4b`);
-- uma ponte HTTPS acessível pelo aparelho;
-- um token Bearer que a ponte reconheça.
+A página oficial do modelo: https://ollama.com/library/qwen3:0.6b
 
-O endpoint HTTP padrão do Ollama não é suficiente por si só: o cliente ULTRON espera o contrato abaixo. Não exponha a porta do Ollama diretamente à internet.
+## Passo 1 — instalar Ollama
 
-## Contrato da ponte
+1. Abra https://ollama.com/download/windows
+2. Clique para baixar o instalador do Windows.
+3. Abra o arquivo baixado (OllamaSetup.exe).
+4. Siga a instalação padrão.
+5. Abra o Ollama pelo menu Iniciar. Ele fica disponível em segundo plano.
 
-O app envia um POST para `<endpoint>/api/chat` (ou usa o endpoint se já terminar em `/api/chat`), com:
-- `Content-Type: application/json`;
-- `Authorization: Bearer <token>`;
-- JSON com `messages` (papéis `system`, `user` e `assistant`) e, opcionalmente, `model`.
+## Passo 2 — baixar o modelo
 
-A ponte deve encaminhar a conversa ao Ollama e devolver JSON neste formato:
+1. Abra o menu Iniciar do Windows.
+2. Digite `PowerShell` e abra o Windows PowerShell.
+3. Copie e execute:
 
-```json
-{
-  "text": "Resposta gerada pelo modelo",
-  "model": "qwen3:4b"
-}
+```powershell
+ollama pull qwen3:0.6b
 ```
 
-A resposta precisa conter `text` não vazio. A ponte deve validar o token, limitar tamanho e tempo das requisições e não registrar tokens ou conteúdo privado nos logs. Use TLS válido; não desative a autenticação.
+4. Aguarde o download terminar. É necessário estar conectado à internet.
 
-## Configurar no aplicativo
+## Passo 3 — conversar com o modelo
 
-1. Inicie o app ULTRON PRO.
-2. Abra **Configurações** e localize **Modelo generativo opcional**.
-3. Informe a URL HTTPS da ponte e o token Bearer.
-4. Toque em **Testar e conectar nesta sessão**.
-5. Aguarde a mensagem de conexão confirmada. Se falhar, o app continua no modo local.
+No mesmo PowerShell, execute:
 
-O endpoint pode ser lembrado no aparelho. O token não é persistido: após reiniciar o app, informe-o novamente e teste a conexão. Para desconectar, use o botão de desconexão na mesma seção.
+```powershell
+ollama run qwen3:0.6b
+```
 
-## O que funciona sem configurar servidor
+Digite:
 
-O modo local oferece a interface, voz do sistema, comandos de lembretes, memória explícita local e pesquisa online quando há internet. A pesquisa e o clima dependem de conexão. Sem uma ponte configurada, conversas gerais usam respostas locais, não um LLM.
+```text
+Responda em português: diga que você está conectado ao ULTRON.
+```
 
-O LG K11+ com Android 7.1.2 não deve ser considerado capaz de executar localmente o modelo Qwen3:4b. A execução on-device exige uma integração nativa e avaliação de memória, armazenamento e desempenho que ainda não foram feitas.
+Para sair da conversa, digite `/bye`.
 
-## Limitações conhecidas
+## Passo 4 — confirmar que o modelo foi instalado
 
-- A ponte e o Ollama precisam ser instalados e mantidos separadamente.
-- A conexão generativa atual atende conversa geral, cálculo e comunicação; memória, lembretes e pesquisa continuam nos fluxos especializados.
-- A primeira integração envia a mensagem atual, não o histórico completo nem as memórias locais.
-- Não há APK validado nem confirmação de execução em aparelho nesta revisão.
+Execute:
+
+```powershell
+ollama list
+```
+
+A lista deve mostrar `qwen3:0.6b`.
+
+Para testar a API local do Ollama:
+
+```powershell
+$body = @{
+  model = "qwen3:0.6b"
+  messages = @(@{ role = "user"; content = "Responda apenas: ULTRON funcionando." })
+  stream = $false
+} | ConvertTo-Json -Depth 5
+
+Invoke-RestMethod -Uri "http://localhost:11434/api/chat" -Method Post -ContentType "application/json" -Body $body
+```
+
+A resposta deve conter o texto gerado pelo modelo.
+
+## Próxima etapa: ligar o modelo ao aplicativo ULTRON
+
+O Ollama instalado no computador ainda não conecta diretamente ao app: o aplicativo exige uma ponte HTTPS autenticada. Este repositório contém essa ponte em `bridge/server.mjs`. O próximo passo é instalar Node.js 20+, iniciar a ponte com o mesmo modelo `qwen3:0.6b` e publicar a rota através de HTTPS seguro. Não exponha a porta 11434 diretamente à internet.
+
+O endpoint do app deve ser HTTPS. `http://localhost:11434` funciona apenas como teste local do Ollama e não deve ser colocado no campo HTTPS do app.
+
+## Se der erro
+
+- Se aparecer “ollama não é reconhecido”: feche e abra novamente o PowerShell; se persistir, reinicie o Windows e confirme que o Ollama foi instalado.
+- Se não conectar: abra o aplicativo Ollama pelo menu Iniciar e tente novamente.
+- Se o download falhar: confira a internet e repita `ollama pull qwen3:0.6b`.
+- Se o computador ficar muito lento ou faltar memória: feche programas pesados. Não tente o modelo 4B nesse computador.
+
+## O que não foi feito automaticamente
+
+A instalação precisa ser executada no seu Windows, pois não tenho acesso remoto ao seu computador. Nenhum modelo foi baixado no seu PC por esta alteração. Este guia e o código da ponte estão no repositório; o funcionamento real depende de seguir os passos e testar no computador.
