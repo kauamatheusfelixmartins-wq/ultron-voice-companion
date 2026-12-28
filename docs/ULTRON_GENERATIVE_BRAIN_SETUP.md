@@ -1,84 +1,34 @@
-# ULTRON PRO — instalar o modelo gratuito no Windows
+# ULTRON — status da IA generativa no dispositivo
 
-## Modelo recomendado para começar
+> Este documento substitui o antigo tutorial de Ollama no Windows. O notebook é somente estação de desenvolvimento, compilação e transferência. Não instale nem mantenha Ollama/ponte no notebook como requisito do ULTRON.
 
-Use `qwen3:0.6b` neste computador se ele tiver somente 4 GB de RAM. O arquivo do modelo tem aproximadamente 523 MB, mas o Windows, o Ollama e o próprio modelo também consomem memória durante a execução. O modelo 4B exige muito mais recursos e não é a escolha inicial recomendada para esse hardware.
+## Arquitetura correta
 
-A página oficial do modelo: https://ollama.com/library/qwen3:0.6b
+O objetivo é executar o modelo generativo no próprio celular, tablet ou outro dispositivo compatível. Cada plataforma precisará de um runtime nativo validado. Para Android, a investigação inicial registrada em [ULTRON_MULTIPLATFORM_ARCHITECTURE.md](./ULTRON_MULTIPLATFORM_ARCHITECTURE.md) considera llama.cpp/GGUF integrado por módulo nativo Expo/React Native.
 
-## Passo 1 — instalar Ollama
+A documentação do llama.cpp apresenta integração Android e compilação com Android NDK, incluindo um exemplo com Android API 28. Isso é uma referência de compilação, não garantia de suporte para todo aparelho. O app atual declara minSdk 25; a compatibilidade entre o app e o runtime deverá ser resolvida sem quebrar o perfil básico de aparelhos antigos.
 
-1. Abra https://ollama.com/download/windows
-2. Clique para baixar o instalador do Windows.
-3. Abra o arquivo baixado (OllamaSetup.exe).
-4. Siga a instalação padrão.
-5. Abra o Ollama pelo menu Iniciar. Ele fica disponível em segundo plano.
+## O que existe hoje
 
-## Passo 2 — baixar o modelo
+- Respostas locais determinísticas e agentes de ferramentas.
+- Memória explícita local, lembretes e pesquisa/clima opcionais pela internet.
+- Cliente e ponte Ollama antigos permanecem no repositório por histórico/compatibilidade, mas não fazem parte do caminho recomendado nem da experiência principal.
+- Não existe ainda um LLM nativo integrado, gerenciador de modelos ou inferência offline generativa comprovada.
 
-1. Abra o menu Iniciar do Windows.
-2. Digite `PowerShell` e abra o Windows PowerShell.
-3. Copie e execute:
+## O que não fazer
 
-```powershell
-ollama pull qwen3:0.6b
-```
+- Não usar o notebook como servidor Ollama.
+- Não exigir que o notebook fique ligado.
+- Não publicar uma ponte HTTPS como etapa obrigatória.
+- Não baixar modelo sem verificar memória, armazenamento, arquitetura, licença e compatibilidade do aparelho.
+- Não prometer que Android 7.1.2/API 25 ou o LG K11+ executará um LLM moderno.
 
-4. Aguarde o download terminar. É necessário estar conectado à internet.
+## Próxima implementação
 
-## Passo 3 — conversar com o modelo
+1. Definir contrato TypeScript de runtime independente do motor.
+2. Criar módulo nativo Android com llama.cpp/GGUF e testes de carregamento/geração/cancelamento.
+3. Medir recursos do dispositivo com APIs nativas e selecionar modelos conservadoramente.
+4. Manter fallback local se o modelo não puder ser carregado.
+5. Validar em celulares e tablets reais antes de declarar compatibilidade.
 
-No mesmo PowerShell, execute:
-
-```powershell
-ollama run qwen3:0.6b
-```
-
-Digite:
-
-```text
-Responda em português: diga que você está conectado ao ULTRON.
-```
-
-Para sair da conversa, digite `/bye`.
-
-## Passo 4 — confirmar que o modelo foi instalado
-
-Execute:
-
-```powershell
-ollama list
-```
-
-A lista deve mostrar `qwen3:0.6b`.
-
-Para testar a API local do Ollama:
-
-```powershell
-$body = @{
-  model = "qwen3:0.6b"
-  messages = @(@{ role = "user"; content = "Responda apenas: ULTRON funcionando." })
-  stream = $false
-} | ConvertTo-Json -Depth 5
-
-Invoke-RestMethod -Uri "http://localhost:11434/api/chat" -Method Post -ContentType "application/json" -Body $body
-```
-
-A resposta deve conter o texto gerado pelo modelo.
-
-## Próxima etapa: ligar o modelo ao aplicativo ULTRON
-
-O Ollama instalado no computador ainda não conecta diretamente ao app: o aplicativo exige uma ponte HTTPS autenticada. Este repositório contém essa ponte em `bridge/server.mjs`. O próximo passo é instalar Node.js 20+, iniciar a ponte com o mesmo modelo `qwen3:0.6b` e publicar a rota através de HTTPS seguro. Não exponha a porta 11434 diretamente à internet.
-
-O endpoint do app deve ser HTTPS. `http://localhost:11434` funciona apenas como teste local do Ollama e não deve ser colocado no campo HTTPS do app.
-
-## Se der erro
-
-- Se aparecer “ollama não é reconhecido”: feche e abra novamente o PowerShell; se persistir, reinicie o Windows e confirme que o Ollama foi instalado.
-- Se não conectar: abra o aplicativo Ollama pelo menu Iniciar e tente novamente.
-- Se o download falhar: confira a internet e repita `ollama pull qwen3:0.6b`.
-- Se o computador ficar muito lento ou faltar memória: feche programas pesados. Não tente o modelo 4B nesse computador.
-
-## O que não foi feito automaticamente
-
-A instalação precisa ser executada no seu Windows, pois não tenho acesso remoto ao seu computador. Nenhum modelo foi baixado no seu PC por esta alteração. Este guia e o código da ponte estão no repositório; o funcionamento real depende de seguir os passos e testar no computador.
+Nenhuma instalação de modelo, build APK ou teste físico foi realizado por este documento.
