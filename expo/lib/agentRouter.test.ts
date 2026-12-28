@@ -17,3 +17,15 @@ test("normalizes accents when identifying intent", () => {
   expect(routeToAgent("pesquise notícias sobre ciência").id).toBe("researcher");
   expect(routeToAgent("o que você lembra?").id).toBe("memory");
 });
+
+test("routes smart home requests to the limited home specialist", () => {
+  expect(routeToAgent("ULTRON, apague a luz da sala").id).toBe("home");
+  expect(routeToAgent("ligue a tomada inteligente").id).toBe("home");
+  expect(routeToAgent("quero conectar Matter").id).toBe("home");
+});
+
+test("marks smart home as limited until real protocol adapters exist", async () => {
+  const agent = (await import("./agentRouter")).listSpecialistAgents().find((item) => item.id === "home");
+  expect(agent?.status).toBe("limited");
+  expect(agent?.capability).toContain("ainda não conectados");
+});
