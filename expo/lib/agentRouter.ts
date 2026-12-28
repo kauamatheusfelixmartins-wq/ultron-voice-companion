@@ -1,4 +1,4 @@
-export type AgentId = "commander" | "analyst" | "planner" | "researcher" | "memory" | "communicator";
+export type AgentId = "commander" | "analyst" | "planner" | "researcher" | "memory" | "communicator" | "home";
 
 export type AgentInfo = {
   id: AgentId;
@@ -15,6 +15,7 @@ const AGENTS: AgentInfo[] = [
   { id: "researcher", name: "Pesquisador", mission: "Localizar informações e comparar fontes", capability: "Busca gratuita na Wikipedia e no catálogo acadêmico OpenAlex", status: "active" },
   { id: "memory", name: "Memória", mission: "Acessar informações salvas localmente", capability: "Memória explícita persistida neste aparelho; sem gravação automática", status: "active" },
   { id: "communicator", name: "Comunicador", mission: "Formular e apresentar a resposta em português", capability: "Respostas locais e voz do sistema", status: "active" },
+  { id: "home", name: "Casa Inteligente", mission: "Interpretar pedidos sobre aparelhos e automações residenciais", capability: "Roteamento e validação de intenção; adaptadores Matter/MQTT ainda não conectados", status: "limited" },
 ];
 
 function normalize(value: string): string {
