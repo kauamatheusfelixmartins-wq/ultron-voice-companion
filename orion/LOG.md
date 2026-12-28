@@ -276,3 +276,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Referência de compatibilidade: documentação oficial Expo SecureStore recomenda `~58.0.4`; SDK 58 suporta Android 7+. A dependência SecureStore ainda não foi adicionada porque não foi possível regenerar o lockfile Bun neste ambiente.
 - Commits: `2e3828402c1d0173c3976832649200dc4f6a722f` (sessão em memória), `7fc3e8474f2255baf395c4ce8d51b18794c5f84d` (configuração), `68d83c4c3270091cd7e899aca630cf3893c07a31` (integração), `7725760671b4a4d933f49ed9450ef2647e9cef53` (import).
 - Limitações: o token não persiste após reiniciar; não há teste executado, typecheck, build, APK ou teste real contra servidor. A integração é registrada no código, mas ainda não está validada em execução.
+
+
+## 2026-12-28 — Saudação falada com data e hora
+
+- Branch conferida antes da edição: `feat/ultron-settings-foundation`; HEAD inicial `a2b7873f35c3a91a9a0a61a98110a07e2fb32c04`.
+- A tela principal já exibia a hora e a data locais, atualizadas pelo relógio do dispositivo. Mantive esse comportamento.
+- Adicionei uma saudação falada em português com dia da semana, data completa e hora local, uma vez por sessão da tela e somente quando a preferência de voz estiver ativada.
+- A tela agora informa explicitamente que o clima ainda não está conectado; nenhuma temperatura ou condição meteorológica foi inventada. A localização e a previsão real ficam para a próxima etapa, que exige integração de localização e fonte meteorológica.
+- Não adicionei dependências, não alterei IDs de aplicativo, login, armazenamento, permissões ou servidor.
+- Validação: conteúdo e pontos de inserção conferidos estaticamente via GitHub. Typecheck, lint, execução, fala real, previsão do tempo e APK não foram executados nesta etapa.
