@@ -9,6 +9,7 @@ import { router, useFocusEffect } from "expo-router";
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 
 import { answerLocally } from "@/lib/brain";
+import { getCurrentWeather, type WeatherSnapshot } from "@/lib/weather";
 import { askOnlineBrain, type ChatMessage } from "@/lib/onlineBrain";
 import { getOnlineBrainConfig } from "@/lib/onlineBrainSession";
 import { Speech, useSpeechRecognitionEvent } from "@/lib/speech";
@@ -111,6 +112,33 @@ export default function ULTRONScreen() {
   useEffect(() => {
     const timer = setInterval(() => setClock(new Date()), 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
+  const [weatherMessage, setWeatherMessage] = useState("Configure sua cidade nas configurações.");
+  useEffect(() => {
+    let active = true;
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const loadWeather = async () => {
+      const city = await AsyncStorage.getItem("ultron.weather.city.v1").catch(() => null);
+      if (!active) return;
+      if (!city?.trim()) {
+        setWeatherMessage("Configure sua cidade nas configurações.");
+        return;
+      }
+      try {
+        const current = await getCurrentWeather(city);
+        if (!active) return;
+        setWeather(current);
+        setWeatherMessage("");
+      } catch (error) {
+        if (!active) return;
+        setWeatherMessage(error instanceof Error ? error.message : "Não foi possível consultar o clima.");
+      }
+    };
+    void loadWeather();
+    interval = setInterval(() => { void loadWeather(); }, 30 * 60 * 1000);
+    return () => { active = false; if (interval) clearInterval(interval); };
   }, []);
   const announcementDone = useRef(false);
 
@@ -300,8 +328,14 @@ export default function ULTRONScreen() {
             <Text className="text-[30px] font-light tracking-[2px] text-foreground">{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>
             <Text className="mt-1 text-[13px] capitalize text-muted-foreground">{clock.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</Text>
           </View>
-          <View className="mt-3 flex-row items-center justify-center border-t border-border pt-3">
-            <Text className="text-[13px] text-muted-foreground">☁ Clima: localização ainda não conectada</Text>
+          <View className="mt-3 border-t border-border pt-3">
+            {weather ? (
+              <View className="items-center">
+                <Text className="text-[15px] font-semibold text-foreground">{weather.city} · {weather.description}</Text>
+                <Text className="mt-1 text-[25px] font-light text-primary">{Math.round(weather.temperature)}°C</Text>
+                <Text className="text-[12px] text-muted-foreground">Sensação {Math.round(weather.apparentTemperature)}°C · Umidade {weather.humidity}% · Vento {Math.round(weather.windSpeed)} km/h</Text>
+              </View>
+            ) : <Text className="text-center text-[13px] text-muted-foreground">☁ {weatherMessage}</Text>}
           </View>
         </View>
 
