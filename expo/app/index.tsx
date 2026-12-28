@@ -216,7 +216,7 @@ export default function ULTRONScreen() {
               let permission = await Notifications.getPermissionsAsync();
               if (!permission.granted) permission = await Notifications.requestPermissionsAsync();
               if (permission.granted) {
-                if (Platform.OS === "android") {
+                if (Platform.OS === "android" && Number(Platform.Version) >= 26) {
                   await Notifications.setNotificationChannelAsync("ultron-reminders", {
                     name: "Alarmes e lembretes do ULTRON",
                     importance: Notifications.AndroidImportance.HIGH,
@@ -224,7 +224,7 @@ export default function ULTRONScreen() {
                 }
                 reminder.notificationId = await Notifications.scheduleNotificationAsync({
                   content: { title: reminder.kind === "alarm" ? "Alarme do ULTRON" : "Lembrete do ULTRON", body: reminder.label || dueText(reminder) },
-                  trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: command.at, ...(Platform.OS === "android" ? { channelId: "ultron-reminders" } : {}) },
+                  trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: command.at, ...(Platform.OS === "android" && Number(Platform.Version) >= 26 ? { channelId: "ultron-reminders" } : {}) },
                 });
               }
             } catch {
