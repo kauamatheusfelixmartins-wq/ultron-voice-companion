@@ -1,63 +1,69 @@
-# ULTRON PRO — Ollama HTTPS bridge
+# ULTRON PRO — ponte Ollama
 
-This small Node.js 20+ service adapts the ULTRON app contract to Ollama's `/api/chat`. It is an optional bridge, not a hosted service and not an on-device model. Keep Ollama bound to localhost and expose this bridge only through a TLS reverse proxy (for example, Caddy). Never expose Ollama's port 11434 publicly.
+Serviço Node.js 20+ que adapta o aplicativo ULTRON ao endpoint local do Ollama. Modelo padrão: `qwen3:0.6b`, uma opção mais leve para computadores com pouca memória. O serviço não hospeda o modelo e não substitui a instalação do Ollama.
 
-## 1. Install a model on the host
+## Instalar o Ollama no Windows
 
-Install Ollama from its official distribution, then run:
+1. Baixe e instale em https://ollama.com/download/windows.
+2. Abra o PowerShell e execute:
 
-```sh
-ollama pull qwen3:4b
-ollama list
+```powershell
+ollama pull qwen3:0.6b
+ollama run qwen3:0.6b
 ```
 
-The host must have enough RAM for the model. If it cannot load Qwen3:4b, choose a smaller model and change `OLLAMA_MODEL` and the app's configured model together.
+3. Digite uma mensagem para confirmar que respondeu; use `/bye` para sair.
+4. Confira a instalação com `ollama list`.
 
-## 2. Start the bridge
+## Preparar a ponte
 
-Requires Node.js 20 or newer. From this directory:
+Instale Node.js 20 ou mais recente em https://nodejs.org/.
 
-```sh
-cp .env.example .env
-```sh
-openssl rand -hex 32
-```
-```
+No PowerShell, entre na pasta `bridge` do repositório e configure as variáveis desta sessão:
 
-Put the generated secret in `ULTRON_BRIDGE_TOKEN` in your service environment; do not commit `.env`. Set `OLLAMA_URL`, `OLLAMA_MODEL`, `HOST=127.0.0.1`, and `PORT=8787`, then start:
-
-```sh
+```powershell
+$env:ULTRON_BRIDGE_TOKEN = [guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()
+$env:OLLAMA_URL = "http://127.0.0.1:11434"
+$env:OLLAMA_MODEL = "qwen3:0.6b"
+$env:HOST = "127.0.0.1"
+$env:PORT = "8787"
 node server.mjs
 ```
 
-The process intentionally binds to loopback by default. Run it under a service manager and place a TLS reverse proxy in front of it. The public HTTPS URL must forward `/api/chat` to `http://127.0.0.1:8787/api/chat`. Configure the app with that HTTPS URL and the same bearer token.
+Guarde o token gerado no PowerShell para inserir no app. Não o publique nem o envie em capturas de tela. Mantenha essa janela aberta enquanto usar a ponte.
 
-For a browser build, set `ALLOWED_ORIGINS` to the exact app origin(s), separated by commas. Do not use wildcard CORS with bearer credentials.
+Em outro PowerShell, teste localmente:
 
-## 3. Test
-
-```sh
-curl --fail-with-body https://YOUR-DOMAIN/api/chat \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"model":"qwen3:4b","messages":[{"role":"user","content":"Responda apenas: ULTRON conectado."}]}'
+```powershell
+$token = $env:ULTRON_BRIDGE_TOKEN
 ```
 
-Expected shape:
+Como variáveis de ambiente são específicas de cada janela, copie o token da primeira janela e use:
 
-```json
-{"text":"ULTRON conectado.","model":"qwen3:4b"}
+```powershell
+$headers = @{ Authorization = "Bearer COLE_AQUI_O_TOKEN" }
+$body = @{
+  model = "qwen3:0.6b"
+  messages = @(@{ role = "user"; content = "Responda apenas: ULTRON conectado." })
+} | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Uri "http://127.0.0.1:8787/api/chat" -Method Post -Headers $headers -ContentType "application/json" -Body $body
 ```
 
-## Security notes
+A resposta deve conter `text` e `model`.
 
-- Use a long random bearer token (32+ characters) and valid HTTPS/TLS.
-- Keep port 11434 private; only the bridge should reach Ollama.
-- The bridge accepts only the configured model, caps request bodies and message sizes, applies a 90-second upstream timeout, and does not log request bodies or credentials.
-- Use a firewall and rate limiting at the reverse proxy. Do not expose this service directly to the public internet without TLS, rate limiting and operational monitoring.
-- The bearer token is a shared secret. Rotate it if exposed.
-- The mobile app keeps the token in session memory; the user must enter it again after restarting the app.
+## Conectar o celular
 
-## Current limitations
+O app exige HTTPS válido e token Bearer. O endereço local HTTP acima serve somente para testar a ponte no computador. Para conectar o celular, publique a porta 8787 por um proxy/túnel HTTPS confiável, com autenticação e limites de tráfego, e informe no ULTRON o endereço HTTPS resultante e o token. Nunca exponha a porta 11434 do Ollama à internet.
 
-The app currently sends the current user request only (not a full conversation transcript or local memory). The bridge does not provide remote hosting, user accounts, model downloads, or an offline mobile runtime. A PC/server is needed while using this remote provider. The basic app features remain local.
+## Segurança
+
+- A ponte escuta em `127.0.0.1` por padrão.
+- Exige token com pelo menos 32 caracteres.
+- Aceita somente o modelo configurado, limita o corpo e as mensagens, e aplica timeout de 90 segundos.
+- Não registra prompts nem tokens.
+- Configure TLS, firewall, allowlist CORS para builds web e rate limit no proxy antes de permitir acesso externo.
+- O token do aplicativo fica apenas na memória da sessão.
+
+## Limites
+
+A ponte depende do computador ligado e conectado enquanto o ULTRON usa o modelo remoto. Isso não instala um modelo dentro do celular nem oferece IA generativa offline. A instalação do Ollama e do modelo deve ser feita no Windows do usuário; não foi executada remotamente.
