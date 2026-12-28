@@ -23,6 +23,15 @@ const REMINDERS_KEY = "ultron.reminders.v1";
 type StoredReminder = Reminder & { notificationId?: string };
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const DEFAULT_PREFERENCES: Preferences = { voice: true, haptics: true, keepAwake: true, wakeWord: false };
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
 const STATUS: Record<Phase, string> = {
   idle: "Aguardando você",
   listening: "Ouvindo…",
@@ -170,6 +179,7 @@ export default function ULTRONScreen() {
       // O núcleo padrão responde no próprio aparelho; não depende de servidor, token ou internet.
       const agent = routeToAgent(text);
       setActiveAgent(agent.name);
+      setNotice("");
       let answer = answerLocally(text);
       if (agent.id === "planner") {
         const command = parseCommand(text);
@@ -228,7 +238,6 @@ export default function ULTRONScreen() {
           else if (!reminder.notificationId) setNotice("Lembrete salvo. Permita notificações para receber o aviso no horário.");
         }
       }
-      setNotice((current) => current);
       setReply(answer);
       setPhase("speaking");
       const done = () => {
