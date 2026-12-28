@@ -154,3 +154,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - A API de jobs retornou `runner_id: 0`, `runner_name` vazio e `steps: []`; portanto nenhum passo Gradle/Android chegou a executar. O endpoint de logs retornou BlobNotFound e não há diagnóstico de compilação disponível.
 - Isso indica falha antes da inicialização do runner; não há evidência de erro no código Java/Gradle. Não foi possível confirmar pelo endpoint disponível se a causa é limite de minutos/faturamento ou outra restrição de Actions.
 - Nenhuma alteração de código foi feita para mascarar a falha. APK novo não gerado nem validado.
+
+
+## 2026-12-28 — Resposta falada na prévia Android
+
+- Commit de implementação: `6b6bbc5c238c2e4f08f8ee85098bb1fade06675b`.
+- A prévia Android inicializa o mecanismo nativo `TextToSpeech`, seleciona `pt-BR` e lê em voz alta a resposta recebida da ponte de IA quando o mecanismo informa suporte ao idioma.
+- O mecanismo é encerrado junto com a Activity. Não foram adicionadas permissões de microfone; a captura continua usando o reconhecedor de fala do Android.
+- Esta é uma integração com a síntese de voz instalada no aparelho, não uma voz humana nem funcionamento offline garantido. A disponibilidade da voz portuguesa depende dos dados instalados no Android.
+- Validação de compilação ainda pendente: o último workflow Android consultado (run `52371088601`) falhou antes de disponibilizar logs e não publicou artefatos. A nova alteração dispara uma execução pelo gatilho de caminho; não se declara APK ou teste Android aprovado até obter evidência.
+- Sem instalação física, merge ou alteração no dispositivo.
