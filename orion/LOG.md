@@ -334,3 +334,15 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - O roteador não cria um LLM nem simula raciocínio generativo: a resposta continua usando `answerLocally`. Esta etapa implementa encaminhamento determinístico e transparente para preparar a arquitetura multiagente.
 - Nenhuma API paga, servidor externo, modelo ou dependência nova foi adicionada. O fluxo continua local-first.
 - Validação desta etapa: arquivos e commits conferidos pela API do GitHub. Typecheck, lint, testes, export web e APK não foram executados; não declarar build funcional até obter resultados reais.
+
+
+## 2026-12-28 — Planejador conectado a alarmes e lembretes
+
+- O agente Planejador agora usa `parseCommand` do cérebro local para interpretar criação, listagem e cancelamento de alarmes/lembretes.
+- Os itens são persistidos no armazenamento local do aplicativo (`ultron.reminders.v1`).
+- Em Android/iOS, o aplicativo solicita permissão de notificações quando necessário e agenda alertas locais para a data interpretada. O identificador de notificação é salvo para permitir cancelamento. No Android, a criação de canal só ocorre a partir da API 26; Android 7/API 25 não recebe configuração de canal.
+- Ao pedir a lista, o ULTRON lê os itens salvos; ao pedir para apagar, cancela notificações agendadas e limpa a lista. No navegador, os lembretes são salvos localmente, mas a agenda de notificações nativas não está disponível por esta implementação.
+- O handler de notificações permite exibição de alertas enquanto o app está aberto.
+- Dependências: nenhuma adicionada; `expo-notifications ~58.1.12` já consta em `expo/package.json`.
+- Limitações: comandos de lembrete dependem da interpretação determinística existente; não há repetição recorrente, sincronização entre dispositivos ou garantia de entrega após restrições de bateria/fabricante. A permissão é controlada pelo usuário.
+- Validação: integração conferida nos arquivos do GitHub e API utilizada conforme documentação do Expo SDK 58. Typecheck, lint, testes e APK ainda não executados; notificações não foram testadas em aparelho físico.
