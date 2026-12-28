@@ -7,6 +7,10 @@ import android.content.ActivityNotFoundException;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import java.util.Locale;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import android.os.Handler;
+import android.os.Looper;
 import android.graphics.Color;
 import android.view.View;
 import android.widget.*;
@@ -19,7 +23,16 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private EditText message, endpoint, token;
-    private TextView status;
+    private TextView status, clock;
+    private final Handler clockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable clockTick = new Runnable() {
+        @Override public void run() {
+            if (clock != null && !closed) {
+                clock.setText(new SimpleDateFormat("EEEE, d 'de' MMMM • HH:mm", new Locale("pt", "BR")).format(new Date()));
+                clockHandler.postDelayed(this, 30000);
+            }
+        }
+    };
     private Button send, mic;
     private TextToSpeech speech;
     private boolean speechReady;
@@ -44,6 +57,9 @@ public class MainActivity extends Activity {
         TextView title = new TextView(this);
         title.setText("✦  ORION OS"); title.setTextSize(32); title.setTextColor(Color.rgb(96,220,255)); title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         panel.addView(title);
+        clock = new TextView(this);
+        clock.setTextColor(Color.rgb(150,190,215)); clock.setTextSize(14);
+        clock.setPadding(0,dp(4),0,dp(14)); panel.addView(clock);
         TextView info = new TextView(this);
         info.setText("Assistente • prévia Android\nIA exige servidor remoto configurado. Voz usa o reconhecedor do Android.");
         info.setTextColor(Color.rgb(190,208,227)); info.setTextSize(15); info.setPadding(0,dp(8),0,dp(20)); panel.addView(info);
@@ -67,6 +83,7 @@ public class MainActivity extends Activity {
             catch (ActivityNotFoundException e) { status.setText("Reconhecimento de voz indisponível neste aparelho."); }
         });
         setContentView(scroll);
+        clockHandler.post(clockTick);
     }
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
     private android.graphics.drawable.GradientDrawable round(int color) {
@@ -134,6 +151,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         closed=true;
+        clockHandler.removeCallbacks(clockTick);
         worker.shutdownNow();
         if (speech != null) { speech.stop(); speech.shutdown(); }
         super.onDestroy();
