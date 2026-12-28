@@ -313,6 +313,8 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 
 ## 2026-12-28 — Perfil adaptativo de dispositivo
 
+- Alvo de tablet: habilitado `supportsTablet` no iOS e removido o bloqueio de tela cheia; Android já pode executar o mesmo app em tablets. O layout permanece adaptativo/rolável. A validação visual em tablet real ainda não foi feita.
+
 - Branch: `feat/ultron-settings-foundation`. Revisão anterior à implementação: `c5f2a15aeb92e7534172a5cf24a33c283c292107`.
 - Adicionado `expo/lib/deviceProfile.ts`: identifica plataforma, versão do sistema, modelo quando exposto pelo sistema, dimensões da tela e classifica o formato como celular, tablet ou navegador/computador.
 - A tela Configurações agora apresenta a recomendação de uso, os grupos de recursos indicados e uma opção mais forte marcada explicitamente como não recomendada quando faltam dados.
