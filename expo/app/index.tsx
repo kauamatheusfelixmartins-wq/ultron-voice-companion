@@ -41,7 +41,7 @@ function Avatar3D({ phase }: { phase: Phase }) {
   return (
     <View className="items-center justify-center" style={{ width: 230, height: 230 }}>
       <Animated.View style={{ transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [3, -3] }) }] }}>
-      <Svg width="230" height="230" viewBox="0 0 230 230" accessible accessibilityRole="image" accessibilityLabel={`Avatar 3D do ORION. ${STATUS[phase]}`}>
+      <Svg width="230" height="230" viewBox="0 0 230 230" accessible accessibilityRole="image" accessibilityLabel={`Avatar 3D do ULTRON. ${STATUS[phase]}`}>
         <Defs>
           <RadialGradient id="avatarAura" cx="50%" cy="48%" r="54%">
             <Stop offset="0" stopColor={glow} stopOpacity="0.28" />
@@ -80,7 +80,7 @@ function Avatar3D({ phase }: { phase: Phase }) {
   );
 }
 
-export default function ORIONScreen() {
+export default function ULTRONScreen() {
   const insets = useSafeAreaInsets();
   const [phase, setPhaseState] = useState<Phase>("idle");
   const [heard, setHeard] = useState("");
@@ -158,7 +158,7 @@ export default function ORIONScreen() {
     if (phaseRef.current !== "listening") return;
     setPhase("idle");
     if (event.error === "not-allowed") {
-      setNotice("Permita o microfone nas configurações do celular para falar com o ORION.");
+      setNotice("Permita o microfone nas configurações do celular para falar com o ULTRON.");
     } else if (event.error === "no-speech") {
       setNotice("Não ouvi nada. Toque no botão e fale de novo.");
     } else if (event.error !== "aborted") {
@@ -183,7 +183,7 @@ export default function ORIONScreen() {
     try {
       const permission = await recognizer.requestPermissionsAsync();
       if (!permission.granted) {
-        setNotice("Permita o microfone nas configurações do celular para falar com o ORION.");
+        setNotice("Permita o microfone nas configurações do celular para falar com o ULTRON.");
         return;
       }
       heardRef.current = "";
@@ -210,7 +210,7 @@ export default function ORIONScreen() {
       return;
     }
     if (!Speech) {
-      setNotice("Esta versão instalada ainda não tem o reconhecimento de voz. Instale a versão mais recente do ORION.");
+      setNotice("Esta versão instalada ainda não tem o reconhecimento de voz. Instale a versão mais recente do ULTRON.");
       return;
     }
     const recognizer = Speech.ExpoSpeechRecognitionModule;
@@ -243,7 +243,7 @@ export default function ORIONScreen() {
   }, [typedInput, respond]);
 
   const busy = phase !== "idle";
-  const buttonLabel = phase === "listening" ? "Concluir" : busy ? "Parar" : "Falar com ORION";
+  const buttonLabel = phase === "listening" ? "Concluir" : busy ? "Parar" : "Falar com ULTRON";
 
   return (
     <View className="flex-1 bg-background">
@@ -271,7 +271,7 @@ export default function ORIONScreen() {
             className="text-foreground"
             style={{ fontSize: 34, lineHeight: 42, fontWeight: "300", letterSpacing: 14, paddingLeft: 14 }}
           >
-            ORION
+            ULTRON
           </Text>
           <Text className="mt-stack text-[15px] font-semibold text-primary" accessibilityLiveRegion="polite">
             {STATUS[phase]}
@@ -281,7 +281,7 @@ export default function ORIONScreen() {
         <View className="mt-group w-full" style={{ maxWidth: 520 }}>
           {primer ? (
             <View className="rounded-card bg-card p-inset">
-              <Text className="text-[17px] font-semibold text-foreground">O ORION precisa ouvir você</Text>
+              <Text className="text-[17px] font-semibold text-foreground">O ULTRON precisa ouvir você</Text>
               <Text className="mt-stack text-[15px] leading-[22px] text-muted-foreground">
                 O microfone é usado só enquanto você fala, para transformar sua voz em texto e responder.
               </Text>
@@ -308,7 +308,7 @@ export default function ORIONScreen() {
               ) : null}
               {reply ? (
                 <View className="mt-inset">
-                  <Text className="text-[13px] text-primary">ORION</Text>
+                  <Text className="text-[13px] text-primary">ULTRON</Text>
                   <Text className="mt-inline text-[22px] leading-[30px] text-foreground" accessibilityLiveRegion="polite">
                     {reply}
                   </Text>
@@ -326,11 +326,11 @@ export default function ORIONScreen() {
           <TextInput
             value={typedInput}
             onChangeText={setTypedInput}
-            placeholder="Digite para conversar com o ORION..."
+            placeholder="Digite para conversar com o ULTRON..."
             placeholderTextColor="#8A94A3"
             returnKeyType="send"
             onSubmitEditing={sendText}
-            accessibilityLabel="Mensagem para o ORION"
+            accessibilityLabel="Mensagem para o ULTRON"
             className="min-h-[50px] rounded-xl border border-border bg-card px-4 py-3 text-[16px] text-foreground"
           />
           <Pressable onPress={sendText} accessibilityRole="button" disabled={!typedInput.trim()} className="mt-2 min-h-[46px] items-center justify-center rounded-xl border border-primary/60 active:opacity-70">
