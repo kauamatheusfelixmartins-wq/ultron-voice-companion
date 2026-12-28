@@ -35,7 +35,7 @@ O app atualmente usa Expo SDK 58.1.4 e React Native 0.88.2. O tutorial oficial c
 
 ### Contrato de runtime
 
-A camada TypeScript agora define o contrato de alto nível em `expo/lib/localInference.ts` (estado, carregar/descarregar modelo, gerar resposta e cancelar via AbortSignal). O adaptador atual responde explicitamente que o runtime nativo não está integrado; ele não simula geração. O mesmo arquivo inclui triagem preliminar de um candidato Qwen3 0.6B GGUF Q4: Android API 28+, ABI arm64-v8a, 4 GB de RAM total e 2 GB livres. Esses números são filtros conservadores iniciais, não garantia de desempenho, e nenhum modelo é baixado automaticamente. Medições reais do hardware ainda não foram ligadas ao perfil do aparelho.
+A camada TypeScript define o contrato de alto nível em `expo/lib/localInference.ts` (estado, carregar/descarregar modelo, gerar resposta e cancelar via AbortSignal). O adaptador de inferência continua indisponível; ele não simula geração. Foi adicionado um módulo local Expo Android em `expo/modules/ultron-device-info` usando a API de módulos v1/ModuleDefinition, compatível com a linha SDK 58. Ele coleta Android API, ABI primária, RAM total, RAM disponível no momento e armazenamento livre no diretório privado do app. `expo/lib/deviceHardware.ts` expõe esses dados à interface. CPU detalhada, GPU, temperatura e desempenho sustentado ainda não são medidos.\n\nA triagem do candidato Qwen3 0.6B Instruct GGUF Q4 exige preliminarmente Android API 28+, arm64-v8a, 4 GB de RAM total, 2 GB de RAM disponível no momento e 2 GB de armazenamento livre. São filtros heurísticos conservadores, não requisitos oficiais do modelo nem garantia de que ele rode bem. Nenhum modelo é baixado automaticamente. O LG K11+ API 25 é bloqueado para este primeiro candidato, embora o coletor de hardware tenha sido escrito para Android API 25+.
 
 ## Casa inteligente: ULTRON Smart Home
 
@@ -68,9 +68,9 @@ Zigbee e Z-Wave exigem rádio/hub ou ponte compatível; não são habilitados ap
 
 ## Estado real nesta revisão
 
-Já existe um app Expo multiplataforma com interface, roteamento determinístico de agentes, recursos locais, memória explícita e pesquisa/clima opcionais pela internet. A tela Configurações agora apresenta o estado do runtime e dos adaptadores Smart Home. `expo/lib/smartHome.ts` define os contratos de descoberta, pareamento e execução, valida autorização/capacidade e exige confirmação para ações sensíveis. Os adaptadores Matter/MQTT/Home Assistant atuais são stubs indisponíveis; não descobrem nem controlam aparelhos. O roteador também encaminha intenções domésticas ao agente Casa Inteligente, marcado como limitado.
+Já existe um app Expo multiplataforma com interface, roteamento determinístico de agentes, recursos locais, memória explícita e pesquisa/clima opcionais pela internet. A tela Configurações agora apresenta o estado do runtime, tenta ler RAM/ABI/armazenamento via módulo Android e mostra separadamente o que ainda não é medido, além dos adaptadores Smart Home. `expo/lib/smartHome.ts` define os contratos de descoberta, pareamento e execução, valida autorização/capacidade e exige confirmação para ações sensíveis. Os adaptadores Matter/MQTT/Home Assistant atuais são stubs indisponíveis; não descobrem nem controlam aparelhos. O roteador também encaminha intenções domésticas ao agente Casa Inteligente, marcado como limitado.
 
-Ainda não estão implementados: runtime LLM nativo, gerenciador/baixador de modelos, leitura nativa confiável de RAM/ABI/armazenamento, controlador Matter, cliente MQTT, integração Home Assistant, descoberta/pareamento real, sincronização entre instalações ou controle remoto seguro. Não há APK validado nesta revisão.
+Ainda não estão implementados: runtime LLM nativo, gerenciador/baixador de modelos, medição de CPU/GPU/temperatura, controlador Matter, cliente MQTT, integração Home Assistant, descoberta/pareamento real, sincronização entre instalações ou controle remoto seguro. O módulo nativo de leitura de hardware foi adicionado ao código, mas ainda precisa de prebuild/compilação e teste em Android real. Não há APK validado nesta revisão.
 
 ## Próximas etapas técnicas
 
