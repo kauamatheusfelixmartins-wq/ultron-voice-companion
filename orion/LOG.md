@@ -346,3 +346,15 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Dependências: nenhuma adicionada; `expo-notifications ~58.1.12` já consta em `expo/package.json`.
 - Limitações: comandos de lembrete dependem da interpretação determinística existente; não há repetição recorrente, sincronização entre dispositivos ou garantia de entrega após restrições de bateria/fabricante. A permissão é controlada pelo usuário.
 - Validação: integração conferida nos arquivos do GitHub e API utilizada conforme documentação do Expo SDK 58. Typecheck, lint, testes e APK ainda não executados; notificações não foram testadas em aparelho físico.
+
+
+## 2026-12-28 — Memória local explícita conectada ao agente Memória
+
+- Criado `expo/lib/localMemory.ts` para interpretar pedidos explícitos de guardar, listar, esquecer uma informação e limpar a memória.
+- O agente Memória agora persiste entradas em `ultron.local-memory.v1` via AsyncStorage no próprio aparelho; os dados não são enviados a um servidor.
+- Comandos reconhecidos incluem “lembre que ...”, “guarde que ...”, “o que você lembra?” e pedidos para apagar uma informação ou limpar a memória.
+- O roteador encaminha esses comandos ao agente Memória, agora marcado como ativo nas configurações.
+- Privacidade: o aplicativo só grava quando o usuário pede explicitamente; conversas comuns não são armazenadas automaticamente.
+- Limitações: memória textual simples, sem inferência, busca semântica, sincronização, criptografia própria ou recuperação automática em respostas gerais. A exclusão atua sobre correspondência textual normalizada.
+- O agente Pesquisador continua limitado; não foi apresentada como concluída nenhuma pesquisa web dentro do app. A integração de pesquisa precisa de um mecanismo de busca e apresentação de fontes.
+- Validação: alterações conferidas via GitHub. Testes unitários, typecheck, lint, export web, build Android e testes em aparelho não foram executados.
