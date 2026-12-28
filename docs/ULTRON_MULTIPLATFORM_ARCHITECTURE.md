@@ -29,6 +29,10 @@ A primeira linha de investigação técnica é integrar llama.cpp/GGUF por códi
 
 Cada plataforma terá um adaptador de runtime próprio, escolhido após validar suporte, licenças, tamanho do pacote e aceleração de hardware. A interface e os agentes de ferramentas devem continuar funcionando quando não houver runtime generativo local. A web não deve alegar inferência local sem detectar um backend suportado.
 
+### Compatibilidade Expo do módulo nativo
+
+O app atualmente usa Expo SDK 58.1.4 e React Native 0.88.2. O tutorial oficial consultado para Expo Modules API 2.0 informa requisito SDK 59 ou posterior. Portanto, não copiar diretamente o tutorial/API 2.0 neste projeto sem planejar e validar uma atualização do SDK; a implementação Android deve usar uma integração comprovadamente compatível com SDK 58 ou atualizar o SDK em mudança separada, com testes. Nenhuma atualização de SDK foi feita nesta etapa.
+
 ### Contrato de runtime
 
 A camada TypeScript agora define o contrato de alto nível em `expo/lib/localInference.ts` (estado, carregar/descarregar modelo, gerar resposta e cancelar via AbortSignal). O adaptador atual responde explicitamente que o runtime nativo não está integrado; ele não simula geração. O mesmo arquivo inclui triagem preliminar de um candidato Qwen3 0.6B GGUF Q4: Android API 28+, ABI arm64-v8a, 4 GB de RAM total e 2 GB livres. Esses números são filtros conservadores iniciais, não garantia de desempenho, e nenhum modelo é baixado automaticamente. Medições reais do hardware ainda não foram ligadas ao perfil do aparelho.
