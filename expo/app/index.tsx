@@ -11,6 +11,7 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-na
 
 import { answerLocally, clearedReply, dueText, listReply, parseCommand, type Reminder } from "@/lib/brain";
 import { routeToAgent } from "@/lib/agentRouter";
+import { formatLocalMemory, parseLocalMemoryCommand, type LocalMemoryEntry } from "@/lib/localMemory";
 import { getCurrentWeather, type WeatherSnapshot } from "@/lib/weather";
 import { Speech, useSpeechRecognitionEvent } from "@/lib/speech";
 import { useThemeColors } from "@/lib/theme";
@@ -20,6 +21,7 @@ type Phase = "idle" | "listening" | "thinking" | "speaking";
 const KEEP_AWAKE_TAG = "ultron";
 const PREFERENCES_KEY = "ultron.preferences.v1";
 const REMINDERS_KEY = "ultron.reminders.v1";
+const LOCAL_MEMORY_KEY = "ultron.local-memory.v1";
 type StoredReminder = Reminder & { notificationId?: string };
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const DEFAULT_PREFERENCES: Preferences = { voice: true, haptics: true, keepAwake: true, wakeWord: false };
@@ -181,7 +183,35 @@ export default function ULTRONScreen() {
       setActiveAgent(agent.name);
       setNotice("");
       let answer = answerLocally(text);
-      if (agent.id === "planner") {
+      if (agent.id === "memory") {
+        const command = parseLocalMemoryCommand(text);
+        const raw = await AsyncStorage.getItem(LOCAL_MEMORY_KEY).catch(() => null);
+        let entries: LocalMemoryEntry[] = [];
+        try {
+          const parsed: unknown = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(parsed)) entries = parsed.filter((item): item is LocalMemoryEntry =>
+            !!item && typeof item.id === "string" && typeof item.text === "string" && typeof item.createdAt === "number");
+        } catch { entries = []; }
+        if (command.type === "save") {
+          const duplicate = entries.some((entry) => entry.text.toLocaleLowerCase("pt-BR") === command.text.toLocaleLowerCase("pt-BR"));
+          if (duplicate) answer = "Essa informação já está guardada na minha memória local."; 
+          else {
+            entries.push({ id: "memory-" + Date.now(), text: command.text, createdAt: Date.now() });
+            await AsyncStorage.setItem(LOCAL_MEMORY_KEY, JSON.stringify(entries));
+            answer = "Pronto. Guardei essa informação na memória deste aparelho."; 
+          }
+        } else if (command.type === "list") answer = formatLocalMemory(entries);
+        else if (command.type === "clear") {
+          await AsyncStorage.removeItem(LOCAL_MEMORY_KEY);
+          answer = "Apaguei as informações da memória local do ULTRON."; 
+        } else if (command.type === "forget") {
+          const needle = command.text.toLocaleLowerCase("pt-BR");
+          const remaining = entries.filter((entry) => !entry.text.toLocaleLowerCase("pt-BR").includes(needle));
+          const removed = entries.length - remaining.length;
+          await AsyncStorage.setItem(LOCAL_MEMORY_KEY, JSON.stringify(remaining));
+          answer = removed ? "Apaguei " + removed + " informação(ões) correspondente(s) da memória local." : "Não encontrei essa informação na memória local."; 
+        } else answer = "Posso guardar uma informação quando você disser: lembre que ...; mostrar o que guardei ou apagar uma informação específica."; 
+      } else if (agent.id === "planner") {
         const command = parseCommand(text);
         if (command?.type === "unclear") {
           answer = command.reply;
