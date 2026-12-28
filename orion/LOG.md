@@ -397,3 +397,11 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Se o teste falhar, a configuração ativa é limpa e o app permanece no modo local; a tela mostra o erro retornado pelo cliente. O botão impede tentativas duplicadas enquanto a chamada está em andamento.
 - O teste exige servidor acessível, token Bearer válido e resposta no formato da ponte ULTRON; não basta apontar diretamente para a API HTTP padrão do Ollama sem um adaptador compatível.
 - Validação realizada: inspeção estática do handler e conferência do commit pelo GitHub. Não executei testes automatizados, typecheck, lint, build ou teste com servidor real.
+
+
+## 2026-12-28 — Guia de uso do cérebro generativo
+
+- Adicionado `docs/ULTRON_GENERATIVE_BRAIN_SETUP.md` com o contrato exato da ponte HTTPS (`POST /api/chat`, Bearer e resposta JSON), passos da tela de configuração e requisitos para Ollama/Qwen3:4b.
+- O guia esclarece que o endpoint padrão HTTP do Ollama não atende diretamente ao contrato do app sem um adaptador, que o endpoint pode ser salvo mas o token é apenas de sessão, e que o modo local não equivale a um LLM offline.
+- Documenta limites atuais: modelo remoto opcional, sem histórico/memórias enviados, sem APK validado e sem teste em aparelho.
+- Validação: conteúdo e commit conferidos pela API GitHub. Nenhum servidor Ollama real foi conectado; testes automatizados, typecheck, lint e build não foram executados.
