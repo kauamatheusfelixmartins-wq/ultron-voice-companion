@@ -25,3 +25,9 @@ test("does not claim a native inference runtime is available", async () => {
   expect(status.available).toBe(false);
   await expect(localInferenceRuntime.generate("teste")).rejects.toThrow("não integrado");
 });
+
+test("blocks a model attempt when current free RAM is below the initial threshold", () => {
+  const result = assessLocalModel({ platform: "android", androidApi: 34, abi: "arm64-v8a", totalMemoryMb: 6144, availableMemoryMb: 1024, freeStorageMb: 4096 });
+  expect(result.eligibleToAttempt).toBe(false);
+  expect(result.reasons.join(" ")).toContain("RAM disponível abaixo");
+});
