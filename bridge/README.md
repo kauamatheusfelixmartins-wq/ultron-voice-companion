@@ -19,9 +19,9 @@ Requires Node.js 20 or newer. From this directory:
 
 ```sh
 cp .env.example .env
-` `` `sh
+```sh
 openssl rand -hex 32
-` `` `
+```
 ```
 
 Put the generated secret in `ULTRON_BRIDGE_TOKEN` in your service environment; do not commit `.env`. Set `OLLAMA_URL`, `OLLAMA_MODEL`, `HOST=127.0.0.1`, and `PORT=8787`, then start:
