@@ -5,7 +5,8 @@ import { Alert, Linking, Platform, Pressable, ScrollView, Share, Switch, Text, T
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getDeviceProfile } from "@/lib/deviceProfile";
 import { listSpecialistAgents } from "@/lib/agentRouter";
-import { localInferenceRuntime } from "@/lib/localInference";
+import { assessLocalModel, localInferenceRuntime } from "@/lib/localInference";
+import { getDeviceHardwareFacts } from "@/lib/deviceHardware";
 import { createUnavailableSmartHomeAdapter, type SmartHomeProtocol } from "@/lib/smartHome";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
@@ -46,10 +47,22 @@ export default function SettingsScreen() {
   const [deviceProfile] = useState(() => getDeviceProfile());
   const [agents] = useState(() => listSpecialistAgents());
   const [runtimeStatus, setRuntimeStatus] = useState("Verificando runtime local…");
+  const [hardwareStatus, setHardwareStatus] = useState("Lendo recursos do aparelho…");
   const [smartHomeStatus, setSmartHomeStatus] = useState<Record<string, string>>({});
 
   useEffect(() => {
     localInferenceRuntime.getStatus().then((status) => setRuntimeStatus(status.available ? `Disponível · ${status.engine ?? "motor local"}` : status.reason)).catch(() => setRuntimeStatus("Runtime local indisponível."));
+    getDeviceHardwareFacts().then((facts) => {
+      if (facts.platform !== "android") {
+        setHardwareStatus("Leitura nativa de hardware disponível primeiro no Android; esta plataforma ainda não tem coletor próprio.");
+        return;
+      }
+      const assessment = assessLocalModel(facts);
+      const ram = facts.totalMemoryMb === null ? "RAM total não identificada" : `${(facts.totalMemoryMb / 1024).toFixed(1)} GB RAM total`;
+      const available = facts.availableMemoryMb === null ? "RAM livre não identificada" : `${(facts.availableMemoryMb / 1024).toFixed(1)} GB disponíveis agora`;
+      const storage = facts.freeStorageMb === null ? "armazenamento livre não identificado" : `${(facts.freeStorageMb / 1024).toFixed(1)} GB livres`;
+      setHardwareStatus(`${ram} · ${available} · ${storage}. ${assessment.eligibleToAttempt ? "Requisitos preliminares do candidato atendidos; ainda não significa que o modelo rode bem." : assessment.reasons.join(" ")}`);
+    }).catch(() => setHardwareStatus("Não foi possível ler os recursos nativos deste aparelho."));
     const protocols: SmartHomeProtocol[] = ["matter", "mqtt", "home-assistant"];
     Promise.all(protocols.map(async (protocol) => [protocol, await createUnavailableSmartHomeAdapter(protocol).getStatus()] as const)).then((results) => {
       setSmartHomeStatus(Object.fromEntries(results.map(([protocol, status]) => [protocol, status.reason])));
@@ -128,7 +141,8 @@ export default function SettingsScreen() {
           <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">Cada dispositivo compatível executa sua própria instância do ULTRON e guarda seus dados localmente. Recursos como clima e pesquisa precisam de internet. O notebook é apenas ferramenta de desenvolvimento e instalação.</Text>
           <Text className="mt-3 text-[12px] font-semibold text-foreground">Motor de IA local</Text>
           <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">{runtimeStatus}</Text>
-          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">O catálogo e a triagem de hardware foram iniciados, mas nenhum modelo será baixado automaticamente. A compatibilidade precisa ser medida e o runtime nativo ainda precisa ser integrado.</Text>
+          <Text className="mt-2 text-[12px] leading-5 text-muted-foreground">{hardwareStatus}</Text>
+          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">A leitura nativa de RAM, ABI e armazenamento foi preparada para Android. Nenhum modelo será baixado automaticamente. O motor de inferência ainda precisa ser integrado e validado no aparelho.</Text>
         </View>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CASA INTELIGENTE · PREPARAÇÃO</Text>
