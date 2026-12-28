@@ -1,0 +1,87 @@
+# Arquitetura multiplataforma do ULTRON
+
+## Objetivo
+
+O ULTRON deve funcionar como assistente independente em cada dispositivo compatível: celulares, tablets, computadores e, futuramente, um aparelho físico próprio. O notebook usado pela equipe serve somente para desenvolver, compilar, configurar e transferir instalações. Ele não é servidor, host de modelo, ponte de rede nem requisito para o funcionamento cotidiano.
+
+## Princípios
+
+- **Execução por dispositivo:** cada instalação executa a interface, os recursos locais, a memória e, quando suportado, o modelo generativo no próprio hardware.
+- **Local-first e offline:** comandos, preferências e memória local continuam disponíveis sem internet; pesquisa, clima e integrações remotas são opcionais.
+- **Adaptação real:** detectar sistema, arquitetura, versão, memória e armazenamento quando as APIs permitirem. Não inferir capacidade de LLM apenas pela versão do sistema ou pelo tamanho da tela.
+- **Sem dependência paga:** priorizar runtimes e modelos open-weight/gratuitos. Provedores remotos são opcionais e nunca requisito do núcleo.
+- **Integração segura:** descoberta não concede autorização. Toda ação em dispositivo externo exige vínculo explícito, permissões e validação do comando.
+
+## IA no próprio dispositivo
+
+### Android
+
+A primeira linha de investigação técnica é integrar llama.cpp/GGUF por código nativo Android (Kotlin/JNI) exposto ao React Native/Expo por um módulo nativo e config plugin. A documentação atual do projeto demonstra integração Android e compilação cruzada com Android NDK; a configuração publicada usa Android API 28 como plataforma de compilação de referência. Isso não prova compatibilidade com todos os aparelhos nem define sozinho o minSdk do aplicativo.
+
+- Manter o perfil básico atual em aparelhos antigos ou sem recursos medidos.
+- Avaliar modelo, quantização, contexto e backend por arquitetura/recursos reais.
+- Baixar/selecionar modelos somente após validação de espaço, memória e compatibilidade; informar tamanho e consentimento antes do download.
+- Nunca iniciar inferência automaticamente em segundo plano nem bloquear o app se o runtime/modelo não estiver disponível.
+- O LG K11+ Android 7.1.2/API 25 permanece aparelho de teste para recursos leves; não prometer LLM local moderno nesse aparelho.
+- O runtime deve ser empacotado no app ou instalado como componente no próprio aparelho. Não chamar um servidor Ollama no notebook.
+
+### iOS, desktop e web
+
+Cada plataforma terá um adaptador de runtime próprio, escolhido após validar suporte, licenças, tamanho do pacote e aceleração de hardware. A interface e os agentes de ferramentas devem continuar funcionando quando não houver runtime generativo local. A web não deve alegar inferência local sem detectar um backend suportado.
+
+### Contrato de runtime
+
+A camada TypeScript deve depender de uma interface de alto nível (estado, disponibilidade, carregar/descarregar modelo, gerar resposta, cancelar e liberar recursos), não de APIs específicas de um único motor. O módulo nativo implementa o contrato por plataforma. Esta interface ainda precisa ser implementada; esta decisão não significa que já exista inferência nativa.
+
+## Casa inteligente: ULTRON Smart Home
+
+### Protocolos e integrações por prioridade
+
+1. **Matter:** caminho prioritário para interoperabilidade entre fabricantes, com comunicação IP local e comissionamento seguro conforme os recursos do dispositivo.
+2. **Wi-Fi / Ethernet:** comunicação local com dispositivos e hubs que exponham protocolos documentados.
+3. **Bluetooth LE:** descoberta e configuração/pareamento quando suportados; não presumir que Bluetooth seja o canal de controle contínuo.
+4. **MQTT:** integração opcional para sensores, microcontroladores e automações que disponibilizem broker autorizado.
+5. **Home Assistant:** integração local opcional para reunir dispositivos e protocolos existentes, sem tornar o notebook do usuário o host obrigatório. Um hub dedicado ou equipamento já existente na residência poderá ser necessário conforme a integração.
+
+Zigbee e Z-Wave exigem rádio/hub ou ponte compatível; não são habilitados apenas por Wi-Fi/Bluetooth do celular.
+
+### Experiência planejada
+
+- Tela para adicionar, identificar, renomear, agrupar e remover dispositivos.
+- Exibir fabricante, protocolo, capacidades, estado de conexão e permissões.
+- Comandos de voz e rotinas somente para ações suportadas pelo dispositivo.
+- Controle local sem internet quando o protocolo e a topologia permitirem.
+- Acesso remoto, se desejado, somente por solução segura explicitamente configurada; nunca expor portas domésticas diretamente.
+
+### Segurança obrigatória
+
+- Pareamento iniciado pelo usuário e credenciais armazenadas de forma segura no dispositivo.
+- Lista de dispositivos autorizados e opção de revogar acesso.
+- Não registrar tokens, códigos Matter, senhas Wi-Fi ou conteúdo privado em logs.
+- Confirmação adicional para destrancar portas, abrir portões, desativar alarmes ou outras ações sensíveis.
+- Não executar comandos recebidos de descoberta, anúncios de rede ou mensagens MQTT sem autenticação e autorização.
+- Permissões mínimas para Bluetooth, rede local, localização quando o sistema exigir, câmera apenas para leitura voluntária de QR code.
+
+## Estado real nesta revisão
+
+Já existe um app Expo multiplataforma com interface, roteamento determinístico de agentes, recursos locais, memória explícita e pesquisa/clima opcionais pela internet. A tela Configurações agora apresenta o plano Smart Home e deixa claro que ainda não há integração residencial ativa.
+
+Ainda não estão implementados: runtime LLM nativo, gerenciador de modelos, controlador Matter, cliente MQTT, integração Home Assistant, descoberta/pareamento de dispositivos, sincronização entre instalações ou controle remoto seguro. Não há APK validado nesta revisão.
+
+## Próximas etapas técnicas
+
+1. Criar contrato TypeScript de runtime e testes sem motor, mantendo fallback local.
+2. Criar módulo Expo nativo Android e protótipo llama.cpp em arm64-v8a; validar build e consumo em aparelhos reais.
+3. Separar perfis de compatibilidade por plataforma e arquitetura, sem prometer suporte a hardware não testado.
+4. Prototipar integração Matter em módulo nativo e confirmar requisitos Android/iOS antes de adicionar dependências.
+5. Implementar cadastro/autorizações e só então conectar MQTT/Home Assistant.
+6. Validar cada protocolo com dispositivos reais e documentar limites de funcionamento offline.
+
+## Referências técnicas
+
+- llama.cpp Android: https://github.com/ggml-org/llama.cpp/blob/master/docs/android.md
+- llama.cpp build / Android NDK: https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md
+- Expo config plugins: https://docs.expo.dev/config-plugins/introduction/
+- Expo native module + config plugin: https://docs.expo.dev/modules/config-plugin-and-native-module-tutorial/
+- Matter FAQ (CSA): https://csa-iot.org/all-solutions/matter/matter-faq/
+- Matter no Home Assistant: https://www.home-assistant.io/connectivity/matter/
