@@ -142,7 +142,7 @@ export default function SettingsScreen() {
             setOnlineBrainConfig(null);
             setBrainStatus("Testando a conexão com o modelo...");
             try {
-              const config = { endpoint, token, model: "qwen3:4b" };
+              const config = { endpoint, token, model: "qwen3:0.6b" };
               const result = await askOnlineBrain(config, [{ role: "user", content: "Responda apenas: ULTRON conectado." }]);
               setOnlineBrainConfig(config);
               await AsyncStorage.setItem("ultron.online-brain.endpoint.v1", endpoint);
