@@ -1,14 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
-import { getOnlineBrainConfig, setOnlineBrainConfig } from "@/lib/onlineBrainSession";
 import { Alert, Linking, Platform, Pressable, ScrollView, Share, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const KEY = "ultron.preferences.v1";
 const DEFAULTS: Preferences = { voice: true, haptics: true, keepAwake: true, wakeWord: false };
-const ONLINE_ENDPOINT_KEY = "ultron.online.endpoint.v1";
 
 function SettingRow({ title, detail, value, onChange, disabled = false }: { title: string; detail: string; value: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
   return (
@@ -38,18 +36,12 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const [prefs, setPrefs] = useState<Preferences>(DEFAULTS);
   const [loaded, setLoaded] = useState(false);
-  const [onlineEndpoint, setOnlineEndpoint] = useState("");
-  const [onlineToken, setOnlineToken] = useState("");
-  const [onlineStatus, setOnlineStatus] = useState("Não configurado nesta sessão.");
   const [weatherCity, setWeatherCity] = useState("Deodápolis, MS");
   const [transferText, setTransferText] = useState("");
   const [transferStatus, setTransferStatus] = useState("");
 
   useEffect(() => {
-    AsyncStorage.getItem(ONLINE_ENDPOINT_KEY).then((endpoint) => { if (endpoint) setOnlineEndpoint(endpoint); }).catch(() => {});
     AsyncStorage.getItem("ultron.weather.city.v1").then((city) => { if (city) setWeatherCity(city); }).catch(() => {});
-    const active = getOnlineBrainConfig();
-    if (active) { setOnlineEndpoint(active.endpoint); setOnlineStatus("Cérebro online configurado nesta sessão."); }
     AsyncStorage.getItem(KEY).then((raw) => {
       if (raw) {
         try { setPrefs({ ...DEFAULTS, ...JSON.parse(raw) }); } catch { /* Keep safe defaults for invalid stored data. */ }
@@ -101,37 +93,17 @@ export default function SettingsScreen() {
           <Text className="font-semibold text-primary">Salvar cidade do clima</Text>
         </Pressable>
 
-        <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CÉREBRO ONLINE</Text>
-        <Text className="mb-3 text-[13px] leading-5 text-muted-foreground">Conecte sua ponte HTTPS com Ollama. O token fica somente na memória desta sessão e será solicitado novamente quando o aplicativo reiniciar.</Text>
-        <Text className="mb-1 text-[13px] font-semibold text-foreground">Endereço HTTPS do servidor</Text>
-        <TextInput value={onlineEndpoint} onChangeText={setOnlineEndpoint} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://seu-servidor.example" placeholderTextColor="#82909B" className="mb-3 rounded-xl border border-border bg-card px-3 py-3 text-foreground" />
-        <Text className="mb-1 text-[13px] font-semibold text-foreground">Token de acesso</Text>
-        <TextInput value={onlineToken} onChangeText={setOnlineToken} autoCapitalize="none" autoCorrect={false} secureTextEntry placeholder="Cole o token do servidor" placeholderTextColor="#82909B" className="mb-3 rounded-xl border border-border bg-card px-3 py-3 text-foreground" />
-        <Pressable accessibilityRole="button" className="mb-2 items-center rounded-xl bg-primary px-4 py-3" onPress={() => {
-          const endpoint = onlineEndpoint.trim().replace(/\/+$/, "");
-          if (!/^https:\/\//i.test(endpoint) || !onlineToken.trim()) { setOnlineStatus("Informe um endereço HTTPS e o token."); return; }
-          setOnlineEndpoint(endpoint);
-          setOnlineBrainConfig({ endpoint, token: onlineToken.trim(), model: "qwen3:4b" });
-          AsyncStorage.setItem(ONLINE_ENDPOINT_KEY, endpoint).catch(() => {});
-          setOnlineToken("");
-          setOnlineStatus("Credenciais ativas somente até fechar o aplicativo.");
-        }}>
-          <Text className="font-semibold text-white">Conectar cérebro online</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" className="mb-2 self-start rounded-lg px-2 py-2" onPress={() => {
-          setOnlineBrainConfig(null);
-          setOnlineToken("");
-          setOnlineStatus("Cérebro online desconectado.");
-        }}>
-          <Text className="text-[13px] font-semibold text-muted-foreground">Desconectar cérebro online</Text>
-        </Pressable>
-        <Text accessibilityLiveRegion="polite" className="text-[12px] text-muted-foreground">{onlineStatus}</Text>
+        <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CÉREBRO DO APARELHO</Text>
+        <View className="rounded-2xl border border-primary/30 bg-card p-4">
+          <Text className="text-[15px] font-semibold text-foreground">ULTRON local-first</Text>
+          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">O próprio celular executa o aplicativo, guarda suas preferências e responde aos comandos básicos sem servidor externo. Recursos como clima e pesquisa precisam de internet. Um modelo de IA generativa totalmente offline ainda não está integrado; isso depende de hardware compatível e de uma implementação nativa futura.</Text>
+        </View>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">BACKUP E TRANSFERÊNCIA</Text>
-        <Text className="mb-3 text-[13px] leading-5 text-muted-foreground">Exporte suas preferências, cidade, notas e tarefas para compartilhar com o notebook. O token do servidor e credenciais não entram no backup.</Text>
+        <Text className="mb-3 text-[13px] leading-5 text-muted-foreground">Exporte suas preferências, cidade, notas e tarefas para transferir ao notebook ou a outro celular. O backup não inclui credenciais.</Text>
         <Pressable accessibilityRole="button" className="mb-3 items-center rounded-xl bg-primary px-4 py-3" onPress={async () => {
           try {
-            const keys = [KEY, "ultron.notes-and-tasks.v1", "ultron.weather.city.v1", ONLINE_ENDPOINT_KEY];
+            const keys = [KEY, "ultron.notes-and-tasks.v1", "ultron.weather.city.v1"];
             const values = await AsyncStorage.multiGet(keys);
             const backup = { format: "ultron-backup", version: 1, createdAt: new Date().toISOString(), data: Object.fromEntries(values) };
             const result = await Share.share({ title: "Backup ULTRON", message: JSON.stringify(backup, null, 2) });
@@ -146,7 +118,7 @@ export default function SettingsScreen() {
           try {
             const parsed = JSON.parse(transferText) as { format?: string; version?: number; data?: Record<string, string | null> };
             if (parsed.format !== "ultron-backup" || parsed.version !== 1 || !parsed.data || typeof parsed.data !== "object") throw new Error("Formato de backup inválido.");
-            const allowed = [KEY, "ultron.notes-and-tasks.v1", "ultron.weather.city.v1", ONLINE_ENDPOINT_KEY];
+            const allowed = [KEY, "ultron.notes-and-tasks.v1", "ultron.weather.city.v1"];
             const pairs: [string, string][] = [];
             for (const key of allowed) {
               const value = parsed.data[key];
