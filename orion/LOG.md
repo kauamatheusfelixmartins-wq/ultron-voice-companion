@@ -466,3 +466,14 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Teste adicional criado para bloquear tentativa quando a RAM disponível estiver abaixo do limite. Testes não foram executados.
 - Pesquisa técnica: documentação oficial Expo indica módulos locais desde SDK 56, com API v1 padrão em SDK 56–58 e API 2.0 em SDK 59+; por isso o módulo usa API v1 sem alterar o SDK. A documentação llama.cpp confirma caminho Android NDK arm64-v8a e exemplo de compilação com Android API 28. A Arm publica AI Chat para inferência GGUF no dispositivo, mas seu tutorial de app exemplo pede minSdk 33; não foi adicionada dependência porque isso limitaria aparelhos Android 28–32 e exige avaliação separada.
 - Validação: código e configurações foram relidos pela API do GitHub. Não foi possível compilar Kotlin/Gradle, rodar typecheck/lint/Bun tests, executar prebuild, gerar APK ou testar em aparelho. Nenhuma GitHub Action foi disparada.
+
+
+## 2026-12-28 — Revisão de integração do coletor Android
+
+- Confirmado que o app não possui lockfile npm/yarn/pnpm; há `expo/bun.lock`. Não adicionei dependências de terceiros nesta rodada para evitar alterar o lockfile manualmente ou introduzir instalação inconsistente.
+- Ajustado o import JS do coletor para `requireNativeModule` de `expo-modules-core`, conforme a documentação da API v1/ModuleDefinition.
+- Ajustada a tela para não listar RAM e armazenamento como desconhecidos quando o módulo nativo os retornar; CPU/GPU/temperatura/performance continuam desconhecidos.
+- Revisada a avaliação do candidato: a elegibilidade considera primeiro todos os bloqueios e só depois acrescenta a mensagem informativa de validação futura. Teste de RAM disponível insuficiente foi adicionado.
+- Documentada alternativa Arm AI Chat (`com.arm:ai-chat:0.1.0`, Apache-2.0/Maven Central) baseada em llama.cpp; o tutorial de app de exemplo solicita minSdk 33, por isso não foi escolhida como runtime universal do ULTRON que ainda declara minSdk 25.
+- Referências oficiais consultadas: Expo Modules API v1 (funções nativas via `expo-modules-core`), Expo SDK 58 e versões de SecureStore (pesquisa para possível integração segura futura), llama.cpp Android e Google Home Commissioning API para Matter.
+- Nenhuma dependência nova foi instalada, nenhum lockfile alterado, e nenhum serviço de casa inteligente foi conectado. O coletor Kotlin e o Gradle ainda não foram compilados; todos os testes seguem pendentes.
