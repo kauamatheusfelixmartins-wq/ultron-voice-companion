@@ -191,3 +191,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - A URL da ponte é validada antes da requisição: exige esquema HTTPS, host presente e rejeita credenciais embutidas no endereço. Mensagens de erro distinguem token ausente de URL inválida.
 - Verificação por leitura do código: listener de ação do teclado e validação com `URL`/protocolo/host/userInfo presentes. Compilação Gradle, testes de interface, APK e execução no LG K11+ não foram validados.
 - Sem instalação física, merge ou alteração no dispositivo.
+
+
+## 2026-12-28 — Identidade ORION nas telas Expo
+
+- Tela principal atualizada no commit `c02eed674174e7163751d99af7a434fe3305d03c`: textos visíveis, acessibilidade e botão de voz agora identificam o assistente como ORION.
+- Configurações atualizadas no commit `8abc55a72be0eb9f9af8b3a441e11d0e62d7a0e8`: marca, descrições e nome da palavra de ativação exibem ORION.
+- As chaves internas de preferências e o identificador técnico de tela foram preservados para não invalidar dados locais existentes. A ativação por palavra continua desabilitada e não foi implementada.
+- Verificação realizada por leitura dos dois arquivos após a alteração: não restam ocorrências visíveis de “Ultron”/“ULTRON” nesses arquivos. Typecheck, lint, build Expo, APK e teste em aparelho ainda não foram executados devido à indisponibilidade atual dos jobs do Actions.
+- Sem merge, instalação física ou alteração no dispositivo.
