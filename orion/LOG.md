@@ -200,3 +200,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - As chaves internas de preferências e o identificador técnico de tela foram preservados para não invalidar dados locais existentes. A ativação por palavra continua desabilitada e não foi implementada.
 - Verificação realizada por leitura dos dois arquivos após a alteração: não restam ocorrências visíveis de “Ultron”/“ULTRON” nesses arquivos. Typecheck, lint, build Expo, APK e teste em aparelho ainda não foram executados devido à indisponibilidade atual dos jobs do Actions.
 - Sem merge, instalação física ou alteração no dispositivo.
+
+
+## 2026-12-28 — Identidade ORION no cérebro local
+
+- Commit de implementação: `9b206b68b0c3a79d184b16be92527ef0817a28c3` (`expo/lib/brain.ts`).
+- Atualizei comentários, apresentação falada, saudação e reconhecimento do nome do assistente para ORION. As regras locais de cálculo, data/hora, curiosidades e comandos de lembrete foram preservadas.
+- Verificação por leitura após a gravação: não restam ocorrências de “Ultron”/“ULTRON”/“ultron” no arquivo `expo/lib/brain.ts`.
+- Não foi executado typecheck, lint ou teste automatizado. A integração com o modelo Ollama ainda não está ligada à tela Expo; a ponte existente exige URL HTTPS, token e certificado confiável, e o app Expo ainda não tem fluxo seguro de configuração/armazenamento do token. Não foi inserido token no código nem em armazenamento inseguro.
+- Sem merge, instalação física ou alteração no dispositivo.
