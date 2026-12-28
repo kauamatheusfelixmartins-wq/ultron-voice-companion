@@ -1,12 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
+import { getOnlineBrainConfig, setOnlineBrainConfig } from "@/lib/onlineBrainSession";
 import { Linking, Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const KEY = "ultron.preferences.v1";
 const DEFAULTS: Preferences = { voice: true, haptics: true, keepAwake: true, wakeWord: false };
+const ONLINE_ENDPOINT_KEY = "ultron.online.endpoint.v1";
 
 function SettingRow({ title, detail, value, onChange, disabled = false }: { title: string; detail: string; value: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
   return (
@@ -36,8 +38,14 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const [prefs, setPrefs] = useState<Preferences>(DEFAULTS);
   const [loaded, setLoaded] = useState(false);
+  const [onlineEndpoint, setOnlineEndpoint] = useState("");
+  const [onlineToken, setOnlineToken] = useState("");
+  const [onlineStatus, setOnlineStatus] = useState("Não configurado nesta sessão.");
 
   useEffect(() => {
+    AsyncStorage.getItem(ONLINE_ENDPOINT_KEY).then((endpoint) => { if (endpoint) setOnlineEndpoint(endpoint); }).catch(() => {});
+    const active = getOnlineBrainConfig();
+    if (active) { setOnlineEndpoint(active.endpoint); setOnlineStatus("Cérebro online configurado nesta sessão."); }
     AsyncStorage.getItem(KEY).then((raw) => {
       if (raw) {
         try { setPrefs({ ...DEFAULTS, ...JSON.parse(raw) }); } catch { /* Keep safe defaults for invalid stored data. */ }
@@ -77,6 +85,32 @@ export default function SettingsScreen() {
         <SettingRow title="Vibração" detail="Permitir retorno tátil quando disponível." value={prefs.haptics} onChange={(v) => update("haptics", v)} />
         <SettingRow title="Manter tela ligada" detail="Preferência para manter a tela ativa enquanto usa o ULTRON." value={prefs.keepAwake} onChange={(v) => update("keepAwake", v)} />
         <SettingRow title="Ativação pela palavra ULTRON" detail="Ainda não disponível. O microfone não fica ouvindo em segundo plano." value={false} onChange={() => {}} disabled />
+
+        <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CÉREBRO ONLINE</Text>
+        <Text className="mb-3 text-[13px] leading-5 text-muted-foreground">Conecte sua ponte HTTPS com Ollama. O token fica somente na memória desta sessão e será solicitado novamente quando o aplicativo reiniciar.</Text>
+        <Text className="mb-1 text-[13px] font-semibold text-foreground">Endereço HTTPS do servidor</Text>
+        <TextInput value={onlineEndpoint} onChangeText={setOnlineEndpoint} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://seu-servidor.example" placeholderTextColor="#82909B" className="mb-3 rounded-xl border border-border bg-card px-3 py-3 text-foreground" />
+        <Text className="mb-1 text-[13px] font-semibold text-foreground">Token de acesso</Text>
+        <TextInput value={onlineToken} onChangeText={setOnlineToken} autoCapitalize="none" autoCorrect={false} secureTextEntry placeholder="Cole o token do servidor" placeholderTextColor="#82909B" className="mb-3 rounded-xl border border-border bg-card px-3 py-3 text-foreground" />
+        <Pressable accessibilityRole="button" className="mb-2 items-center rounded-xl bg-primary px-4 py-3" onPress={() => {
+          const endpoint = onlineEndpoint.trim().replace(/\/+$/, "");
+          if (!/^https:\/\//i.test(endpoint) || !onlineToken.trim()) { setOnlineStatus("Informe um endereço HTTPS e o token."); return; }
+          setOnlineEndpoint(endpoint);
+          setOnlineBrainConfig({ endpoint, token: onlineToken.trim(), model: "qwen3:4b" });
+          AsyncStorage.setItem(ONLINE_ENDPOINT_KEY, endpoint).catch(() => {});
+          setOnlineToken("");
+          setOnlineStatus("Credenciais ativas somente até fechar o aplicativo.");
+        }}>
+          <Text className="font-semibold text-white">Conectar cérebro online</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" className="mb-2 self-start rounded-lg px-2 py-2" onPress={() => {
+          setOnlineBrainConfig(null);
+          setOnlineToken("");
+          setOnlineStatus("Cérebro online desconectado.");
+        }}>
+          <Text className="text-[13px] font-semibold text-muted-foreground">Desconectar cérebro online</Text>
+        </Pressable>
+        <Text accessibilityLiveRegion="polite" className="text-[12px] text-muted-foreground">{onlineStatus}</Text>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">DISPOSITIVO</Text>
         <SystemRow title="Wi-Fi" detail="Abrir o painel de redes sem fio do Android." onPress={() => openAndroidPanel("android.settings.WIFI_SETTINGS")} />
