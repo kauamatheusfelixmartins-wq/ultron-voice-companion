@@ -30,14 +30,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
       - name: Check local bridge syntax
         run: node --check ../local-server/server.mjs
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
       - name: Typecheck
-        run: npm run typecheck
+        run: bun run typecheck
+      - name: Unit tests
+        run: bun test
       - name: Lint
-        run: npm run lint
+        run: bun run lint
       - name: Build web preview
         run: npm run build
 
@@ -59,8 +63,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install --non-interactive
       - name: Build release APK
