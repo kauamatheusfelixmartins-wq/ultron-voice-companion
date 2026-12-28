@@ -34,11 +34,7 @@ Guarde o token gerado no PowerShell para inserir no app. Não o publique nem o e
 
 Em outro PowerShell, teste localmente:
 
-```powershell
-$token = $env:ULTRON_BRIDGE_TOKEN
-```
-
-Como variáveis de ambiente são específicas de cada janela, copie o token da primeira janela e use:
+Como variáveis de ambiente são específicas de cada janela, copie o token impresso na primeira janela e use-o diretamente no comando abaixo:
 
 ```powershell
 $headers = @{ Authorization = "Bearer COLE_AQUI_O_TOKEN" }
