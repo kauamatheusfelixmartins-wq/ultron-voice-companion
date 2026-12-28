@@ -24,7 +24,7 @@ export function parseLocalMemoryCommand(input: string): LocalMemoryCommand {
   if (/^(?:o que voce lembra|o que voce sabe sobre mim|o que eu pedi para lembrar|minha memoria|mostre minha memoria|listar memoria|liste a memoria)[?!. ]*$/.test(folded)) return { type: "list" };
   const save = /^(?:ultron[, ]*)?(?:lembre-se que|lembre que|lembra que|guarde que|guarda que|salve na memoria que|anote que)\\s+(.+?)[.! ]*$/.exec(text);
   if (save?.[1]) return { type: "save", text: save[1].trim() };
-  const forget = /^(?:esqueca|esquece|apague|apaga|remova|remove) (?:da memoria )?(?:que )?(.+?)[.! ]*$/.exec(text);
+  const forget = /^(?:esqueca|esquece|apague|apaga|remova|remove) (?:da memoria )?(?:que )?(.+?)[.! ]*$/.exec(folded);
   if (forget?.[1] && !/^(?:minha memoria|a memoria|toda memoria)$/.test(normalize(forget[1]))) {
     return { type: "forget", text: forget[1].trim() };
   }
