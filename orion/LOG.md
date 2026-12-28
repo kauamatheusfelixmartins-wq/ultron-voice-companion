@@ -236,3 +236,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Segurança: o módulo não salva token, não desativa validação TLS e não adiciona credenciais ao repositório.
 - Limites: este commit adiciona o cliente, mas ainda não liga a tela a ele. Não existe configuração segura de endpoint/token no app; não adicionei armazenamento inseguro. Próxima etapa é implementar configuração segura compatível com Expo SDK 58 e Android API 25, depois integrar o histórico à tela.
 - Validação: revisão estática do contrato e do código criado. Testes automatizados, typecheck, export web, build APK, chamada real ao Ollama e validação no LG K11+ não foram executados nesta sessão; nenhum deles é declarado aprovado. Nenhum merge ou instalação física foi feito.
+
+
+## 2026-12-28 — Testes do cliente de IA online
+
+- Adicionei `expo/lib/onlineBrain.test.ts` (commit `45305a99546952067921586320803b02e62ed726`).
+- Cobertura escrita: endpoint HTTPS e caminho `/api/chat`, cabeçalho Bearer, inclusão do prompt de sistema e mensagem do usuário, recusa de HTTP, resposta 401 e payload vazio.
+- Os testes foram adicionados, mas não executados nesta sessão. Não declarar aprovação de testes nem typecheck.
+- A integração à tela permanece pendente. A revisão do servidor confirmou HTTPS obrigatório, token Bearer, corpo `{ messages, model? }` e resposta `{ text, model, done }`.
+- Antes de integrar e persistir configurações, é necessário adicionar e validar armazenamento seguro compatível com Expo SDK 58 e Android minSdk 25. Não armazenar token em AsyncStorage nem embutir segredo no app.
