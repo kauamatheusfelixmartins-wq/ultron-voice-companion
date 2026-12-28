@@ -67,6 +67,6 @@ export async function askOnlineBrain(
   }
   return {
     text: payload.text.trim(),
-    model: "model" in payload && typeof payload.model === "string" ? payload.model : config.model ?? "qwen3:4b",
+    model: "model" in payload && typeof payload.model === "string" ? payload.model : config.model ?? "qwen3:0.6b",
   };
 }
