@@ -326,6 +326,8 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 
 ## 2026-12-28 — Primeira equipe de agentes no aplicativo ULTRON PRO
 
+- Ajuste posterior: tablets também são reconhecidos quando o app é aberto pelo navegador; leitura das constantes do aparelho agora usa fallback seguro quando a plataforma não as expõe.
+
 - Criado `expo/lib/agentRouter.ts`: um roteador central classifica pedidos e seleciona Comandante, Analista, Planejador, Pesquisador, Memória ou Comunicador.
 - A tela principal identifica qual agente foi selecionado para a resposta.
 - Configurações agora lista a equipe, missão, capacidade e estado real de cada agente. Pesquisador e Memória aparecem como limitados porque pesquisa web e memória conversacional ainda não estão conectadas ao fluxo do cérebro.
