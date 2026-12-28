@@ -117,7 +117,7 @@ export default function SettingsScreen() {
               <Text className="mt-1 text-[11px] leading-4 text-muted-foreground">Capacidade: {agent.capability}</Text>
             </View>
           ))}
-          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">Esta é uma equipe inicial de agentes de ferramentas e regras. Ainda não há um modelo generativo único conectado nem execução autônoma geral.</Text>
+          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">Esta é uma equipe inicial de agentes de ferramentas e regras, não um grupo de LLMs independentes. O modelo generativo opcional atende conversa geral; execução autônoma geral ainda não está disponível.</Text>
         </View>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CÉREBRO DO APARELHO</Text>
