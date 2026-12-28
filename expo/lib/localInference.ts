@@ -73,7 +73,6 @@ export function assessLocalModel(hardware: DeviceHardwareFacts): ModelAssessment
   if (hardware.totalMemoryMb! < candidate.minimumTotalMemoryMb) reasons.push(`RAM total abaixo do limite inicial de ${candidate.minimumTotalMemoryMb / 1024} GB.`);
   if (hardware.availableMemoryMb! < candidate.minimumAvailableMemoryMb) reasons.push(`RAM disponível abaixo do limite inicial de ${candidate.minimumAvailableMemoryMb / 1024} GB neste momento.`);
   if (hardware.freeStorageMb! < candidate.minimumFreeStorageMb) reasons.push(`Armazenamento livre abaixo de ${candidate.minimumFreeStorageMb / 1024} GB.`);
-  if (reasons.length === 0) reasons.push("Requisitos preliminares atendidos. Ainda é obrigatório validar runtime, temperatura, velocidade e estabilidade no aparelho.");
   const eligibleToAttempt = reasons.length === 0;
   if (eligibleToAttempt) reasons.push("Requisitos preliminares atendidos. Ainda é obrigatório validar runtime, temperatura, velocidade e estabilidade no aparelho.");
   return { candidate, eligibleToAttempt, missingFacts, reasons };
