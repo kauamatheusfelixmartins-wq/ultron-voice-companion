@@ -226,3 +226,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - O servidor local existente foi inspecionado: ele já encaminha mensagens para Ollama `/api/chat`, usa o modelo padrão `qwen3:4b`, exige token Bearer e HTTPS TLS 1.2 ou superior, e limita tamanho e quantidade de mensagens.
 - A tela Expo ainda responde apenas por `answerLocally`; ela não chama essa ponte. Portanto, raciocínio generativo ainda não está ligado ao aplicativo. Não inseri token no bundle nem em AsyncStorage. A próxima etapa é criar configuração segura no cliente e conectar o fluxo de conversa à ponte, preservando fallback local.
 - Verificação desta etapa por leitura das alterações gravadas no GitHub. Typecheck, testes, build e APK não foram executados; sem merge ou instalação física.
+
+
+## 2026-12-28 — Cliente inicial do cérebro online ULTRON
+
+- Revisei `expo/app/index.tsx`, `expo/lib/brain.ts`, `expo/lib/brain.test.ts`, `expo/package.json` e o contrato de `local-server/server.mjs` / `local-server/README.md` na branch `feat/ultron-settings-foundation`.
+- Confirmei que a tela ainda chamava exclusivamente `answerLocally`; o servidor existente aceita `POST /api/chat` com mensagens `system/user/assistant`, autenticação Bearer e responde com `text` e `model`.
+- Adicionei `expo/lib/onlineBrain.ts` (commit `8f2ceed6f60aeef0a3091e2e97f20fe7a80fa37a`): cliente tipado para esse contrato, prompt de sistema em português, envio limitado às últimas 20 mensagens, validação de HTTPS, tratamento de erros e token fornecido apenas em memória.
+- Segurança: o módulo não salva token, não desativa validação TLS e não adiciona credenciais ao repositório.
+- Limites: este commit adiciona o cliente, mas ainda não liga a tela a ele. Não existe configuração segura de endpoint/token no app; não adicionei armazenamento inseguro. Próxima etapa é implementar configuração segura compatível com Expo SDK 58 e Android API 25, depois integrar o histórico à tela.
+- Validação: revisão estática do contrato e do código criado. Testes automatizados, typecheck, export web, build APK, chamada real ao Ollama e validação no LG K11+ não foram executados nesta sessão; nenhum deles é declarado aprovado. Nenhum merge ou instalação física foi feito.
