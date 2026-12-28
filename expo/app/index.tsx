@@ -11,7 +11,7 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-na
 
 import { answerLocally, clearedReply, dueText, listReply, parseCommand, type Reminder } from "@/lib/brain";
 import { routeToAgent } from "@/lib/agentRouter";
-import { formatLocalMemory, parseLocalMemoryCommand, type LocalMemoryEntry } from "@/lib/localMemory";
+import { formatLocalMemory, normalizeMemoryText, parseLocalMemoryCommand, type LocalMemoryEntry } from "@/lib/localMemory";
 import { formatResearchResult, researchWeb } from "@/lib/researcher";
 import { getCurrentWeather, type WeatherSnapshot } from "@/lib/weather";
 import { Speech, useSpeechRecognitionEvent } from "@/lib/speech";
@@ -203,7 +203,7 @@ export default function ULTRONScreen() {
             !!item && typeof item.id === "string" && typeof item.text === "string" && typeof item.createdAt === "number");
         } catch { entries = []; }
         if (command.type === "save") {
-          const duplicate = entries.some((entry) => entry.text.toLocaleLowerCase("pt-BR") === command.text.toLocaleLowerCase("pt-BR"));
+          const duplicate = entries.some((entry) => normalizeMemoryText(entry.text) === normalizeMemoryText(command.text));
           if (duplicate) answer = "Essa informação já está guardada na minha memória local."; 
           else {
             entries.push({ id: "memory-" + Date.now(), text: command.text, createdAt: Date.now() });
@@ -215,8 +215,8 @@ export default function ULTRONScreen() {
           await AsyncStorage.removeItem(LOCAL_MEMORY_KEY);
           answer = "Apaguei as informações da memória local do ULTRON."; 
         } else if (command.type === "forget") {
-          const needle = command.text.toLocaleLowerCase("pt-BR");
-          const remaining = entries.filter((entry) => !entry.text.toLocaleLowerCase("pt-BR").includes(needle));
+          const needle = normalizeMemoryText(command.text);
+          const remaining = entries.filter((entry) => !normalizeMemoryText(entry.text).includes(needle));
           const removed = entries.length - remaining.length;
           await AsyncStorage.setItem(LOCAL_MEMORY_KEY, JSON.stringify(remaining));
           answer = removed ? "Apaguei " + removed + " informação(ões) correspondente(s) da memória local." : "Não encontrei essa informação na memória local."; 
