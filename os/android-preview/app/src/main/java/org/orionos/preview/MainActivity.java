@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.content.ActivityNotFoundException;
 import android.speech.RecognizerIntent;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
 import android.graphics.Color;
 import android.view.View;
 import android.widget.*;
@@ -19,11 +21,19 @@ public class MainActivity extends Activity {
     private EditText message, endpoint, token;
     private TextView status;
     private Button send, mic;
+    private TextToSpeech speech;
+    private boolean speechReady;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private boolean closed;
     private static final int SPEECH = 41;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        speech = new TextToSpeech(this, result -> {
+            if (result == TextToSpeech.SUCCESS) {
+                int language = speech.setLanguage(new Locale("pt", "BR"));
+                speechReady = language != TextToSpeech.LANG_MISSING_DATA && language != TextToSpeech.LANG_NOT_SUPPORTED;
+            }
+        });
         ScrollView scroll = new ScrollView(this);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -114,8 +124,18 @@ public class MainActivity extends Activity {
             } catch(Exception e) { answer="Falha na consulta. Confira a URL, o token e o servidor."; }
             finally { if(c!=null) c.disconnect(); }
             final String result=answer;
-            runOnUiThread(() -> { if(!closed) { status.setText(result); send.setEnabled(true); } });
+            runOnUiThread(() -> { if(!closed) { status.setText(result); send.setEnabled(true); speak(result); } });
         });
     }
-    @Override protected void onDestroy() { closed=true; worker.shutdownNow(); super.onDestroy(); }
+    private void speak(String text) {
+        if (speechReady && speech != null && text != null && !text.isEmpty()) {
+            speech.speak(text, TextToSpeech.QUEUE_FLUSH, null);
+        }
+    }
+    @Override protected void onDestroy() {
+        closed=true;
+        worker.shutdownNow();
+        if (speech != null) { speech.stop(); speech.shutdown(); }
+        super.onDestroy();
+    }
 }
