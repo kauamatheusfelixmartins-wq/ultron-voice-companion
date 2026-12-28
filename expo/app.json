@@ -13,8 +13,8 @@
       "web"
     ],
     "ios": {
-      "supportsTablet": false,
-      "requireFullScreen": true,
+      "supportsTablet": true,
+      "requireFullScreen": false,
       "bundleIdentifier": "app.pd8b5610250754570baebc3f2b0ec3ec6"
     },
     "web": {
