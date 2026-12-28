@@ -28,6 +28,7 @@ export function listSpecialistAgents(): AgentInfo[] {
 
 export function routeToAgent(request: string): AgentInfo {
   const text = normalize(request);
+  if (/\\b(lampada|luzes|luz|tomada inteligente|casa inteligente|ar condicionado|televisao|tv|fechadura|portao|sensor|matter|mqtt)\\b/.test(text)) return AGENTS[6]!;
   if (/\b(pesquisa|pesquise|procura|procure|noticia|fontes|preco|quanto custa|compare)\b/.test(text)) return AGENTS[3]!;
   if (/\b(quanto|calcula|calcule|soma|vezes|dividido|por cento|raiz quadrada|multiplica)\b/.test(text)) return AGENTS[1]!;
   if (/\b(alarme|despertador|lembrete|me lembra|me avisa|agenda|planeja|organiza)\b/.test(text)) return AGENTS[2]!;
