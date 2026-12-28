@@ -1,7 +1,10 @@
-import { createServer } from "node:http";
+import { createServer } from "node:https";
+import { readFileSync } from "node:fs";
 import { timingSafeEqual } from "node:crypto";
 
-const HOST = process.env.ULTRON_HOST || "0.0.0.0";
+const HOST = process.env.ULTRON_HOST || "127.0.0.1";
+const TLS_CERT_FILE = process.env.ULTRON_TLS_CERT_FILE || "";
+const TLS_KEY_FILE = process.env.ULTRON_TLS_KEY_FILE || "";
 const PORT = Number(process.env.ULTRON_PORT || 8787);
 const TOKEN = process.env.ULTRON_TOKEN || "";
 const OLLAMA_URL = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
@@ -51,7 +54,7 @@ function validMessages(value) {
     );
 }
 
-const server = createServer(async (request, response) => {
+const handler = async (request, response) => {
   const path = new URL(request.url || "/", "http://localhost").pathname;
 
   if (request.method === "GET" && path === "/health") {
@@ -118,10 +121,15 @@ const server = createServer(async (request, response) => {
       message: "Não foi possível alcançar o Ollama neste computador.",
     });
   }
-});
+};
 
 if (!TOKEN) {
   console.error("Defina ULTRON_TOKEN antes de iniciar. O servidor não será iniciado sem autenticação.");
+  process.exit(1);
+}
+
+if (!TLS_CERT_FILE || !TLS_KEY_FILE) {
+  console.error("Defina ULTRON_TLS_CERT_FILE e ULTRON_TLS_KEY_FILE com um certificado TLS válido. HTTP não é iniciado.");
   process.exit(1);
 }
 
@@ -130,7 +138,19 @@ if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
   process.exit(1);
 }
 
+let server;
+try {
+  server = createServer({
+    cert: readFileSync(TLS_CERT_FILE),
+    key: readFileSync(TLS_KEY_FILE),
+    minVersion: "TLSv1.2",
+  }, handler);
+} catch (error) {
+  console.error("Não foi possível carregar o certificado/chave TLS:", error.message);
+  process.exit(1);
+}
+
 server.listen(PORT, HOST, () => {
-  console.log(`ULTRON local bridge ativo em http://${HOST}:${PORT}`);
+  console.log(`ULTRON local bridge HTTPS ativo em https://${HOST}:${PORT}`);
   console.log(`Modelo padrão: ${MODEL}. O endpoint do Ollama não é exposto diretamente.`);
 });
