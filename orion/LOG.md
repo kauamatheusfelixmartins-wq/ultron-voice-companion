@@ -518,3 +518,11 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Os jobs do workflow Expo foram 162128050769 e 162128050965; ambos sem etapas/logs acessíveis. O workflow de sistema também não forneceu etapas/logs.
 - A consulta de artefatos da execução Expo retornou lista vazia. Nenhum APK foi produzido ou validado.
 - Não atribuo uma causa técnica nova sem log; o bloqueio de billing/spending limit já havia sido observado anteriormente na conta.
+
+## 2026-12-28 — Preparação adicional para entrega ao Lovable
+
+- A validação de risco de casa inteligente agora exige confirmação também para capacidades genéricas como abrir/fechar, armar/desarmar e acionar, mesmo quando o dispositivo tem nome genérico; foi acrescentado teste correspondente.
+- O módulo local Android `ultron-device-info` recebeu `package.json` e `index.ts` para completar a estrutura de pacote local Expo. Autolinking e compilação ainda precisam ser confirmados por build.
+- Criado `docs/LOVABLE_HANDOFF.md` com instruções para importar a branch existente, preservar Expo/React Native e não substituir funções nativas por telas demonstrativas. README aponta para esse checklist.
+- A branch de trabalho segue 403 commits à frente de `main`, 0 atrás, conforme comparação consultada; o PR #2 permanece aberto, em rascunho e não integrado.
+- Esta etapa foi conferida por leitura dos arquivos via GitHub API. Não executei testes, typecheck, lint, export web ou Gradle localmente. A execução automática anterior não produziu APK; nenhuma nova execução foi iniciada nesta etapa de documentação.
