@@ -540,3 +540,8 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Modelo candidato Qwen3 0.6B GGUF; o arquivo de pesos ainda não é baixado automaticamente nem empacotado. O runtime precisa receber o URI local do arquivo e o fluxo de interface ainda precisa ser conectado ao carregamento/geração.
 - Atualizado o workflow para instalar a dependência e seus artefatos nativos. O lockfile Bun precisa ser regenerado e persistido pela instalação; os testes, typecheck e build Android ainda não foram executados após esta integração.
 - Nenhum APK foi gerado e nenhuma inferência foi testada em aparelho real. A integração é código preparado, não validação de funcionamento.
+
+## 2026-12-28 — Conversa e motor local
+
+- Commit 3f5c1f5: a tela de conversa passa a priorizar a geração local quando o runtime já estiver carregado; mantém o fallback existente. Não inicia download nem carregamento automaticamente.
+- Alteração conferida por leitura do código. Não foram executados testes ou build nesta etapa. Ainda faltam o fluxo de instalação/carregamento do modelo, a autorização completa, a integração OpenUltron e a validação Android. Nenhum APK gerado.
