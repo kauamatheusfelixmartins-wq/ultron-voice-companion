@@ -9,9 +9,9 @@ Assistente pessoal multiplataforma, local-first e extensível. O objetivo é fun
 ## Estado real do repositório
 
 - O projeto contém atualmente um aplicativo Expo/React Native para Android, iOS e web.
-- Há interface adaptativa, perfil básico do dispositivo, roteamento determinístico de agentes, comandos locais, lembretes, memória explícita local e pesquisa/clima opcionais pela internet.
-- O roteador atual seleciona agentes de ferramentas/regras; ainda não são LLMs autônomos independentes.
-- Ainda não existe runtime de LLM nativo integrado nem geração generativa offline comprovada.
+- Há interface adaptativa, perfil básico do dispositivo, núcleo local com 10 agentes especialistas, comandos locais, lembretes, memória explícita local e pesquisa/clima opcionais pela internet.
+- O núcleo coordena 10 agentes por regras locais: Comandante, Analista, Planejador, Pesquisador, Memória, Comunicador, Casa Inteligente, Programador, Criador e Financeiro. Eles são gratuitos e locais; ainda não são 10 LLMs autônomos independentes.
+- Ainda não existe runtime de LLM nativo integrado nem geração generativa offline comprovada; o fallback determinístico continua funcionando sem token.
 - O painel de configurações documenta a preparação para casa inteligente, mas Matter, MQTT e Home Assistant ainda não estão conectados.
 - A antiga ponte Ollama permanece no repositório como ferramenta legada opcional e não é requisito do produto.
 
