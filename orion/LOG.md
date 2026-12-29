@@ -551,3 +551,9 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Commit 85ffcf5: criado expo/lib/modelCatalog.ts com URL oficial Qwen fixada em revisão, licença Apache-2.0, tamanho exibido de 397 MB e SHA-256 publicado no cartão do arquivo.
 - Fonte: https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/8e42d41f70cb6c571f58c3f31bd9287b372d97cc/Qwen3-0.6B-Q4_K_M.gguf
 - Apenas metadados; download, verificação local, interface e carregamento ainda não implementados. Nenhum teste ou APK validado nesta etapa.
+
+## 2026-12-28 — Local model download staging
+
+- Added `expo/lib/modelDownload.ts` in commit 2043972a5c6e4d27df6b48be0d32f9cc2979707f.
+- Helper stages the pinned Qwen model on explicit invocation and reports progress. It does not register or execute the file.
+- SHA-256 verification, UI integration and device validation remain pending. No tests or APK build were run for this change.
