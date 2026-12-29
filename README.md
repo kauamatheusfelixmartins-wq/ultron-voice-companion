@@ -29,6 +29,7 @@ Assistente pessoal multiplataforma, local-first e extensível. O objetivo é fun
 
 - [Arquitetura multiplataforma, IA local e casa inteligente](docs/ULTRON_MULTIPLATFORM_ARCHITECTURE.md)
 - [Estado e plano de integração do cérebro generativo local](docs/ULTRON_GENERATIVE_BRAIN_SETUP.md)
+- [Checklist de entrega e importação no Lovable](docs/LOVABLE_HANDOFF.md)
 - [Ponte Ollama legada (opcional)](bridge/README.md)
 
 ## Limitações e validação
