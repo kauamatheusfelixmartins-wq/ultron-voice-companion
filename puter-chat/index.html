@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f"><title>ULTRON · Chat IA</title>
+<script src="https://js.puter.com/v2/"></script>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2b;--line:#1d3449;--cyan:#54d8f2;--muted:#91a8bb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12314a 0,transparent 55%),var(--bg);color:#edf7ff;font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.app{width:min(920px,100%);min-height:100vh;display:flex;flex-direction:column;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:4px 0 18px}
+.brand{display:flex;align-items:center;gap:12px}.orb{width:42px;height:42px;border:1px solid var(--cyan);border-radius:50%;box-shadow:0 0 24px #54d8f255;display:grid;place-items:center;color:var(--cyan);font-weight:800}
+h1{font-size:18px;letter-spacing:3px;margin:0}small,.muted{color:var(--muted)}button,select,textarea{font:inherit;color:inherit}button,select{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}button{cursor:pointer}button.primary{background:var(--cyan);color:#03121b;border:0;font-weight:750}button:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select{max-width:210px}
+#messages{flex:1;overflow:auto;padding:24px 0;display:flex;flex-direction:column;gap:16px}
+.msg{max-width:85%;padding:14px 16px;border:1px solid var(--line);border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#12314a}.assistant{align-self:flex-start;background:var(--panel)}.label{font-size:11px;letter-spacing:1.5px;color:var(--cyan);margin-bottom:5px}
+.welcome{margin:auto;text-align:center;max-width:520px}.welcome .orb{margin:0 auto 18px;width:76px;height:76px;font-size:23px}
+form{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:10px;display:flex;gap:10px;align-items:flex-end}
+textarea{resize:vertical;min-height:48px;max-height:180px;flex:1;background:transparent;border:0;outline:0;padding:10px}
+.actions{display:flex;gap:8px;align-items:center}footer{text-align:center;padding:14px 0 4px;color:var(--muted);font-size:12px}
+a{color:var(--cyan)}#status{font-size:12px;color:var(--muted);min-height:20px;padding:8px 2px}
+@media(max-width:600px){.app{padding:14px}.msg{max-width:94%}header{align-items:flex-start;flex-direction:column}.toolbar{width:100%}select{flex:1}}
+</style></head>
+<body><main class="app">
+<header><div class="brand"><div class="orb">U</div><div><h1>ULTRON</h1><small>Assistente inteligente · Chat online</small></div></div>
+<div class="toolbar"><select id="model" aria-label="Modelo de IA"><option value="meta/muse-spark-1.2">Muse Spark · Meta</option><option value="gpt-6-luna">GPT-6 Luna</option><option value="claude-sonnet-5.5">Claude Sonnet</option></select><button id="login">Entrar no Puter</button><button id="clear">Limpar</button></div></header>
+<section id="messages" aria-live="polite"><div class="welcome" id="welcome"><div class="orb">U</div><h2>Olá. Eu sou o ULTRON.</h2><p class="muted">Converse comigo usando modelos de IA online. Escolha um modelo e envie sua primeira mensagem.</p></div></section>
+<div id="status">Aguardando conexão com Puter…</div>
+<form id="composer"><textarea id="prompt" placeholder="Digite sua mensagem para o ULTRON…" rows="1" required></textarea><div class="actions"><button id="stop" type="button" disabled>Parar</button><button class="primary" id="send" type="submit">Enviar</button></div></form>
+<footer>Powered by <a href="https://developer.puter.com" target="_blank" rel="noreferrer">Puter</a> · As respostas online podem consumir recursos da sua conta Puter.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), messagesEl=$("#messages"), form=$("#composer"), input=$("#prompt"), statusEl=$("#status");
+let history=[], controller=null, busy=false;
+function status(t){statusEl.textContent=t}
+function addMessage(role,text){$("#welcome")?.remove();const el=document.createElement("article");el.className="msg "+role;const label=document.createElement("div");label.className="label";label.textContent=role==="user"?"VOCÊ":"ULTRON";const body=document.createElement("div");body.textContent=text;el.append(label,body);messagesEl.append(el);messagesEl.scrollTop=messagesEl.scrollHeight;return body}
+function setBusy(v){busy=v;$("#send").disabled=v;$("#stop").disabled=!v;input.disabled=v}
+async function signIn(){try{if(!puter.auth.isSignedIn())await puter.auth.signIn();status("Conectado ao Puter. Pronto para conversar.");$("#login").textContent="Conta conectada"}catch(e){status("Não foi possível entrar: "+(e?.message||e))}}
+$("#login").addEventListener("click",signIn);
+$("#clear").addEventListener("click",()=>{history=[];messagesEl.replaceChildren();messagesEl.innerHTML='<div class="welcome" id="welcome"><div class="orb">U</div><h2>Conversa limpa.</h2><p class="muted">Como posso ajudar?</p></div>';status("Histórico desta conversa limpo.")});
+$("#stop").addEventListener("click",()=>{controller?.abort();status("Solicitação cancelada.");});
+form.addEventListener("submit",async e=>{e.preventDefault();const text=input.value.trim();if(!text||busy)return;addMessage("user",text);history.push({role:"user",content:text});input.value="";setBusy(true);controller=new AbortController();const out=addMessage("assistant","");status("ULTRON está pensando…");
+try{
+ if(!window.puter?.ai?.chat)throw new Error("SDK Puter não carregou. Verifique sua conexão e recarregue a página.");
+ const stream=await puter.ai.chat([{role:"system",content:"Você é ULTRON, assistente pessoal inteligente. Responda sempre em português brasileiro, com clareza, raciocínio cuidadoso e honestidade. Não afirme ter executado ações que não executou."},...history],{model:$("#model").value,stream:true,signal:controller.signal});
+ let answer="";
+ for await(const part of stream){if(part.type==="text"){answer+=part.text;out.textContent=answer;messagesEl.scrollTop=messagesEl.scrollHeight}else if(part.type==="error"){throw new Error(part.message||"Falha no provedor de IA.")}}
+ if(!answer.trim())answer="Não recebi texto do modelo.";history.push({role:"assistant",content:answer});status("Resposta concluída.");
+}catch(err){const msg=err?.name==="AbortError"?"Geração interrompida.":(err?.message||"Erro ao consultar o modelo.");out.textContent=msg;status(msg);if(history.at(-1)?.role==="user")history.pop()}
+finally{controller=null;setBusy(false);input.focus()}
+});
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+if(window.puter?.auth?.isSignedIn?.()){$("#login").textContent="Conta conectada";status("Puter disponível. Você pode conversar.")}else status("Entre na sua conta Puter para começar.");
+</script></body></html>
