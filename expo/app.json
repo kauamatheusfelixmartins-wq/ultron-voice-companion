@@ -7,6 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "scheme": "pd8b5610250754570baebc3f2b0ec3ec6",
+    "newArchEnabled": true,
     "platforms": [
       "ios",
       "android",
@@ -28,6 +29,7 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
+      "llama.rn",
       [
         "expo-speech-recognition",
         {
@@ -41,7 +43,7 @@
     ],
     "android": {
       "package": "app.pd8b5610250754570baebc3f2b0ec3ec6",
-      "versionCode": 3,
+      "versionCode": 4,
       "minSdkVersion": 25
     },
     "backgroundColor": "#000000",
