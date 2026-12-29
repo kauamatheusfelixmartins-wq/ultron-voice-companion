@@ -5,12 +5,13 @@ import * as Notifications from "expo-notifications";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 
 import { answerLocally, clearedReply, dueText, listReply, parseCommand, type Reminder } from "@/lib/brain";
-import { routeToAgent } from "@/lib/agentRouter";
+import { routeToAgent, routeToAgents } from "@/lib/agentRouter";
 import { localInferenceRuntime } from "@/lib/localInference";
 import { askOnlineBrain } from "@/lib/onlineBrain";
 import { getOnlineBrainConfig } from "@/lib/onlineBrainSession";
@@ -101,6 +102,55 @@ function Avatar3D({ phase }: { phase: Phase }) {
   );
 }
 
+const STAR_FIELD = [
+  { label: "Comandante", x: "10%", y: "14%", size: 6 },
+  { label: "Pesquisador", x: "88%", y: "18%", size: 5 },
+  { label: "Memória", x: "22%", y: "34%", size: 4 },
+  { label: "Casa inteligente", x: "79%", y: "37%", size: 6 },
+  { label: "Programador", x: "8%", y: "58%", size: 5 },
+  { label: "Criador", x: "91%", y: "62%", size: 4 },
+  { label: "Analista", x: "18%", y: "78%", size: 5 },
+  { label: "Financeiro", x: "83%", y: "82%", size: 6 },
+  { label: "Planejador", x: "50%", y: "12%", size: 4 },
+  { label: "Comunicador", x: "52%", y: "88%", size: 5 },
+  { label: "ULTRON", x: "50%", y: "50%", size: 4 },
+] as const;
+
+function StarField() {
+  const [hovered, setHovered] = useState("");
+  return (
+    <View pointerEvents="box-none" className="absolute inset-0 z-0">
+      {STAR_FIELD.map((star) => (
+        <Pressable
+          key={star.label}
+          accessibilityRole="button"
+          accessibilityLabel={`Agente ${star.label}`}
+          onHoverIn={() => setHovered(star.label)}
+          onHoverOut={() => setHovered("")}
+          style={{
+            position: "absolute",
+            left: star.x,
+            top: star.y,
+            width: 44,
+            height: 44,
+            marginLeft: -22,
+            marginTop: -22,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Text style={{ color: "#7DEBFF", fontSize: star.size * 2, textShadowColor: "#40D8FF", textShadowRadius: 12 }}>✦</Text>
+          {hovered === star.label ? (
+            <View className="absolute top-9 rounded-full border border-primary/40 bg-card/95 px-3 py-1">
+              <Text className="text-[11px] font-semibold text-foreground">{star.label}</Text>
+            </View>
+          ) : null}
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 export default function ULTRONScreen() {
   const insets = useSafeAreaInsets();
   const [phase, setPhaseState] = useState<Phase>("idle");
@@ -179,6 +229,8 @@ export default function ULTRONScreen() {
 
   const phaseRef = useRef<Phase>("idle");
   const heardRef = useRef("");
+  const wakeWordRef = useRef(false);
+  const wakeLastCommandRef = useRef("");
 
   const setPhase = useCallback((next: Phase) => {
     phaseRef.current = next;
@@ -191,6 +243,41 @@ export default function ULTRONScreen() {
     if (preferences.keepAwake) activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
     else deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
   }, [preferences.keepAwake, preferencesLoaded]);
+  const startWakeListening = useCallback(() => {
+    if (!wakeWordRef.current || !Speech || Platform.OS === "web") return;
+    try {
+      Speech.ExpoSpeechRecognitionModule.start({ lang: "pt-BR", interimResults: true, continuous: true });
+    } catch {
+      setNotice("O modo de escuta da palavra ULTRON não está disponível neste aparelho.");
+    }
+  }, []);
+
+  useEffect(() => {
+    wakeWordRef.current = false;
+    if (!preferencesLoaded || !authorizationLoaded || !authorized || !preferences.wakeWord || !Speech || Platform.OS === "web") return;
+    let cancelled = false;
+    const enableWakeWord = async () => {
+      try {
+        const permission = await Speech.ExpoSpeechRecognitionModule.requestPermissionsAsync();
+        if (cancelled) return;
+        if (!permission.granted) {
+          setNotice("Permita o microfone para ativar a palavra ULTRON.");
+          return;
+        }
+        wakeWordRef.current = true;
+        setNotice("Microfone protegido ativo. Diga ULTRON para chamar a equipe.");
+        startWakeListening();
+      } catch {
+        if (!cancelled) setNotice("Não consegui ativar a escuta da palavra ULTRON.");
+      }
+    };
+    void enableWakeWord();
+    return () => {
+      cancelled = true;
+      wakeWordRef.current = false;
+      Speech?.ExpoSpeechRecognitionModule.stop();
+    };
+  }, [authorizationLoaded, authorized, preferences.wakeWord, preferencesLoaded, startWakeListening]);
 
   useEffect(() => () => {
     deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
@@ -205,8 +292,9 @@ export default function ULTRONScreen() {
       }
       setPhase("thinking");
       // O núcleo padrão responde no próprio aparelho; não depende de servidor, token ou internet.
-      const agent = routeToAgent(text);
-      setActiveAgent(agent.name);
+      const team = routeToAgents(text);
+      const agent = team.find((item) => item.id !== "commander" && item.id !== "communicator") ?? routeToAgent(text);
+      setActiveAgent(team.map((item) => item.name).join(" · "));
       setNotice("");
       let answer = answerLocally(text);
       if (agent.id === "researcher") {
@@ -344,6 +432,22 @@ export default function ULTRONScreen() {
 
   useSpeechRecognitionEvent("result", (event) => {
     const transcript = event.results[0]?.transcript ?? "";
+    if (wakeWordRef.current) {
+      if (!event.isFinal) return;
+      const normalized = transcript.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const match = normalized.match(/\b(ultron|otron)\b/);
+      if (!match) return;
+      const command = transcript.slice((match.index ?? 0) + match[0].length).replace(/^[,;:.!?-]+/, "").trim();
+      if (!command) {
+        setNotice("Estou ouvindo. Diga o que você precisa.");
+        return;
+      }
+      if (command.toLowerCase() === wakeLastCommandRef.current.toLowerCase()) return;
+      wakeLastCommandRef.current = command;
+      setHeard(command);
+      void respond(command);
+      return;
+    }
     heardRef.current = transcript;
     setHeard(transcript);
   });
@@ -361,10 +465,16 @@ export default function ULTRONScreen() {
   });
 
   useSpeechRecognitionEvent("end", () => {
+    if (wakeWordRef.current) {
+      setTimeout(() => {
+        if (wakeWordRef.current && phaseRef.current === "idle") startWakeListening();
+      }, 250);
+      return;
+    }
     if (phaseRef.current !== "listening") return;
     const text = heardRef.current.trim();
     if (text) {
-      respond(text);
+      void respond(text);
     } else {
       setPhase("idle");
       setNotice("Não ouvi nada. Toque no botão e fale de novo.");
@@ -394,6 +504,10 @@ export default function ULTRONScreen() {
 
   const onTalk = useCallback(async () => {
     if (preferences.haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    if (wakeWordRef.current && phaseRef.current === "idle") {
+      setNotice("Diga ULTRON para chamar a equipe.");
+      return;
+    }
     if (phaseRef.current === "listening") {
       Speech?.ExpoSpeechRecognitionModule.stop();
       return;
@@ -484,7 +598,8 @@ export default function ULTRONScreen() {
   const buttonLabel = phase === "listening" ? "Concluir" : busy ? "Parar" : "Falar com ULTRON";
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1 overflow-hidden bg-background">
+      <StarField />
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
@@ -497,7 +612,7 @@ export default function ULTRONScreen() {
       >
         <Pressable onPress={() => router.push("/notes")} accessibilityRole="button" className="mb-3 self-end rounded-full border border-primary/50 px-4 py-2 active:opacity-60"><Text className="text-[13px] font-semibold text-primary">▤ Notas e tarefas</Text></Pressable>
         <Pressable onPress={() => router.push("/settings")} accessibilityRole="button" className="mb-4 self-end rounded-full border border-primary px-4 py-2 active:opacity-60"><Text className="text-[13px] font-semibold text-primary">⚙ Configurações</Text></Pressable>
-        <View className="mb-5 w-full rounded-2xl border border-primary/30 bg-card px-4 py-3">
+        <BlurView intensity={28} tint="dark" className="mb-5 w-full overflow-hidden rounded-2xl border border-primary/30 bg-card/80 px-4 py-3">
           <View className="items-center">
             <Text className="text-[30px] font-light tracking-[2px] text-foreground">{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>
             <Text className="mt-1 text-[13px] capitalize text-muted-foreground">{clock.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</Text>
@@ -511,7 +626,7 @@ export default function ULTRONScreen() {
               </View>
             ) : <Text className="text-center text-[13px] text-muted-foreground">☁ {weatherMessage}</Text>}
           </View>
-        </View>
+        </BlurView>
 
         <View className="mt-group items-center">
           <Avatar3D phase={phase} />
