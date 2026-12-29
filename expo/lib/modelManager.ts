@@ -14,7 +14,7 @@ export type LocalModelRecord = {
   licenseUrl: string;
   sourceUrl: string;
   registeredAt: number;
-  state: "registered";
+  state: "pending-verification";
 };
 
 export type ModelManagerResult =
@@ -47,7 +47,7 @@ function isValidRecord(value: unknown): value is LocalModelRecord {
     && typeof record.licenseUrl === "string" && record.licenseUrl.startsWith("https://")
     && typeof record.sourceUrl === "string" && record.sourceUrl.startsWith("https://")
     && typeof record.registeredAt === "number" && Number.isFinite(record.registeredAt)
-    && record.state === "registered";
+    && record.state === "pending-verification";
 }
 
 export async function listRegisteredModels(): Promise<LocalModelRecord[]> {
@@ -63,9 +63,9 @@ export async function listRegisteredModels(): Promise<LocalModelRecord[]> {
 }
 
 /**
- * Registers metadata for a local model file. The caller must place it in
- * app-private storage before registration. This function does not verify that.
- * It does not copy, download, inspect, load, or execute model weights.
+ * Records a staged local model as pending verification. This function does not
+ * verify bytes, calculate SHA-256, activate, load, or execute model weights.
+ * Pending records must never be treated as inference-ready.
  */
 export async function registerLocalModel(input: Omit<LocalModelRecord, "registeredAt" | "state">): Promise<ModelManagerResult> {
   const current = await listRegisteredModels();
@@ -78,7 +78,7 @@ export async function registerLocalModel(input: Omit<LocalModelRecord, "register
   if (!input.licenseName.trim() || !input.licenseUrl.startsWith("https://") || !input.sourceUrl.startsWith("https://")) {
     return { ok: false, reason: "Informe licença e origem HTTPS verificáveis antes de registrar o modelo.", models: current };
   }
-  const record: LocalModelRecord = { ...input, registeredAt: Date.now(), state: "registered" };
+  const record: LocalModelRecord = { ...input, registeredAt: Date.now(), state: "pending-verification" };
   const next = [...current.filter((item) => item.id !== record.id), record];
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   return { ok: true, models: next };
@@ -100,6 +100,8 @@ export async function assessRegisteredModel(
   const candidate = MODEL_CANDIDATES.find((item) => item.id === record.candidateId);
   const reasons = [...assessment.reasons];
   if (!candidate) reasons.push("Candidato não encontrado no catálogo.");
-  if (assessment.eligibleToAttempt) reasons.push("Hardware atende à triagem inicial; arquivo e runtime ainda precisam de validação antes de carregar.");
+  if (record.state !== "pending-verification") reasons.push("Estado do modelo não reconhecido.");
+  reasons.push("Modelo registrado apenas como pendente: SHA-256 e integridade do arquivo ainda não foram verificados. Inferência bloqueada.");
+  if (assessment.eligibleToAttempt) reasons.push("Hardware atende à triagem inicial; isso não libera o carregamento do arquivo.");
   return { record, hardwareEligible: assessment.eligibleToAttempt && Boolean(candidate), reasons };
 }
