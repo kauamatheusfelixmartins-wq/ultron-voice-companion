@@ -545,3 +545,9 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 
 - Commit 3f5c1f5: a tela de conversa passa a priorizar a geração local quando o runtime já estiver carregado; mantém o fallback existente. Não inicia download nem carregamento automaticamente.
 - Alteração conferida por leitura do código. Não foram executados testes ou build nesta etapa. Ainda faltam o fluxo de instalação/carregamento do modelo, a autorização completa, a integração OpenUltron e a validação Android. Nenhum APK gerado.
+
+## 2026-12-28 — Catálogo do modelo
+
+- Commit 85ffcf5: criado expo/lib/modelCatalog.ts com URL oficial Qwen fixada em revisão, licença Apache-2.0, tamanho exibido de 397 MB e SHA-256 publicado no cartão do arquivo.
+- Fonte: https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/8e42d41f70cb6c571f58c3f31bd9287b372d97cc/Qwen3-0.6B-Q4_K_M.gguf
+- Apenas metadados; download, verificação local, interface e carregamento ainda não implementados. Nenhum teste ou APK validado nesta etapa.
