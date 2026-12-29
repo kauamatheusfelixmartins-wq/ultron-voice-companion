@@ -585,3 +585,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Acrescentados testes para solicitação com múltiplas intenções, ordem do Comandante/Comunicador, ausência de duplicatas e estado limitado do agente Casa Inteligente.
 - Limite explícito: isto implementa um plano local de roteamento/coordenação, não execução paralela de LLMs autônomos. Integração OpenUltron, execução de ferramentas com autorização e orquestração generativa continuam pendentes.
 - Validação: arquivos atualizados via GitHub API. Não executei testes, typecheck, lint ou build; não disparei Actions para evitar consumo de créditos. Nenhum APK foi gerado.
+
+
+## 2026-12-28 — Consentimento local antes do processamento
+
+- Adicionada uma tela inicial de autorização explícita no app Expo. Até a confirmação ser salva, o fluxo de conversa não encaminha mensagens ao roteador, à memória, à pesquisa ou aos motores de IA.
+- A autorização fica registrada no armazenamento local do aparelho e é verificada antes de liberar a tela principal. O callback de resposta também confere a autorização como segunda barreira.
+- O texto explica que mensagens/transcrições podem ser processadas pela IA local ou pelo provedor online configurado, e que o Android solicita a permissão de microfone separadamente.
+- Limite de segurança: isto é consentimento local, não autenticação de identidade, conta protegida, reconhecimento de voz ou controle multiusuário. Não substitui a futura camada de usuários autorizados e perfis familiares.
+- Validação: alterações gravadas via GitHub API. Não executei testes, typecheck, lint, build Android ou Actions; nenhum APK foi gerado.
