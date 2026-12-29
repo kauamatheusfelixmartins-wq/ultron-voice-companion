@@ -11,6 +11,7 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-na
 
 import { answerLocally, clearedReply, dueText, listReply, parseCommand, type Reminder } from "@/lib/brain";
 import { routeToAgent } from "@/lib/agentRouter";
+import { localInferenceRuntime } from "@/lib/localInference";
 import { askOnlineBrain } from "@/lib/onlineBrain";
 import { getOnlineBrainConfig } from "@/lib/onlineBrainSession";
 import { formatLocalMemory, normalizeMemoryText, parseLocalMemoryCommand, type LocalMemoryEntry } from "@/lib/localMemory";
@@ -281,16 +282,27 @@ export default function ULTRONScreen() {
         }
       }
 
-      // O modelo generativo é opcional; comandos especializados continuam locais.
+      // Comandos especializados continuam locais. Para conversa, priorizar o
+      // modelo já carregado; nunca baixar ou carregar pesos implicitamente.
       if (["commander", "analyst", "communicator"].includes(agent.id)) {
-        const onlineConfig = getOnlineBrainConfig();
-        if (onlineConfig) {
+        const runtime = await localInferenceRuntime.getStatus();
+        if (runtime.available) {
           try {
-            const generated = await askOnlineBrain(onlineConfig, [{ role: "user", content: text }]);
-            answer = generated.text;
-            setNotice("Resposta generativa · " + generated.model);
+            answer = await localInferenceRuntime.generate(text);
+            setNotice("");
           } catch {
-            setNotice("IA online indisponível; usei a resposta local.");
+            setNotice("IA local indisponível; usei a resposta básica.");
+          }
+        } else {
+          const onlineConfig = getOnlineBrainConfig();
+          if (onlineConfig) {
+            try {
+              const generated = await askOnlineBrain(onlineConfig, [{ role: "user", content: text }]);
+              answer = generated.text;
+              setNotice("Resposta generativa · " + generated.model);
+            } catch {
+              setNotice("IA online indisponível; usei a resposta local.");
+            }
           }
         }
       }
