@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Importar e preparar o aplicativo existente para lançamento, preservando a arquitetura e implementando o fluxo real de instalação do modelo de IA no próprio aparelho. Não recriar o projeto como site nem substituir funções existentes por demonstrações.
+**Correção de escopo:** o Lovable será usado somente para disponibilizar um link de download do aplicativo já finalizado e validado no GitHub. Não desenvolver, reconstruir, integrar modelos ou compilar o cérebro no Lovable. O APK deverá ser produzido e validado antes, no fluxo de build do projeto. Se necessário, hospedar o APK em GitHub Releases e apontar o link do Lovable para o artefato publicado. Não publicar link de APK inexistente.
 
 ## Fonte do projeto
 
@@ -63,3 +63,7 @@ Importar e preparar o aplicativo existente para lançamento, preservando a arqui
 ## Critério de conclusão
 
 Só considerar a entrega pronta quando a autorização bloquear usuários não cadastrados antes do modelo, o Comandante coordenar os agentes, o modelo puder ser baixado/validado/carregado no aparelho e os testes/build Android passarem com evidência.
+
+## Escopo final confirmado pelo usuário
+
+O desenvolvimento, a integração OpenUltron/agentes, a autorização de pessoas, o download do modelo e a validação do APK devem ser concluídos no GitHub antes da etapa Lovable. O Lovable serve apenas como página/link para baixar o APK validado; não é responsável por implementar a IA. O link deve apontar para um artefato real, com versão e, preferencialmente, SHA-256. Não publicar sem autorização do usuário.
