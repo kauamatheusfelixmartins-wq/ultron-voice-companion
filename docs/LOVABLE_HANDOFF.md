@@ -24,12 +24,14 @@ Usar este repositório como fonte do projeto. O Lovable deve importar/conectar o
 ## Estado técnico conhecido na preparação
 
 - O app Expo está em `expo/`, com rotas, interface principal, avatar vetorial, voz por interação, lembretes, memória explícita local e pesquisa/clima opcionais pela internet.
+- Foi integrada a dependência nativa `llama.rn` (llama.cpp) e implementado o adaptador de inferência local para carregar um arquivo GGUF privado, gerar respostas em português e liberar o contexto.
+- A integração requer Android nativo, React Native New Architecture e execução dos scripts nativos de instalação da dependência. A prévia web não executa inferência local.
+- O runtime usa contexto inicial de 1024 tokens e CPU como configuração conservadora para aparelhos móveis; não é uma promessa de velocidade nem de compatibilidade universal.
+- O modelo Qwen3 0.6B GGUF continua sendo o candidato leve para aparelhos com 4 GB de RAM. O arquivo de pesos precisa estar no armazenamento privado e ser registrado/carregado; esta alteração ainda não implementa download automático do modelo.
 - O roteador atual seleciona ferramentas determinísticas; não equivale a vários modelos generativos autônomos.
-- O runtime de inferência local ainda não foi integrado. O cadastro de modelos guarda metadados e não carrega pesos.
 - Matter, MQTT e Home Assistant ainda não têm adaptadores reais conectados.
 - O módulo Android local `ultron-device-info` foi preparado com manifesto de pacote e configuração Expo; ainda depende de compilação/autolinking validados.
-- O LG K11+ com Android 7.1.2/API 25 fica abaixo do requisito mínimo inicial API 28 do candidato de LLM catalogado.
-- Nenhum APK foi produzido ou validado nesta revisão. As execuções recentes do GitHub Actions falharam antes de fornecer etapas/logs e não geraram artefatos.
+- Nenhum APK foi produzido ou validado nesta revisão. A integração do motor precisa passar pelo build Android e por teste de inferência em aparelho real antes de ser considerada funcional.
 
 ## Critério de entrega
 
