@@ -39,7 +39,7 @@ function normalizeSecurityText(value: string): string {
 /** Derive risk from the device and requested capability; never trust caller-supplied risk. */
 export function isSensitiveSmartHomeAction(device: SmartHomeDevice, capability: string): boolean {
   const context = normalizeSecurityText([device.name, ...device.capabilities, capability].join(" "));
-  return /\b(lock|unlock|door|gate|garage|alarm|security|fechadura|tranca|destrancar|portao|garagem|alarme|seguranca)\b/.test(context);
+  return /\b(lock|unlock|open|close|arm|disarm|trigger|door|gate|garage|alarm|security|fechadura|tranca|destrancar|abrir|fechar|armar|desarmar|acionar|portao|garagem|alarme|seguranca)\b/.test(context);
 }
 
 export function validateSmartHomeCommand(
