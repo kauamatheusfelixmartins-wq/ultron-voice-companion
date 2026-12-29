@@ -28,6 +28,7 @@ const PREFERENCES_KEY = "ultron.preferences.v1";
 const REMINDERS_KEY = "ultron.reminders.v1";
 const LOCAL_MEMORY_KEY = "ultron.local-memory.v1";
 const AUTHORIZATION_KEY = "ultron.processing-consent.v1";
+const PROFILE_KEY = "ultron.local-profile.v1";
 type StoredReminder = Reminder & { notificationId?: string };
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const DEFAULT_PREFERENCES: Preferences = { voice: true, haptics: true, keepAwake: true, wakeWord: false };
@@ -165,6 +166,7 @@ export default function ULTRONScreen() {
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [authorizationLoaded, setAuthorizationLoaded] = useState(false);
   const [authorized, setAuthorized] = useState(false);
+  const [profileName, setProfileName] = useState("");
   const authorizedRef = useRef(false);
 
   useFocusEffect(useCallback(() => {
@@ -183,6 +185,7 @@ export default function ULTRONScreen() {
 
   useEffect(() => {
     let active = true;
+    AsyncStorage.getItem(PROFILE_KEY).then((profile) => { if (active && profile) setProfileName(profile); }).catch(() => {});
     AsyncStorage.getItem(AUTHORIZATION_KEY).then((value) => {
       if (!active) return;
       const granted = value === "accepted-v1";
@@ -563,10 +566,18 @@ export default function ULTRONScreen() {
     return (
       <View className="flex-1 justify-center bg-background px-6 py-10">
         <Text className="text-center text-[32px] font-light tracking-[5px] text-primary">ULTRON</Text>
-        <Text className="mt-6 text-[22px] font-semibold text-foreground">Sua autorização é necessária</Text>
+        <Text className="mt-6 text-[22px] font-semibold text-foreground">Entrar no ULTRON</Text>
         <Text className="mt-3 text-[16px] leading-[24px] text-muted-foreground">
-          Antes de receber mensagens, voz ou executar recursos, o ULTRON precisa da sua autorização neste aparelho.
+          Crie seu perfil local para usar o ULTRON. Não precisa de token, servidor ou conta na nuvem.
         </Text>
+        <TextInput
+          value={profileName}
+          onChangeText={setProfileName}
+          placeholder="Seu nome"
+          placeholderTextColor="#82909B"
+          autoCapitalize="words"
+          className="mt-5 rounded-xl border border-border bg-card px-4 py-4 text-[16px] text-foreground"
+        />
         <View className="mt-5 rounded-2xl border border-border bg-card p-4">
           <Text className="text-[15px] leading-[23px] text-foreground">
             Ao continuar, você permite que suas mensagens e transcrições sejam processadas pelos recursos que solicitar, incluindo IA local ou o provedor online que você configurar. Recursos como pesquisa, lembretes e memória só serão usados quando acionados. O microfone será solicitado separadamente pelo Android.
@@ -579,16 +590,21 @@ export default function ULTRONScreen() {
           accessibilityRole="button"
           className="mt-6 min-h-[54px] items-center justify-center rounded-xl bg-primary active:opacity-80"
           onPress={() => {
+            const name = profileName.trim() || "Usuário local";
+            setProfileName(name);
             authorizedRef.current = true;
             setAuthorized(true);
-            AsyncStorage.setItem(AUTHORIZATION_KEY, "accepted-v1").catch(() => {
+            Promise.all([
+              AsyncStorage.setItem(PROFILE_KEY, name),
+              AsyncStorage.setItem(AUTHORIZATION_KEY, "accepted-v1"),
+            ]).catch(() => {
               authorizedRef.current = false;
               setAuthorized(false);
-              setNotice("Não consegui salvar sua autorização. Tente novamente.");
+              setNotice("Não consegui salvar o perfil local. Tente novamente.");
             });
           }}
         >
-          <Text className="text-[17px] font-bold text-primary-foreground">Autorizar e continuar</Text>
+          <Text className="text-[17px] font-bold text-primary-foreground">Entrar e continuar</Text>
         </Pressable>
       </View>
     );
