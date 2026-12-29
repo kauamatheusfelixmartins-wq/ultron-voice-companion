@@ -528,3 +528,15 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Esta etapa foi conferida por leitura dos arquivos via GitHub API. Não executei testes, typecheck, lint, export web ou Gradle localmente. A execução automática anterior não produziu APK; nenhuma nova execução foi iniciada nesta etapa de documentação.
 
 - Após a inclusão do pacote local Android, a execução de PR #2 registrada como 52413509215 (ULTRON Expo checks) também terminou em falha; jobs 162131129225 e 162131129780 sem etapas/logs acessíveis e nenhum artefato. Não há evidência para afirmar que o autolinking ou o build Android passaram.
+
+
+## 2026-12-28 — Integração inicial do motor local llama.cpp
+
+- Branch: `feat/ultron-settings-foundation`.
+- Adicionada a dependência nativa `llama.rn@0.13.1`, baseada em llama.cpp, com scripts nativos confiáveis para instalação dos binários e configuração Expo do plugin.
+- `expo/lib/localInference.ts` agora implementa carregamento de GGUF em armazenamento local, geração de resposta em português brasileiro e liberação do contexto. O contexto foi limitado inicialmente a 1024 tokens e execução CPU para reduzir pressão de memória em aparelhos móveis.
+- O app declara React Native New Architecture, requisito informado pela documentação atual do llama.rn.
+- A avaliação do modelo continua exigindo Android API 28+, ABI arm64-v8a, 4 GB de RAM total, 2 GB de RAM disponível e espaço livre; esses valores são triagem conservadora, não garantia. Android 13 satisfaz somente o requisito de versão, não comprova arquitetura ou memória livre.
+- Modelo candidato Qwen3 0.6B GGUF; o arquivo de pesos ainda não é baixado automaticamente nem empacotado. O runtime precisa receber o URI local do arquivo e o fluxo de interface ainda precisa ser conectado ao carregamento/geração.
+- Atualizado o workflow para instalar a dependência e seus artefatos nativos. O lockfile Bun precisa ser regenerado e persistido pela instalação; os testes, typecheck e build Android ainda não foram executados após esta integração.
+- Nenhum APK foi gerado e nenhuma inferência foi testada em aparelho real. A integração é código preparado, não validação de funcionamento.
