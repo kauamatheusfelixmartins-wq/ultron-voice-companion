@@ -1,5 +1,7 @@
 # Entrega do ULTRON ao Lovable
 
+**Prompt do site de download:** [docs/LOVABLE_DOWNLOAD_SITE_PROMPT.md](LOVABLE_DOWNLOAD_SITE_PROMPT.md). Enviar esse arquivo ao Lovable somente para criar a página institucional/download; o aplicativo e a IA continuam sendo desenvolvidos neste repositório.
+
 ## Objetivo
 
 **Correção de escopo:** o Lovable será usado somente para disponibilizar um link de download do aplicativo já finalizado e validado no GitHub. Não desenvolver, reconstruir, integrar modelos ou compilar o cérebro no Lovable. O APK deverá ser produzido e validado antes, no fluxo de build do projeto. Se necessário, hospedar o APK em GitHub Releases e apontar o link do Lovable para o artefato publicado. Não publicar link de APK inexistente.
