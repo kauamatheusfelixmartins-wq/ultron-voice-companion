@@ -566,3 +566,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Relevant commits: `7f80d2e` (download cleanup/size sanity check), `a93588c` (settings download control).
 - Expo SDK 58 documentation confirms `File.createDownloadTask`, progress callbacks, and AbortSignal support: https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/
 - No Android device test, typecheck, APK build, or SHA-256 verification was run. This is not a completed APK.
+
+
+## 2026-12-28 — Bloqueio explícito de modelos ainda não verificados
+
+- Branch: `feat/ultron-settings-foundation`.
+- Commit: `d6e4cdc3f7d7ec0edd17be0efd12702c6606f6a5` (`security: keep downloaded models pending verification`).
+- Alteração: registros criados pelo gerenciador agora ficam com estado `pending-verification`, e a avaliação informa explicitamente que a inferência permanece bloqueada enquanto o SHA-256 e a integridade do arquivo não forem verificados.
+- Limite: isto é um bloqueio de estado/fluxo, não uma implementação de SHA-256. Não declarei o arquivo íntegro nem habilitei carregamento automático.
+- Validação: alteração gravada no GitHub. Não executei typecheck, testes, build Expo ou build APK nesta sessão. Não houve merge nem alteração de visibilidade do repositório.
