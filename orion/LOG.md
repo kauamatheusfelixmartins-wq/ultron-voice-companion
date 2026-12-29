@@ -526,3 +526,5 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Criado `docs/LOVABLE_HANDOFF.md` com instruções para importar a branch existente, preservar Expo/React Native e não substituir funções nativas por telas demonstrativas. README aponta para esse checklist.
 - A branch de trabalho segue 403 commits à frente de `main`, 0 atrás, conforme comparação consultada; o PR #2 permanece aberto, em rascunho e não integrado.
 - Esta etapa foi conferida por leitura dos arquivos via GitHub API. Não executei testes, typecheck, lint, export web ou Gradle localmente. A execução automática anterior não produziu APK; nenhuma nova execução foi iniciada nesta etapa de documentação.
+
+- Após a inclusão do pacote local Android, a execução de PR #2 registrada como 52413509215 (ULTRON Expo checks) também terminou em falha; jobs 162131129225 e 162131129780 sem etapas/logs acessíveis e nenhum artefato. Não há evidência para afirmar que o autolinking ou o build Android passaram.
