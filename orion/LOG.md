@@ -575,3 +575,13 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Alteração: registros criados pelo gerenciador agora ficam com estado `pending-verification`, e a avaliação informa explicitamente que a inferência permanece bloqueada enquanto o SHA-256 e a integridade do arquivo não forem verificados.
 - Limite: isto é um bloqueio de estado/fluxo, não uma implementação de SHA-256. Não declarei o arquivo íntegro nem habilitei carregamento automático.
 - Validação: alteração gravada no GitHub. Não executei typecheck, testes, build Expo ou build APK nesta sessão. Não houve merge nem alteração de visibilidade do repositório.
+
+
+## 2026-12-28 — Plano de coordenação multiagente do ULTRON
+
+- Branch: `feat/ultron-settings-foundation`.
+- Adicionada a função `routeToAgents` em `expo/lib/agentRouter.ts`: o Comandante é sempre o primeiro estágio, todos os especialistas cujas intenções forem identificadas entram uma única vez e o Comunicador fecha o plano de resposta.
+- A função antiga `routeToAgent` foi preservada para compatibilidade com chamadas existentes.
+- Acrescentados testes para solicitação com múltiplas intenções, ordem do Comandante/Comunicador, ausência de duplicatas e estado limitado do agente Casa Inteligente.
+- Limite explícito: isto implementa um plano local de roteamento/coordenação, não execução paralela de LLMs autônomos. Integração OpenUltron, execução de ferramentas com autorização e orquestração generativa continuam pendentes.
+- Validação: arquivos atualizados via GitHub API. Não executei testes, typecheck, lint ou build; não disparei Actions para evitar consumo de créditos. Nenhum APK foi gerado.
