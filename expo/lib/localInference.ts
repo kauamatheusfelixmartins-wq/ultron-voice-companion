@@ -116,6 +116,7 @@ export const localInferenceRuntime: LocalInferenceRuntime = {
     if (!modelPath.startsWith("file://")) throw new Error("O modelo precisa estar salvo no armazenamento local do aparelho.");
     if (llamaContext && loadedModelPath === modelPath) return;
     if (loadingPromise) await loadingPromise;
+    if (llamaContext && loadedModelPath === modelPath) return;
     loadingPromise = (async () => {
       if (llamaContext) {
         await llamaContext.release();
