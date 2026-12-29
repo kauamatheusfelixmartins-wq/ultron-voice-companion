@@ -557,3 +557,12 @@ Adicionado protótipo nativo de interface em os/android-preview, separado do sis
 - Added `expo/lib/modelDownload.ts` in commit 2043972a5c6e4d27df6b48be0d32f9cc2979707f.
 - Helper stages the pinned Qwen model on explicit invocation and reports progress. It does not register or execute the file.
 - SHA-256 verification, UI integration and device validation remain pending. No tests or APK build were run for this change.
+
+## 2026-12-28 — Confirmed model download control
+
+- Added a user-confirmed download action to Android settings for the pinned Qwen3 0.6B Q4_K_M model.
+- Added progress feedback and staging-file cleanup on failed/aborted transfers; a basic expected-size range rejects obviously incomplete or unexpected downloads.
+- The downloaded file remains pending. It is not registered or loaded because SHA-256 verification and runtime validation are not yet implemented.
+- Relevant commits: `7f80d2e` (download cleanup/size sanity check), `a93588c` (settings download control).
+- Expo SDK 58 documentation confirms `File.createDownloadTask`, progress callbacks, and AbortSignal support: https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/
+- No Android device test, typecheck, APK build, or SHA-256 verification was run. This is not a completed APK.
