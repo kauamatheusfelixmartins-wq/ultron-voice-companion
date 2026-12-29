@@ -14,6 +14,7 @@ import { createUnavailableSmartHomeAdapter, type SmartHomeProtocol } from "@/lib
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const KEY = "ultron.preferences.v1";
+const VOICE_CATALOG_KEY = "ultron.voice-catalog.v1";
 const DEFAULTS: Preferences = { voice: true, haptics: true, keepAwake: true, wakeWord: false };
 
 function SettingRow({ title, detail, value, onChange, disabled = false }: { title: string; detail: string; value: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
@@ -47,6 +48,9 @@ export default function SettingsScreen() {
   const [weatherCity, setWeatherCity] = useState("Deodápolis, MS");
   const [transferText, setTransferText] = useState("");
   const [transferStatus, setTransferStatus] = useState("");
+  const [voiceCatalog, setVoiceCatalog] = useState<string[]>([]);
+  const [newVoiceName, setNewVoiceName] = useState("");
+  const [voiceCatalogStatus, setVoiceCatalogStatus] = useState("");
   const [deviceProfile] = useState(() => getDeviceProfile());
   const [agents] = useState(() => listSpecialistAgents());
   const [runtimeStatus, setRuntimeStatus] = useState("Verificando runtime local…");
@@ -85,6 +89,13 @@ export default function SettingsScreen() {
       setSmartHomeStatus(Object.fromEntries(results.map(([protocol, status]) => [protocol, status.reason])));
     }).catch(() => setSmartHomeStatus({ status: "Não foi possível consultar os adaptadores." }));
     AsyncStorage.getItem("ultron.weather.city.v1").then((city) => { if (city) setWeatherCity(city); }).catch(() => {});
+    AsyncStorage.getItem(VOICE_CATALOG_KEY).then((raw) => {
+      if (!raw) return;
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (Array.isArray(parsed)) setVoiceCatalog(parsed.filter((item): item is string => typeof item === "string"));
+      } catch { /* Ignore invalid local catalog data. */ }
+    }).catch(() => {});
     AsyncStorage.getItem(KEY).then((raw) => {
       if (raw) {
         try { setPrefs({ ...DEFAULTS, ...JSON.parse(raw) }); } catch { /* Keep safe defaults for invalid stored data. */ }
@@ -98,7 +109,33 @@ export default function SettingsScreen() {
     AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
   };
 
-  const openAndroidPanel = (action: string) => {
+  const saveVoiceCatalog = (next: string[]) => {
+    const clean = Array.from(new Set(next.map((item) => item.trim()).filter((item) => item.length >= 2))).slice(0, 20);
+    setVoiceCatalog(clean);
+    AsyncStorage.setItem(VOICE_CATALOG_KEY, JSON.stringify(clean)).catch(() => {});
+  };
+
+  const addVoiceName = () => {
+    const name = newVoiceName.trim();
+    if (name.length < 2) {
+      setVoiceCatalogStatus("Digite o nome da pessoa autorizada.");
+      return;
+    }
+    if (voiceCatalog.some((item) => item.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+      setVoiceCatalogStatus("Esse nome já está no catálogo.");
+      return;
+    }
+    saveVoiceCatalog([...voiceCatalog, name]);
+    setNewVoiceName("");
+    setVoiceCatalogStatus("Pessoa adicionada ao catálogo local.");
+  };
+
+  const removeVoiceName = (name: string) => {
+    saveVoiceCatalog(voiceCatalog.filter((item) => item !== name));
+    setVoiceCatalogStatus("Pessoa removida do catálogo local.");
+  };
+
+  const openAndroidPanel = (action: string) =>
     if (Platform.OS === "web") {
       Linking.openURL("https://support.google.com/android/answer/9083864").catch(() => {});
       return;
@@ -123,7 +160,22 @@ export default function SettingsScreen() {
         <SettingRow title="Resposta por voz" detail="Ler as respostas em português brasileiro." value={prefs.voice} onChange={(v) => update("voice", v)} />
         <SettingRow title="Vibração" detail="Permitir retorno tátil quando disponível." value={prefs.haptics} onChange={(v) => update("haptics", v)} />
         <SettingRow title="Manter tela ligada" detail="Preferência para manter a tela ativa enquanto usa o ULTRON." value={prefs.keepAwake} onChange={(v) => update("keepAwake", v)} />
-        <SettingRow title="Ativação pela palavra ULTRON" detail="Ainda não disponível. O microfone não fica ouvindo em segundo plano." value={false} onChange={() => {}} disabled />
+        <SettingRow title="Ativação pela palavra ULTRON" detail="Escuta local contínua: o ULTRON só inicia uma resposta depois de ouvir a palavra de chamada." value={prefs.wakeWord} onChange={(v) => { if (v && voiceCatalog.length === 0) { setVoiceCatalogStatus("Cadastre pelo menos uma pessoa antes de ativar a chamada por voz."); return; } update("wakeWord", v); }} />
+        <View className="mt-4 rounded-2xl border border-primary/30 bg-card p-4">
+          <Text className="text-[16px] font-semibold text-foreground">Catálogo de pessoas autorizadas</Text>
+          <Text className="mt-1 text-[13px] leading-5 text-muted-foreground">Nomes ficam salvos somente neste aparelho. O reconhecimento de quem fala ainda precisa de um modelo biométrico validado; por segurança, esta versão não finge que consegue identificar a pessoa pela voz.</Text>
+          <View className="mt-3 flex-row items-center gap-2">
+            <TextInput value={newVoiceName} onChangeText={setNewVoiceName} onSubmitEditing={addVoiceName} placeholder="Nome da pessoa" placeholderTextColor="#82909B" className="flex-1 rounded-xl border border-border bg-background px-3 py-3 text-foreground" />
+            <Pressable accessibilityRole="button" onPress={addVoiceName} className="rounded-xl bg-primary px-4 py-3 active:opacity-70"><Text className="font-semibold text-background">Adicionar</Text></Pressable>
+          </View>
+          {voiceCatalog.map((name) => (
+            <View key={name} className="mt-2 flex-row items-center justify-between rounded-xl border border-border px-3 py-2">
+              <Text className="text-[14px] text-foreground">◉ {name}</Text>
+              <Pressable accessibilityRole="button" onPress={() => removeVoiceName(name)}><Text className="text-[13px] font-semibold text-primary">Remover</Text></Pressable>
+            </View>
+          ))}
+          {voiceCatalogStatus ? <Text className="mt-2 text-[12px] text-primary">{voiceCatalogStatus}</Text> : null}
+        </View>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CLIMA E LOCALIZAÇÃO</Text>
         <Text className="mb-2 text-[13px] leading-5 text-muted-foreground">Informe sua cidade. O ULTRON consulta a previsão atual pela internet sem precisar ativar o GPS.</Text>
@@ -284,7 +336,7 @@ export default function SettingsScreen() {
 
         <View className="mt-8 rounded-2xl border border-border bg-card p-4">
           <Text className="text-[15px] font-semibold text-foreground">Controle seguro</Text>
-          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">O ULTRON abre os painéis oficiais do Android. O próprio sistema controla as alterações e pode mostrar uma confirmação. A ativação por palavra ainda não está implementada.</Text>
+          <Text className="mt-2 text-[13px] leading-5 text-muted-foreground">O ULTRON abre os painéis oficiais do Android. O próprio sistema controla as alterações e pode mostrar uma confirmação. A chamada por “ULTRON” usa o reconhecimento local do aparelho e pode ser desligada a qualquer momento.</Text>
           {!loaded ? <Text className="mt-2 text-[12px] text-muted-foreground">Carregando preferências…</Text> : null}
         </View>
       </ScrollView>
