@@ -1,0 +1,59 @@
+name: ULTRON Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/ultron-settings-foundation
+    paths:
+      - "expo/**"
+      - ".github/workflows/ultron-android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install EAS CLI
+        run: npm install --global eas-cli
+
+      - name: Check Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Configure EXPO_TOKEN in GitHub repository Actions secrets before building."
+            exit 1
+          fi
+
+      - name: Build Android APK on EAS
+        working-directory: expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: eas build --non-interactive --platform android --profile preview --wait
+
+      - name: Download latest APK
+        working-directory: expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          mkdir -p artifacts
+          eas build:download --latest --platform android --path artifacts/ULTRON-preview.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ULTRON-Android-APK
+          path: expo/artifacts/ULTRON-preview.apk
+          if-no-files-found: error
+          retention-days: 14
