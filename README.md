@@ -1,24 +1,38 @@
-# Ultron Voice Companion
+# ULTRON
 
-Crie um aplicativo Android chamado ULTRON, inspirado visualmente em uma inteligência artificial futurista. Use fundo preto, núcleo circular azul brilhante no centro, animação suave de pulsação, texto ULTRON e um botão grande Falar com Ultron. O aplicativo deve aceitar voz em português brasileiro, mostrar a resposta na tela e lê-la em voz alta. Mantenha a tela ligada enquanto o aplicativo estiver aberto, especialmente quando o celular estiver conectado ao carregador. Use modo escuro, layout leve e compatível com celulares antigos, sem cadastro obrigatório na primeira tela. Crie uma implementação própria e segura, sem copiar código do OpenUltron. Prepare também a versão Android para publicação e teste.
+Assistente pessoal multiplataforma, local-first e extensível. O objetivo é funcionar de forma independente em celulares, tablets, computadores e, futuramente, em um dispositivo físico próprio.
 
-This project was built with [Lovable](https://lovable.dev).
+## Regra principal de arquitetura
 
-## Build with Lovable
+**O ULTRON roda no próprio dispositivo.** O notebook é somente ferramenta de desenvolvimento, configuração, compilação e transferência/instalação. Não é servidor, não hospeda o modelo e não precisa ficar ligado para o ULTRON funcionar.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/d8b56102-5075-4570-baeb-c3f2b0ec3ec6).
+## Estado real do repositório
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- O projeto contém atualmente um aplicativo Expo/React Native para Android, iOS e web.
+- Há interface adaptativa, perfil básico do dispositivo, núcleo local com 10 agentes especialistas, comandos locais, lembretes, memória explícita local e pesquisa/clima opcionais pela internet.
+- O núcleo coordena 10 agentes por regras locais: Comandante, Analista, Planejador, Pesquisador, Memória, Comunicador, Casa Inteligente, Programador, Criador e Financeiro. Eles são gratuitos e locais; ainda não são 10 LLMs autônomos independentes.
+- Ainda não existe runtime de LLM nativo integrado nem geração generativa offline comprovada; o fallback determinístico continua funcionando sem token.
+- O painel de configurações documenta a preparação para casa inteligente, mas Matter, MQTT e Home Assistant ainda não estão conectados.
+- A antiga ponte Ollama permanece no repositório como ferramenta legada opcional e não é requisito do produto.
 
-## Development
+## Direção de produto
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+- **Multiplataforma:** celulares, tablets, computadores e dispositivos próprios compatíveis.
+- **IA local:** modelo executado no próprio hardware quando capacidade, sistema e runtime forem compatíveis.
+- **Fallback:** recursos locais leves continuam disponíveis em aparelhos sem capacidade para LLM.
+- **Casa inteligente:** preparar integração com Matter, Wi-Fi/Ethernet, Bluetooth LE, MQTT e Home Assistant, priorizando controle local e autorização explícita.
+- **Privacidade:** memória e configurações locais por padrão; integrações online opcionais.
+- **Custo:** priorizar software e modelos gratuitos/open-weight; APIs pagas nunca são dependência obrigatória.
+- **Segurança:** permissões mínimas, dispositivos autorizados e confirmação para ações sensíveis.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Documentação
+
+- [Arquitetura multiplataforma, IA local e casa inteligente](docs/ULTRON_MULTIPLATFORM_ARCHITECTURE.md)
+- [Estado e plano de integração do cérebro generativo local](docs/ULTRON_GENERATIVE_BRAIN_SETUP.md)
+- [Prompt pronto para criar somente o site de download no Lovable](docs/LOVABLE_DOWNLOAD_SITE_PROMPT.md)
+- [Checklist de entrega e importação no Lovable](docs/LOVABLE_HANDOFF.md)
+- [Ponte Ollama legada (opcional)](bridge/README.md)
+
+## Limitações e validação
+
+A arquitetura e a interface ainda estão em desenvolvimento. Não declarar APK pronto, inferência local, compatibilidade universal ou controle de dispositivos inteligentes antes de compilar e testar em aparelhos e acessórios reais. Nenhum build APK, instalação física ou teste de integração Matter foi realizado nesta revisão.

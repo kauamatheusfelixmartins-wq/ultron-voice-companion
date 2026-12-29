@@ -1,0 +1,2 @@
+# ORION OS: check every six hours. Download, verify and stage only.
+0 */6 * * * /usr/sbin/orion-update-auto >> /var/log/orion/update.log 2>&1

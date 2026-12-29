@@ -1,0 +1,45 @@
+#!/bin/sh
+# ORION OS bootstrap service (BusyBox init).
+# Logs startup; optional update checks run only when an HTTPS source is configured.
+NAME="orion"
+LOG_DIR="/var/log/orion"
+LOG_FILE="$LOG_DIR/boot.log"
+log() {
+    mkdir -p "$LOG_DIR"
+    printf '%s %s\n' "$(date '+%Y-%m-%dT%H:%M:%S' 2>/dev/null || echo '[time-unavailable]')" "$*" >> "$LOG_FILE"
+}
+case "$1" in
+    start)
+        log "ORION bootstrap starting"
+        log "System role: independent operating system prototype"
+        log "Safety: voice capture and agent execution are disabled by default"
+        if command -v crond >/dev/null 2>&1 && [ -f /etc/crontabs/root ]; then
+            crond -c /etc/crontabs 2>/dev/null || true
+            if [ -r /etc/orion/update.conf ] && grep -q '^base_url=https://' /etc/orion/update.conf; then
+                log "Scheduled signed update checks enabled (download/stage only)"
+            else
+                log "Scheduled update checker installed but disabled until HTTPS base_url is configured"
+            fi
+        else
+            log "Scheduled update checker unavailable; crond or root crontab missing"
+        fi
+        log "Bootstrap complete"
+        echo "ORION bootstrap: ready (automatic updates are opt-in)"
+        ;;
+    stop)
+        log "ORION bootstrap stopped"
+        echo "ORION bootstrap: stopped"
+        ;;
+    restart) "$0" stop; "$0" start ;;
+    status)
+        if [ -f "$LOG_FILE" ]; then
+            echo "ORION bootstrap: initialized"
+            tail -n 5 "$LOG_FILE"
+        else
+            echo "ORION bootstrap: not initialized"
+            exit 1
+        fi
+        ;;
+    *) echo "Usage: $0 {start|stop|restart|status}"; exit 1 ;;
+esac
+exit 0

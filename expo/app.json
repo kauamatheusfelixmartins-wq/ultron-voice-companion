@@ -1,20 +1,21 @@
 {
   "expo": {
     "name": "ULTRON",
-    "slug": "pd8b5610250754570baebc3f2b0ec3ec6",
+    "slug": "orion-assistant",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "scheme": "pd8b5610250754570baebc3f2b0ec3ec6",
+    "newArchEnabled": true,
     "platforms": [
       "ios",
       "android",
       "web"
     ],
     "ios": {
-      "supportsTablet": false,
-      "requireFullScreen": true,
+      "supportsTablet": true,
+      "requireFullScreen": false,
       "bundleIdentifier": "app.pd8b5610250754570baebc3f2b0ec3ec6"
     },
     "web": {
@@ -22,17 +23,17 @@
       "output": "single"
     },
     "plugins": [
-      "./plugins/lovable-android-min-sdk",
       "expo-router",
       "expo-asset",
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
       "expo-font",
+      "llama.rn",
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "O ULTRON usa o microfone para ouvir o que você fala e responder em voz alta.",
+          "microphonePermission": "O ULTRON usa o microfone somente quando você inicia uma interação por voz.",
           "speechRecognitionPermission": "O ULTRON transforma sua fala em texto para entender seu pedido.",
           "androidSpeechServicePackages": [
             "com.google.android.googlequicksearchbox"
@@ -42,8 +43,14 @@
     ],
     "android": {
       "package": "app.pd8b5610250754570baebc3f2b0ec3ec6",
-      "versionCode": 2
+      "versionCode": 4,
+      "minSdkVersion": 25
     },
-    "backgroundColor": "#000000"
+    "backgroundColor": "#000000",
+    "extra": {
+      "eas": {
+        "projectId": "b8757c77-137c-4025-86bd-2b225e15034b"
+      }
+    }
   }
 }

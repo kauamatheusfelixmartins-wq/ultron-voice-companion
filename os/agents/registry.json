@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "system": "ORION OS",
+  "execution_policy": {
+    "mode": "sequential_queue",
+    "parallel_workers": 1,
+    "model_runtime": "not_configured",
+    "require_human_approval_for": [
+      "destructive_actions",
+      "external_messages",
+      "purchases",
+      "firmware_flash",
+      "partition_changes"
+    ]
+  },
+  "agents": [
+    {
+      "id": "commander",
+      "name": "Comandante",
+      "mission": "Classificar solicitações e distribuir tarefas",
+      "permissions": [
+        "create_task"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "planner",
+      "name": "Planejador",
+      "mission": "Dividir objetivos em etapas verificáveis",
+      "permissions": [
+        "create_plan"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "researcher",
+      "name": "Pesquisador",
+      "mission": "Pesquisar fontes e registrar licenças e versões",
+      "permissions": [
+        "read_sources"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "analyst",
+      "name": "Analista",
+      "mission": "Comparar evidências e identificar riscos",
+      "permissions": [
+        "read_task_data"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "developer",
+      "name": "Programador",
+      "mission": "Preparar alterações em workspace isolado",
+      "permissions": [
+        "sandbox_workspace"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "executor",
+      "name": "Executor",
+      "mission": "Executar tarefas aprovadas em sandbox",
+      "permissions": [
+        "sandbox_execute"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "memory",
+      "name": "Memória",
+      "mission": "Gerir informações aprovadas pelo usuário",
+      "permissions": [
+        "opt_in_memory"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "verifier",
+      "name": "Verificador",
+      "mission": "Executar testes e exigir evidências",
+      "permissions": [
+        "read_logs",
+        "run_tests"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "communicator",
+      "name": "Comunicador",
+      "mission": "Apresentar resultados e solicitar decisões",
+      "permissions": [
+        "present_results"
+      ],
+      "status": "planned"
+    }
+  ]
+}

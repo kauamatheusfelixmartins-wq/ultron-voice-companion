@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'org.orionos.preview'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.orionos.preview'
+        minSdk 25
+        targetSdk 25
+        versionCode 1
+        versionName '0.1-preview'
+    }
+}
+
+// Android 7.1.2 compatibility: API 25. Keep in sync with APK verification in CI.

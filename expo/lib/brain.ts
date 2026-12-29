@@ -217,7 +217,7 @@ export function answerLocally(heard: string, now: Date = new Date(), random: () 
   if (echo?.[1]) return echo[1].charAt(0).toUpperCase() + echo[1].slice(1);
 
   if (/\b(quem e voce|seu nome|como voce se chama|o que voce e)\b/.test(text)) {
-    return "Eu sou o Ultron, seu assistente de voz. Estou ouvindo você em português.";
+    return "Eu sou o ULTRON, seu assistente de voz. Estou ouvindo você em português.";
   }
   if (/\b(quem te (criou|fez)|seu criador)\b/.test(text)) {
     return "Fui criado para ser o seu assistente de voz, aqui mesmo no seu celular.";
@@ -231,7 +231,7 @@ export function answerLocally(heard: string, now: Date = new Date(), random: () 
   if (/\b(obrigad[oa]|valeu)\b/.test(text)) return "Disponha. Estou aqui quando precisar.";
   if (/\b(tchau|ate logo|ate mais|boa noite ultron)\b/.test(text)) return "Até logo. Vou ficar por aqui.";
   if (/\b(ola|oi|bom dia|boa tarde|boa noite|e ai)\b/.test(text)) {
-    return `${greeting(hour)}. Ultron online. Como posso ajudar?`;
+    return `${greeting(hour)}. ULTRON online. Como posso ajudar?`;
   }
   return "Essa eu não sei responder. Posso criar alarmes e lembretes, fazer contas, dizer a hora e a data, sortear números, contar piadas e curiosidades.";
 }

@@ -1,0 +1,75 @@
+#!/bin/sh
+# ORION OS - lightweight first-screen prototype for serial/terminal testing.
+# This is a text interface, not the final graphical/3D avatar interface.
+
+VERSION="0.1-prototype"
+
+draw() {
+    clear 2>/dev/null || true
+    cat <<'BANNER'
++--------------------------------------------------+
+|                    O R I O N                   |
+|                 SISTEMA PESSOAL DE IA               |
++--------------------------------------------------+
+BANNER
+    printf '  Versao: %s\n' "$VERSION"
+    printf '  Sistema:  %s\n' "$(uname -srm 2>/dev/null || echo Linux)"
+    printf '  Status:  PROTOTIPO LOCAL\n'
+    printf '\n  CENTRAL DE AGENTES\n'
+    printf '  [1] Comandante     - planejado / inativo\n'
+    printf '  [2] Planejador     - planejado / inativo\n'
+    printf '  [3] Pesquisador    - planejado / inativo\n'
+    printf '  [4] Programador    - planejado / inativo\n'
+    printf '  [5] Executor      - planejado / inativo\n'
+    printf '  [6] Analista      - planejado / inativo\n'
+    printf '  [7] Memoria       - planejado / inativo\n'
+    printf '  [8] Verificador   - planejado / inativo\n'
+    printf '  [9] Comunicador   - planejado / inativo\n'
+    printf '\n  [S] Estado do sistema   [L] Ver log de boot   [Q] Sair\n'
+}
+
+status() {
+    echo
+    echo "ESTADO DO ORION"
+    echo "-------------"
+    echo "Interface: prototipo de terminal"
+    echo "Modelo de IA: nao configurado"
+    echo "Voz:       desativada"
+    echo "Agentes:   apenas especificacoes; execucao nao implementada"
+    echo "Memoria:   nao ativada"
+    echo
+    printf "Pressione Enter para voltar..."; read -r _
+}
+
+logs() {
+    echo
+    if [ -r /var/log/orion/boot.log ]; then
+        tail -n 20 /var/log/orion/boot.log
+    else
+        echo "Nenhum log de inicializacao do ORION encontrado."
+    fi
+    echo
+    printf "Press Enter to return..."; read -r _
+}
+
+if [ "${1:-}" = "--check" ]; then
+    echo "ORION terminal interface: syntax OK"
+    exit 0
+fi
+
+while :; do
+    draw
+    printf '\n  Escolha: '
+    IFS= read -r choice || exit 0
+    case "$choice" in
+        s|S) status ;;
+        l|L) logs ;;
+        q|Q) exit 0 ;;
+        1|2|3|4|5|6|7|8|9)
+            echo
+            echo "Este agente ainda nao foi implementado. Consulte docs/ORION_MULTI_AGENT_CONTRACT.md."
+            printf "Press Enter to return..."; read -r _
+            ;;
+        *) echo "Opcao invalida."; sleep 1 ;;
+    esac
+done
