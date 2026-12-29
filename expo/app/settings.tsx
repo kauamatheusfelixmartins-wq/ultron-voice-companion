@@ -8,6 +8,8 @@ import { listSpecialistAgents } from "@/lib/agentRouter";
 import { assessLocalModel, localInferenceRuntime } from "@/lib/localInference";
 import { getDeviceHardwareFacts } from "@/lib/deviceHardware";
 import { listRegisteredModels, type LocalModelRecord } from "@/lib/modelManager";
+import { QWEN_LOCAL_MODEL } from "@/lib/modelCatalog";
+import { downloadModelToStaging } from "@/lib/modelDownload";
 import { createUnavailableSmartHomeAdapter, type SmartHomeProtocol } from "@/lib/smartHome";
 
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
@@ -51,6 +53,8 @@ export default function SettingsScreen() {
   const [hardwareStatus, setHardwareStatus] = useState("Lendo recursos do aparelho…");
   const [hardwareUnknown, setHardwareUnknown] = useState(deviceProfile.unknown);
   const [registeredModels, setRegisteredModels] = useState<LocalModelRecord[]>([]);
+  const [modelDownloadStatus, setModelDownloadStatus] = useState("");
+  const [modelDownloadBusy, setModelDownloadBusy] = useState(false);
   const [smartHomeStatus, setSmartHomeStatus] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -157,8 +161,27 @@ export default function SettingsScreen() {
           <Text className="mt-2 text-[12px] leading-5 text-muted-foreground">{hardwareStatus}</Text>
           <Text className="mt-2 text-[12px] font-semibold text-foreground">Gerenciador de modelos</Text>
           <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">{registeredModels.length === 0 ? "Nenhum modelo local registrado neste aparelho." : `${registeredModels.length} modelo(s) registrado(s): ${registeredModels.map((model) => model.displayName).join(", ")}.`}</Text>
-          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">O cadastro guarda somente metadados de arquivos locais; não baixa, copia, verifica pesos nem inicia inferência. A importação e a validação criptográfica do arquivo ainda serão implementadas.</Text>
-          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">A leitura nativa de RAM, ABI e armazenamento foi preparada para Android. Nenhum modelo será baixado automaticamente. O motor de inferência ainda precisa ser integrado e validado no aparelho.</Text>
+          <Text className="mt-3 text-[13px] font-semibold text-foreground">{QWEN_LOCAL_MODEL.name}</Text>
+          <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">Modelo oficial · {QWEN_LOCAL_MODEL.displaySize} · licença Apache 2.0. O download usa internet e espaço livre no armazenamento.</Text>
+          <Pressable accessibilityRole="button" disabled={modelDownloadBusy || Platform.OS === "web"} className="mt-3 items-center rounded-xl bg-primary px-4 py-3 disabled:opacity-50" onPress={() => {
+            Alert.alert("Baixar modelo local?", "Será baixado um arquivo de aproximadamente 397 MB. Use Wi-Fi e confirme que há espaço livre. O arquivo ficará pendente até a verificação SHA-256.", [
+              { text: "Agora não", style: "cancel" },
+              { text: "Baixar modelo", onPress: async () => {
+                setModelDownloadBusy(true);
+                setModelDownloadStatus("Preparando download…");
+                try {
+                  const result = await downloadModelToStaging((fraction) => setModelDownloadStatus(fraction === null ? "Baixando modelo…" : "Baixando: " + Math.round(fraction * 100) + "%"));
+                  setModelDownloadStatus("Download recebido (" + (result.bytes / 1024 / 1024).toFixed(1) + " MB). Arquivo pendente: ainda não foi verificado nem ativado.");
+                } catch (error) {
+                  setModelDownloadStatus(error instanceof Error ? error.message : "Falha no download.");
+                } finally { setModelDownloadBusy(false); }
+              } },
+            ]);
+          }}>
+            <Text className="font-semibold text-primary-foreground">{modelDownloadBusy ? "Baixando modelo…" : "Baixar modelo de IA local"}</Text>
+          </Pressable>
+          {modelDownloadStatus ? <Text accessibilityLiveRegion="polite" className="mt-2 text-[12px] leading-5 text-muted-foreground">{modelDownloadStatus}</Text> : null}
+          <Text className="mt-2 text-[11px] leading-4 text-muted-foreground">O download não registra nem executa o arquivo. A validação SHA-256, integração com o motor e teste real no Android ainda são necessários. Nenhum download acontece sem sua confirmação.</Text>
         </View>
 
         <Text className="mb-1 mt-8 text-[12px] font-bold tracking-[2px] text-primary">CASA INTELIGENTE · PREPARAÇÃO</Text>
