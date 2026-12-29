@@ -17,10 +17,17 @@ export async function downloadModelToStaging(
       onProgress(totalBytes > 0 ? Math.min(1, bytesWritten / totalBytes) : null);
     },
   });
-  const file = await task.downloadAsync();
-  if (!file || !file.exists || file.size <= 0) {
-    throw new Error("Download não concluído.");
+  try {
+    const file = await task.downloadAsync();
+    if (!file || !file.exists || file.size <= 0) throw new Error("Download não concluído.");
+    // Qwen file is expected to be approximately 397 MB; this is only a size sanity check.
+    if (file.size < 350 * 1024 * 1024 || file.size > 450 * 1024 * 1024) {
+      throw new Error("O tamanho recebido não corresponde ao modelo esperado.");
+    }
+    // SHA-256 verification is still required before registration or inference.
+    return { uri: file.uri, bytes: file.size };
+  } catch (error) {
+    if (destination.exists) destination.delete();
+    throw error;
   }
-  // No registration or execution here: SHA-256 verification is still required.
-  return { uri: file.uri, bytes: file.size };
 }
