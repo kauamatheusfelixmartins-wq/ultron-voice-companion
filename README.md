@@ -1,4 +1,4 @@
-# ULTRON PRO
+# ULTRON
 
 Assistente pessoal multiplataforma, local-first e extensível. O objetivo é funcionar de forma independente em celulares, tablets, computadores e, futuramente, em um dispositivo físico próprio.
 
@@ -29,6 +29,7 @@ Assistente pessoal multiplataforma, local-first e extensível. O objetivo é fun
 
 - [Arquitetura multiplataforma, IA local e casa inteligente](docs/ULTRON_MULTIPLATFORM_ARCHITECTURE.md)
 - [Estado e plano de integração do cérebro generativo local](docs/ULTRON_GENERATIVE_BRAIN_SETUP.md)
+- [Prompt pronto para criar somente o site de download no Lovable](docs/LOVABLE_DOWNLOAD_SITE_PROMPT.md)
 - [Checklist de entrega e importação no Lovable](docs/LOVABLE_HANDOFF.md)
 - [Ponte Ollama legada (opcional)](bridge/README.md)
 
