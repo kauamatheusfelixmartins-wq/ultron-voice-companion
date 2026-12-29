@@ -26,6 +26,7 @@ const KEEP_AWAKE_TAG = "ultron";
 const PREFERENCES_KEY = "ultron.preferences.v1";
 const REMINDERS_KEY = "ultron.reminders.v1";
 const LOCAL_MEMORY_KEY = "ultron.local-memory.v1";
+const AUTHORIZATION_KEY = "ultron.processing-consent.v1";
 type StoredReminder = Reminder & { notificationId?: string };
 type Preferences = { voice: boolean; haptics: boolean; keepAwake: boolean; wakeWord: boolean };
 const DEFAULT_PREFERENCES: Preferences = { voice: true, haptics: true, keepAwake: true, wakeWord: false };
@@ -112,6 +113,9 @@ export default function ULTRONScreen() {
   const [clock, setClock] = useState(() => new Date());
   const [preferences, setPreferences] = useState<Preferences>(DEFAULT_PREFERENCES);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+  const [authorizationLoaded, setAuthorizationLoaded] = useState(false);
+  const [authorized, setAuthorized] = useState(false);
+  const authorizedRef = useRef(false);
 
   useFocusEffect(useCallback(() => {
     let active = true;
@@ -126,6 +130,20 @@ export default function ULTRONScreen() {
     }).catch(() => { if (active) setPreferencesLoaded(true); });
     return () => { active = false; };
   }, []));
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(AUTHORIZATION_KEY).then((value) => {
+      if (!active) return;
+      const granted = value === "accepted-v1";
+      authorizedRef.current = granted;
+      setAuthorized(granted);
+      setAuthorizationLoaded(true);
+    }).catch(() => {
+      if (active) setAuthorizationLoaded(true);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => setClock(new Date()), 1000);
@@ -181,6 +199,10 @@ export default function ULTRONScreen() {
 
   const respond = useCallback(
     async (text: string) => {
+      if (!authorizedRef.current) {
+        setNotice("Autorize o processamento nas configurações iniciais antes de conversar com o ULTRON.");
+        return;
+      }
       setPhase("thinking");
       // O núcleo padrão responde no próprio aparelho; não depende de servidor, token ou internet.
       const agent = routeToAgent(text);
@@ -413,6 +435,50 @@ export default function ULTRONScreen() {
     setTypedInput("");
     respond(message);
   }, [typedInput, respond]);
+
+  if (!authorizationLoaded) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background px-6">
+        <Text className="text-[30px] font-light tracking-[5px] text-primary">ULTRON</Text>
+        <Text className="mt-4 text-center text-[16px] text-muted-foreground">Verificando sua autorização…</Text>
+      </View>
+    );
+  }
+
+  if (!authorized) {
+    return (
+      <View className="flex-1 justify-center bg-background px-6 py-10">
+        <Text className="text-center text-[32px] font-light tracking-[5px] text-primary">ULTRON</Text>
+        <Text className="mt-6 text-[22px] font-semibold text-foreground">Sua autorização é necessária</Text>
+        <Text className="mt-3 text-[16px] leading-[24px] text-muted-foreground">
+          Antes de receber mensagens, voz ou executar recursos, o ULTRON precisa da sua autorização neste aparelho.
+        </Text>
+        <View className="mt-5 rounded-2xl border border-border bg-card p-4">
+          <Text className="text-[15px] leading-[23px] text-foreground">
+            Ao continuar, você permite que suas mensagens e transcrições sejam processadas pelos recursos que solicitar, incluindo IA local ou o provedor online que você configurar. Recursos como pesquisa, lembretes e memória só serão usados quando acionados. O microfone será solicitado separadamente pelo Android.
+          </Text>
+          <Text className="mt-3 text-[13px] leading-[20px] text-muted-foreground">
+            Esta confirmação é uma autorização local neste aparelho; não é verificação de identidade, reconhecimento de voz nem controle de acesso por conta.
+          </Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          className="mt-6 min-h-[54px] items-center justify-center rounded-xl bg-primary active:opacity-80"
+          onPress={() => {
+            authorizedRef.current = true;
+            setAuthorized(true);
+            AsyncStorage.setItem(AUTHORIZATION_KEY, "accepted-v1").catch(() => {
+              authorizedRef.current = false;
+              setAuthorized(false);
+              setNotice("Não consegui salvar sua autorização. Tente novamente.");
+            });
+          }}
+        >
+          <Text className="text-[17px] font-bold text-primary-foreground">Autorizar e continuar</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   const busy = phase !== "idle";
   const buttonLabel = phase === "listening" ? "Concluir" : busy ? "Parar" : "Falar com ULTRON";
