@@ -26,6 +26,16 @@ test("requires confirmation for sensitive actions even when caller labels them n
   })).toBeNull();
 });
 
+test("requires confirmation for generic open/close capabilities on an unknown device", () => {
+  const unknownDoor: SmartHomeDevice = {
+    id: "device-2", name: "Dispositivo 2", protocol: "mqtt",
+    capabilities: ["open"], authorized: true,
+  };
+  expect(validateSmartHomeCommand(unknownDoor, {
+    deviceId: "device-2", capability: "open", value: true, risk: "normal", confirmedByUser: false,
+  })).toContain("confirmação explícita");
+});
+
 test("allows a normal authorized lamp command without sensitive confirmation", () => {
   expect(validateSmartHomeCommand(lamp, {
     deviceId: "lamp-1", capability: "power", value: false, risk: "normal", confirmedByUser: false,
