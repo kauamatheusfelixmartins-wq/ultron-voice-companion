@@ -8,7 +8,8 @@ export type AgentId =
   | "home"
   | "developer"
   | "creator"
-  | "finance";
+  | "finance"
+  | "reasoner";
 
 export type AgentInfo = {
   id: AgentId;
@@ -29,6 +30,7 @@ const AGENTS: AgentInfo[] = [
   { id: "developer", name: "Programador", mission: "Ajudar a criar e corrigir sites, apps e código", capability: "Planejamento e geração de código", status: "active" },
   { id: "creator", name: "Criador", mission: "Criar jogos, documentos, imagens e projetos", capability: "Organização de projetos e criação assistida", status: "active" },
   { id: "finance", name: "Financeiro", mission: "Organizar orçamento, preços e comparações", capability: "Cálculos e planejamento financeiro sem executar pagamentos", status: "active" },
+  { id: "reasoner", name: "Raciocinador Nemotron", mission: "Aprofundar planos e decisões complexas", capability: "NVIDIA Nemotron 3 Ultra como provedor opcional; não roda localmente no celular", status: "limited" },
 ];
 
 function normalize(value: string): string {
@@ -47,6 +49,7 @@ export function routeToAgent(request: string): AgentInfo {
   if (matches(text, /\b(site|sites|programa|programar|codigo|app|aplicativo|erro|bug|html|javascript|python|banco de dados)\b/)) return AGENTS[7]!;
   if (matches(text, /\b(jogo|jogos|roblox|imagem|imagens|documento|documentos|video|criar projeto)\b/)) return AGENTS[8]!;
   if (matches(text, /\b(dinheiro|financa|financas|orcamento|preco|precos|custo|custos|investimento|gasto|gastos)\b/)) return AGENTS[9]!;
+  if (matches(text, /\b(nemotron|raciocinio|raciocínio|analise profunda|análise profunda|plano complexo|decisao complexa|decisão complexa)\b/)) return AGENTS[10]!;
   if (matches(text, /\b(pesquisa|pesquise|procura|procure|noticia|fontes|compare)\b/)) return AGENTS[3]!;
   if (matches(text, /\b(quanto|calcula|calcule|soma|vezes|dividido|por cento|raiz quadrada|multiplica)\b/)) return AGENTS[1]!;
   if (matches(text, /\b(alarme|despertador|lembrete|me lembra|me avisa|agenda|planeja|organiza)\b/)) return AGENTS[2]!;
@@ -72,6 +75,7 @@ export function routeToAgents(request: string): AgentInfo[] {
   if (matches(text, /\b(site|sites|programa|programar|codigo|app|aplicativo|erro|bug|html|javascript|python|banco de dados)\b/)) add(AGENTS[7]!);
   if (matches(text, /\b(jogo|jogos|roblox|imagem|imagens|documento|documentos|video|criar projeto)\b/)) add(AGENTS[8]!);
   if (matches(text, /\b(dinheiro|financa|financas|orcamento|preco|precos|custo|custos|investimento|gasto|gastos)\b/)) add(AGENTS[9]!);
+  if (matches(text, /\b(nemotron|raciocinio|raciocínio|analise profunda|análise profunda|plano complexo|decisao complexa|decisão complexa)\b/)) add(AGENTS[10]!);
   if (matches(text, /\b(pesquisa|pesquise|procura|procure|noticia|fontes|compare)\b/)) add(AGENTS[3]!);
   if (matches(text, /\b(quanto|calcula|calcule|soma|vezes|dividido|por cento|raiz quadrada|multiplica)\b/)) add(AGENTS[1]!);
   if (matches(text, /\b(alarme|despertador|lembrete|me lembra|me avisa|agenda|planeja|organiza)\b/)) add(AGENTS[2]!);
