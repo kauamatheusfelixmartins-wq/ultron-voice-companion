@@ -8,7 +8,7 @@ import { listSpecialistAgents } from "@/lib/agentRouter";
 import { assessLocalModel, localInferenceRuntime } from "@/lib/localInference";
 import { getDeviceHardwareFacts } from "@/lib/deviceHardware";
 import { listRegisteredModels, type LocalModelRecord } from "@/lib/modelManager";
-import { QWEN_LOCAL_MODEL } from "@/lib/modelCatalog";
+import { NEMOTRON_3_ULTRA, QWEN_LOCAL_MODEL } from "@/lib/modelCatalog";
 import { downloadModelToStaging } from "@/lib/modelDownload";
 import { createUnavailableSmartHomeAdapter, type SmartHomeProtocol } from "@/lib/smartHome";
 
@@ -214,6 +214,8 @@ export default function SettingsScreen() {
           <Text className="mt-2 text-[12px] font-semibold text-foreground">Gerenciador de modelos</Text>
           <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">{registeredModels.length === 0 ? "Nenhum modelo local registrado neste aparelho." : `${registeredModels.length} modelo(s) registrado(s): ${registeredModels.map((model) => model.displayName).join(", ")}.`}</Text>
           <Text className="mt-3 text-[13px] font-semibold text-foreground">{QWEN_LOCAL_MODEL.name}</Text>
+          <Text className="mt-4 text-[13px] font-semibold text-foreground">{NEMOTRON_3_ULTRA.name}</Text>
+          <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">Agente adicional de raciocínio · {NEMOTRON_3_ULTRA.parameters} · contexto de {NEMOTRON_3_ULTRA.context}. Está catalogado como provedor opcional; não será baixado para o celular.</Text>
           <Text className="mt-1 text-[12px] leading-5 text-muted-foreground">Modelo oficial · {QWEN_LOCAL_MODEL.displaySize} · licença Apache 2.0. O download usa internet e espaço livre no armazenamento.</Text>
           <Pressable accessibilityRole="button" disabled={modelDownloadBusy || Platform.OS === "web"} className="mt-3 items-center rounded-xl bg-primary px-4 py-3 disabled:opacity-50" onPress={() => {
             Alert.alert("Baixar modelo local?", "Será baixado um arquivo de aproximadamente 397 MB. Use Wi-Fi e confirme que há espaço livre. O arquivo ficará pendente até a verificação SHA-256.", [
