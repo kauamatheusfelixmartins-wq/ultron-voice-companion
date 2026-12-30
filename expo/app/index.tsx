@@ -397,7 +397,7 @@ export default function ULTRONScreen() {
 
       // Comandos especializados continuam locais. Para conversa, priorizar o
       // modelo já carregado; nunca baixar ou carregar pesos implicitamente.
-      if (["commander", "analyst", "communicator"].includes(agent.id)) {
+      if (["commander", "analyst", "communicator", "reasoner"].includes(agent.id)) {
         const runtime = await localInferenceRuntime.getStatus();
         if (runtime.available) {
           try {
@@ -410,7 +410,7 @@ export default function ULTRONScreen() {
           const onlineConfig = getOnlineBrainConfig();
           if (onlineConfig) {
             try {
-              const generated = await askOnlineBrain(onlineConfig, [{ role: "user", content: text }]);
+              const generated = await askOnlineBrain(agent.id === "reasoner" ? { ...onlineConfig, model: "nemotron-3-ultra" } : onlineConfig, [{ role: "user", content: text }]);
               answer = generated.text;
               setNotice("Resposta generativa · " + generated.model);
             } catch {
