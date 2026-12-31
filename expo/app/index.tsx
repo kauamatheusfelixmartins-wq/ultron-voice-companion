@@ -393,6 +393,14 @@ export default function ULTRONScreen() {
           if (Platform.OS === "web") setNotice("Lembrete salvo neste navegador; notificações agendadas não estão disponíveis nesta versão.");
           else if (!reminder.notificationId) setNotice("Lembrete salvo. Permita notificações para receber o aviso no horário.");
         }
+      } else if (agent.id === "home") {
+        answer = "Casa Inteligente ativo. Entendi: " + text + ". A execução real depende de um adaptador Matter, MQTT ou Home Assistant autorizado nas configurações; não vou alterar um dispositivo sem essa conexão.";
+      } else if (agent.id === "developer") {
+        answer = "Programador ativo. Posso planejar, explicar e revisar sites, aplicativos e código. Envie o erro ou descreva o que você quer construir.";
+      } else if (agent.id === "creator") {
+        answer = "Criador ativo. Posso estruturar imagens, documentos, jogos e projetos. Diga o formato, o estilo e o resultado que você quer.";
+      } else if (agent.id === "finance") {
+        answer = "Financeiro ativo. Posso organizar orçamento, comparar preços e fazer cálculos, mas não executo pagamentos nem investimentos.";
       }
 
       // Comandos especializados continuam locais. Para conversa, priorizar o
